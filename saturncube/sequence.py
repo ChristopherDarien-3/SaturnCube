@@ -14,7 +14,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from .base import BaseModel, register
+from .base import BaseModel, register, to_float_array
 
 
 class SequenceModel(BaseModel):
@@ -34,7 +34,7 @@ class SequenceModel(BaseModel):
     def _as_x(self, X):
         if self.vocab_size:
             return np.asarray(X, dtype=np.int64)
-        X = np.asarray(X, dtype=np.float32)
+        X = to_float_array(X)
         return X[:, :, None] if X.ndim == 2 else X
 
     def _norm(self, X):

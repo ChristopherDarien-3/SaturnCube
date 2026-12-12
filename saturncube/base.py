@@ -44,15 +44,20 @@ def register(name, family="vector", hidden=False):
     return deco
 
 
+def unknown_model_error(name):
+    """The one ValueError every entry point raises for a name that is not registered (with close matches)."""
+    import difflib
+    close = difflib.get_close_matches(str(name).lower(), available(include_hidden=True), n=3)
+    hint = " (did you mean %s?)" % ", ".join(map(repr, close)) if close else ""
+    return ValueError("unknown model %r%s; sc.available() lists the %d registered names" % (name, hint, len(available())))
+
+
 def resolve_model(model):
     """A registry name or a class -> the class. Wrappers (Calibrated, SeedEnsemble, ...) use this to accept both."""
-    import difflib
     if isinstance(model, str):
         key = model.lower()
         if key not in REGISTRY:
-            close = difflib.get_close_matches(key, list(REGISTRY), n=3)
-            raise ValueError("unknown model %r%s; see sc.available()" % (
-                model, " (did you mean %s?)" % ", ".join(map(repr, close)) if close else ""))
+            raise unknown_model_error(model)
         return REGISTRY[key]
     if isinstance(model, type):
         return model
@@ -71,7 +76,7 @@ def create(name, *args, **kwargs):
     """Build a model by registry name: create("kan", hidden=(16,))."""
     key = name.lower()
     if key not in REGISTRY:
-        raise ValueError(f"unknown model {name!r}; available: {available()}")
+        raise unknown_model_error(name)
     return REGISTRY[key](*args, **kwargs)
 
 
@@ -239,6 +244,8 @@ class BaseModel:
     # ---- training ------------------------------------------------------------
     def fit(self, X, y, epochs=None, val_data=None):
         X = self._as_x(X)
+        if len(X) == 0:
+            raise ValueError("fit() needs at least one training row, but X is empty (shape %s)" % (tuple(X.shape),))
         if self._module is None:
             self._init(X, y)
         Xt, yt = self._norm(X), self._encode(y)

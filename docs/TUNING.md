@@ -1,6 +1,6 @@
 # Training defaults: what was measured
 
-Run on 2026-11-07 with saturncube 0.7.0 + this change, torch 2.15.0, CPU only (1 core). Every number is the mean ± std over 5 seeds (each seed changes the split and the initialisation) from `sc.benchmark`, on random stratified splits of small datasets. `scripts/tune_defaults.py` and `scripts/tune_followup.py` reproduce everything here (they need scikit-learn). These are small problems and few seeds: treat differences below roughly 0.02 accuracy as noise.
+Run on 2026-11-07 with the source tree released as saturncube 0.8.0 (0.7.0 plus the changes in the changelog), torch 2.15.0, CPU only (1 core). Every number is the mean ± std over 5 seeds (each seed changes the split and the initialisation) from `sc.benchmark`, on random stratified splits of small datasets. `scripts/tune_defaults.py` and `scripts/tune_followup.py` reproduce everything here (they need scikit-learn). These are small problems and few seeds: treat differences below roughly 0.02 accuracy as noise.
 
 Datasets: `synth3` (1000 rows, 8 features, XOR-style, the README example), `wine`, `breast_cancer`, `hard4` (800 rows, 4 classes, label noise, scaled logistic regression reaches only 0.395), `digits1000` (1000 of the 1797 digits), and `diabetes` (regression, r², target standardised by the harness). The follow-up adds `friedman1_n500` and `linear_noisy_n300` (regression).
 

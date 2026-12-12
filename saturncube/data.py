@@ -26,7 +26,7 @@ from typing import Optional
 
 import numpy as np
 
-from .base import REGISTRY
+from .base import REGISTRY, unknown_model_error
 
 # ----------------------------------------------------------------------------- parsing ---
 _MISSING = {"", "na", "n/a", "#n/a", "n.a.", "nan", "null", "none", "nil", "nat", "?", "-", "--", "missing", "unknown"}
@@ -1008,9 +1008,9 @@ def auto_model(source, target=None, model="mlp", *, task="auto", prepare=None, f
     The model's family decides the preparation: vector / classical models get a tabular table; sequence models
     need window=...; the CNN needs flat pixel columns (image_shape=(C, H, W) if not square). `prepare` and `fit`
     are dicts of options for Dataset.prepare and model.fit; everything else goes to the model constructor."""
-    if model not in REGISTRY:
-        raise ValueError(f"unknown model {model!r}; see saturncube.available()")
-    cls = REGISTRY[model]
+    if not isinstance(model, str) or model.lower() not in REGISTRY:
+        raise unknown_model_error(model)
+    cls = REGISTRY[model.lower()]
     fam = getattr(cls, "family", None)
     data = source if isinstance(source, Dataset) else load_dataset(source, target)
     target = target or data.target

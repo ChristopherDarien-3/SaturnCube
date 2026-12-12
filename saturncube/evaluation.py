@@ -8,14 +8,13 @@ one side of the split, so rows that share a source cannot leak between train and
 """
 from __future__ import annotations
 
-import difflib
 import inspect
 import time as time_
 import warnings
 
 import numpy as np
 
-from .base import REGISTRY, BaseModel, warmup
+from .base import REGISTRY, BaseModel, unknown_model_error, warmup
 from .calibration import (_reliability_rows, brier_score, expected_calibration_error, format_reliability, log_loss,
                           reliability_table)
 from .data import split_indices
@@ -298,9 +297,7 @@ def _normalise_models(models, task_arg):
         if isinstance(spec, str):
             key = spec.lower()
             if key not in REGISTRY:
-                close = difflib.get_close_matches(key, list(REGISTRY), n=3)
-                raise ValueError("unknown model %r%s; see sc.available()" % (
-                    spec, " (did you mean %s?)" % ", ".join(map(repr, close)) if close else ""))
+                raise unknown_model_error(spec)
             cls = REGISTRY[key]
             factory = (lambda seed, cls=cls, kw=kwargs: _instantiate(cls, kw, seed, task_arg))
             label = label or spec

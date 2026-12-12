@@ -19,7 +19,7 @@ for name in ["mlp", "resnet", "kan", "deq"]:
     print(name, m.evaluate(X_test, y_test)["accuracy"])
 ```
 
-> **Status: v0.7, alpha.** Implemented: vector/tabular, image (CNN), sequence, attention, memory, metric/few-shot, graph/tree/pointer, spiking and biologically inspired, unsupervised and self-supervised models; alternative learning rules; many optimizers; continual and meta-learning; tabular and deep RL; plus search, program-synthesis, retrieval, verification, code-generation, experiment-design and classical-ML tools (see below). The API may change between 0.x releases.
+> **Status: v0.8, alpha.** Implemented: vector/tabular, image (CNN), sequence, attention, memory, metric/few-shot, graph/tree/pointer, spiking and biologically inspired, unsupervised and self-supervised models; alternative learning rules; many optimizers; continual and meta-learning; tabular and deep RL; plus search, program-synthesis, retrieval, verification, code-generation, experiment-design and classical-ML tools (see below). The API may change between 0.x releases.
 
 ## Why
 
@@ -37,7 +37,7 @@ PyTorch, install `torch` first following https://pytorch.org, then install Satur
 From source:
 
 ```bash
-git clone https://github.com/ChristopherDarien-3/SaturnCube
+git clone <this repository>
 cd saturncube
 pip install -e ".[dev]"
 ```
@@ -468,7 +468,7 @@ If `lr` is not given, each optimizer uses its own starting learning rate (`satur
 The table below is generated from the registry by `python scripts/update_readme.py`, so it always matches `sc.available()`. Narrative sections for each family are further up.
 
 <!-- registry-table:start -->
-143 registered entries (`sc.available()`): 96 models, 4 classical learners, 2 wrappers, 21 agents and bandits, 20 tools.
+144 registered entries (`sc.available()`): 97 models, 4 classical learners, 2 wrappers, 21 agents and bandits, 20 tools.
 
 `model` entries share one `fit` / `predict` / `evaluate` / `save` / `load` interface and expose `.module`. `classical` entries have `fit` / `predict` only. `wrapper` entries wrap another model and add calibration or averaging. `agent` entries learn from an environment or bandit instead of a dataset. `tool` entries are plain Python classes with their own methods. Build any of them with `sc.create(name, **kwargs)`.
 
@@ -518,12 +518,13 @@ Input: images as `(n, C, H, W)` or `(n, H, W)`.
 | `snn` | `SpikingNetwork` | model | Spiking neural network of leaky integrate-and-fire neurons, trained end to end with surrogate gradients |
 | `som` | `SelfOrganizingMap` | model | Self-Organizing Map (Kohonen): a grid of units whose weight vectors move toward the data so that nearby units respond to similar inputs, giving a topology-preserving 2-D map without labels |
 
-### sequence (32)
+### sequence (33)
 
 Input: `(n, T, d)` floats, or integer tokens `(n, T)` with `vocab_size=`.
 
 | Registry name | Class | Kind | Description |
 |---|---|---|---|
+| `architecture` | `Architecture` | model | Stack sequence blocks (RNNs, state-space models, convolutions, attention, ...) into one model |
 | `bigru` | `BidirectionalGRU` | model | Bidirectional GRU |
 | `bilstm` | `BidirectionalLSTM` | model | Bidirectional LSTM |
 | `birnn` | `BidirectionalRNN` | model | Bidirectional vanilla recurrent network |
@@ -774,7 +775,53 @@ python examples/python_pipeline.py
 
 The tests train and check each model family on small synthetic tasks and cover save/load round trips, so a regression in the shared trainer shows up across many families at once.
 
+## Stacking blocks: `sc.Architecture`
+
+Combine sequence blocks (RNNs, state-space models, convolutions, attention; `sc.available_blocks()`) into one model. It is
+dry-run when you build it, so a width mismatch, a block that cannot give one output per step, or next-token training with a
+block that looks ahead raises immediately and names the block.
+
+```python
+import numpy as np
+import saturncube as sc
+
+X = np.random.default_rng(0).normal(size=(200, 24, 3)).astype("float32")     # (n, steps, features)
+y = (X[:, :, 0].max(1) > 2.0).astype(int)
+
+model = sc.Architecture(blocks=["tcn", ("transformer_encoder", {"n_heads": 4}), "gru"], hidden=32, epochs=20)
+model.summary()               # per-block parameters, output shapes, causality (measured on a dry run)
+model.fit(X, y)
+print(model.predict(X[:5]))
+```
+
+Limits: sequence-family blocks only; no state carried across blocks; no normalisation between blocks; causality is probed
+with random input, which shows that a block looks ahead but cannot prove it never does. In our first benchmark
+(docs/ARCHITECTURE.md, two synthetic tasks) no stack beat its own best single block, so treat stacks as something to compare
+with `sc.benchmark`, not as an improvement by default.
+
+## Sentinel: verification from the outside
+
+`saturncube-sentinel check` runs the repository's static checks, its test suite and simulation scenarios on the models (each in
+a separate worker process, so a hang or a crash is reported instead of stopping the run), and writes a report that says what was
+verified and what was not. It does not import the library it checks, so a broken library shows up as a finding. It is not a
+sandbox (run untrusted code in a container) and not an AI agent: it collects evidence, and an optional hook can attach an
+external explanation that is labelled as an unverified suggestion. Coverage today: 56 of the 144 registry entries (vector,
+sequence and vision families). See docs/SENTINEL.md.
+
+```
+python -m saturncube_sentinel check --tier quick
+```
+
 ## Roadmap
+
+Planned direction (none of this exists yet): make SaturnCube a modular research and engineering framework on top of PyTorch, in stages.
+
+1. Developer experience: more consistent model interfaces, sensible defaults, clearer error messages, more examples.
+2. Architecture engineering (started: `sc.Architecture`, above): compose reusable blocks (attention, state-space, memory, convolution, recurrent) into custom architectures, with shape and compatibility checks, a way to register your own modules, and a summary or visualisation of the result. PyTorch stays reachable at every level.
+3. Fine-tuning: integrate existing pretrained-model ecosystems rather than host models, with parameter-efficient methods such as LoRA, dataset pipelines, checkpoint management and evaluation.
+4. Research tooling: architecture recipes, ablation and experiment tracking built on `sc.benchmark`, reproducible experiment configurations.
+
+Other candidates:
 
 - More biologically inspired models: STDP and reward-modulated STDP, liquid/LTC networks, neural cellular automata, ART, Hodgkin-Huxley neurons
 - More search and planning: CMA-ES, NEAT, MAP-Elites, Bayesian optimization, A*, Monte Carlo tree search, SAT/SMT-based synthesis

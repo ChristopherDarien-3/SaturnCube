@@ -1,6 +1,27 @@
 # Changelog
 
-## Unreleased
+## 0.8.0
+- **Sentinel** (`saturncube_sentinel`, console script `saturncube-sentinel`, docs/SENTINEL.md): verifies a repository from the outside by
+  executing it: static checks, the repository's own tests, and simulation scenarios run in worker processes (a hang or a crash is
+  recorded, not fatal), a report that lists what was NOT verified, rule-based failure diagnosis with an optional explainer hook,
+  and regression tests generated from failures that reproduced. Not a sandbox and not an AI agent. `sentinel.json` holds its
+  settings for this repository.
+- Fixed, found by Sentinel: `fit` on an empty array now raises `ValueError("fit() needs at least one training row ...")` instead of a
+  bare `ZeroDivisionError`; sequence models now refuse NaN or infinite inputs with the same clear `ValueError` as the other families.
+- `sc.register_block` names a custom block so a saved `Architecture` can be loaded by name; `Architecture.save` refuses lambda and
+  local-function blocks with a message naming the block (it used to fail with a `PicklingError`);
+  `Architecture.to_config()` / `from_config()` give a JSON round trip.
+- Every entry point (`sc.create`, `sc.benchmark`, `TextModel`, `auto_model`, wrappers) now raises the same "unknown model ... (did you
+  mean ...?)" error from one helper.
+- **`sc.Architecture`:** stack sequence blocks (`sc.available_blocks()`: RNNs, state-space models, convolutions, attention, ...)
+  into one model with the usual `fit / predict / evaluate / save / load`. `validate=True` dry-runs the stack at construction,
+  measures each block's output width and step count, probes causality, inserts a linear adapter where widths differ
+  (`adapt=True`), refuses `readout="all"` after a fixed-length block and next-token training with a non-causal block, and
+  `summary()` prints a per-block table. Custom blocks are functions `hidden -> nn.Module`. New registry entry `architecture`.
+- `sc.create` with a misspelled name now suggests the closest registered names.
+- docs/ARCHITECTURE.md and scripts/bench_architecture.py: what is checked, what is not, and a first benchmark. In it no stack
+  beat its own best block on a local-motif task; the second task (ordered pair) turned out to be solvable by a linear
+  baseline, so it says nothing about composition.
 - **Probabilities and calibration:** `sc.log_loss`, `brier_score`, `expected_calibration_error`, `reliability_table` and
   `format_reliability`; `sc.PriorShift` (class-frequency correction estimated from labels), `sc.TemperatureScaler`, and
   `sc.Calibrated` (fits both on validation rows only, wraps any classifier). `class_weight=` (`"balanced"`, dict or list) for

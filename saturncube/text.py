@@ -16,7 +16,6 @@ because the sequence models do not mask padding, so choose ``max_len`` close to 
 """
 from __future__ import annotations
 
-import difflib
 import inspect
 import json
 import re
@@ -24,7 +23,7 @@ from collections import Counter
 
 import numpy as np
 
-from .base import REGISTRY
+from .base import REGISTRY, unknown_model_error
 from .sequence import SequenceModel
 
 _WORD = re.compile(r"[^\W_]+(?:'[^\W_]+)?")
@@ -255,9 +254,7 @@ class TextModel:
         if isinstance(model, str):
             key = model.lower()
             if key not in REGISTRY:
-                close = difflib.get_close_matches(key, list(REGISTRY), n=3)
-                raise ValueError("unknown model %r%s; see sc.available()" % (
-                    model, " (did you mean %s?)" % ", ".join(map(repr, close)) if close else ""))
+                raise unknown_model_error(model)
             cls = REGISTRY[key]
         elif isinstance(model, type):
             cls = model

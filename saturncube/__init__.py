@@ -68,5 +68,6 @@ from .text import TextVectorizer, TokenEncoder, TextModel
 from .calibration import (log_loss, brier_score, expected_calibration_error, reliability_table, format_reliability,
                           PriorShift, TemperatureScaler, Calibrated)
 from .ensemble import SeedEnsemble
+from .architecture import Architecture, StackCore, available_blocks, register_block
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
