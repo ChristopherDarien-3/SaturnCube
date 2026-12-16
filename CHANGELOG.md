@@ -1,6 +1,29 @@
 # Changelog
 
 ## 0.8.0
+- **Windows:** `import saturncube` no longer fails on Windows (the code sandbox imported the POSIX-only `resource` module at module level). The
+  sandbox enforces only the wall-clock limit where CPU/memory/file-size limits are unavailable, warns about it, and refuses with `strict=True`;
+  processes are killed with `taskkill /T`; source is written as UTF-8. Checked by emulation on Linux and by a new Sentinel portability check; no run
+  on real Windows exists yet (see docs/COMPATIBILITY.md).
+- **Block options:** `sc.describe_block(name)` lists a block's options; unknown options raise a clear `ValueError` naming the block with a
+  suggestion (including names from other libraries such as `d_state`). `sc.create` and `sc.benchmark` now name the valid options instead of reporting
+  `BaseModel.__init__() got an unexpected keyword argument`.
+- **Training diagnostics:** `model.training_report()` (losses, gradient norms, clipping, observations), optional `clip_grad_norm=`, `track_gradients=`
+  (on by default; measured cost about 4-23%, off restores the old speed), and `sc.TrainingDivergedError` when a loss becomes NaN or infinite. Default
+  training results are bit-identical to before (checked on nine models). See docs/TRAINING_DIAGNOSTICS.md.
+- **Fixed, found by the new divergence check:** `ContrastiveEmbedding` recorded a NaN loss on every epoch (`-inf * 0` in the SupCon loss) although
+  training itself worked; the trained weights are identical before and after the fix.
+- **Documentation restructured:** the README is now a short landing page (61 KB to 6 KB) with a verified quick start; the reference moved to docs/
+  (install, troubleshooting, five tutorials, guides, model catalog, benchmarks, compatibility, contributing). `scripts/update_readme.py` is now
+  `scripts/update_catalog.py` and writes docs/MODEL_CATALOG.md. Code in the documentation is executed by the tests (tests/test_docs_examples.py) and the
+  printed outputs are filled from real runs (`scripts/fill_outputs.py`). A MkDocs Material site (`mkdocs.yml`, `docs` extra) and a Pages workflow were added.
+- **Benchmarks:** `benchmarks/` (runner, suites, renderer) and docs/BENCHMARKS.md, generated from results on six bundled datasets (5 seeds, CPU) with
+  baselines, fit time, parameters, memory and hardware; the neural models do not win everywhere and the page says so. MNIST, Fashion-MNIST and California
+  housing are defined but were not run (they need a download).
+- **GitHub files:** CONTRIBUTING.md, SECURITY.md, CITATION.cff, issue forms, a pull request template, a social preview image, an experimental
+  Windows/macOS workflow (`platforms.yml`, never run), docs and Sentinel jobs in CI, and docs/MAINTAINERS.md (settings only the owner can change).
+- **Sentinel:** new `training_diagnostics` scenario and a portability static check; `simulate` and `inspect` runs end `PASSED` (exit code 0) instead of
+  `INCOMPLETE`; `VERIFIED` is reserved for runs of all three stages.
 - **Sentinel** (`saturncube_sentinel`, console script `saturncube-sentinel`, docs/SENTINEL.md): verifies a repository from the outside by
   executing it: static checks, the repository's own tests, and simulation scenarios run in worker processes (a hang or a crash is
   recorded, not fatal), a report that lists what was NOT verified, rule-based failure diagnosis with an optional explainer hook,

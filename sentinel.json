@@ -2,5 +2,6 @@
   "model_args": {
     "architecture": {"blocks": ["gru", "tcn"], "hidden": 16}
   },
+  "portable": true,
   "forbid": ["tests/test_wheels_*.py", "examples/c_pipeline.py"]
 }

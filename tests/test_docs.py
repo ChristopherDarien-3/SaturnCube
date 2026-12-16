@@ -6,15 +6,15 @@ import saturncube as sc
 from saturncube import _docs
 from saturncube.base import REGISTRY
 
-README = pathlib.Path(__file__).resolve().parent.parent / "README.md"
+CATALOG = pathlib.Path(__file__).resolve().parent.parent / "docs" / "MODEL_CATALOG.md"
 
 
-def test_readme_registry_block_matches_the_registry():
-    if not README.exists():
-        pytest.skip("README.md is not shipped with this checkout")
-    text = README.read_text(encoding="utf-8")
-    assert _docs.START in text and _docs.END in text, "README lost its registry-table markers"
-    assert _docs.splice(text) == text, "README is out of date: run `python scripts/update_readme.py`"
+def test_catalog_registry_block_matches_the_registry():
+    if not CATALOG.exists():
+        pytest.skip("docs/MODEL_CATALOG.md is not shipped with this checkout")
+    text = CATALOG.read_text(encoding="utf-8")
+    assert _docs.START in text and _docs.END in text, "the catalog lost its registry-table markers"
+    assert _docs.splice(text) == text, "the catalog is out of date: run `python scripts/update_catalog.py`"
 
 
 def test_every_registered_class_has_its_own_docstring():

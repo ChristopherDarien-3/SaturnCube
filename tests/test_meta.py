@@ -180,3 +180,12 @@ def test_energy_based_model_samples_the_data_distribution():
     s = m.sample(200)
     assert np.abs(s.mean(0) - X.mean(0)).max() < 0.5
     assert 0.6 < (s.std(0) / X.std(0)).min() and (s.std(0) / X.std(0)).max() < 1.6
+
+
+def test_contrastive_embedding_records_a_finite_loss_that_goes_down():
+    """The recorded loss used to be NaN on every epoch (-inf * 0 in the loss) although training still worked."""
+    X, y = blobs(n=300, k=4, d=6, sep=3.0)
+    m = sc.ContrastiveEmbedding(epochs=15, batch_size=64, seed=0).fit(X, y)
+    loss = np.array(m.history_["loss"])
+    assert np.isfinite(loss).all() and len(loss) == 15 and loss[-1] < loss[0]
+    assert m.training_report().status == "ok"

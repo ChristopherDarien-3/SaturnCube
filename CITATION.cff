@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use SaturnCube in your work, please cite it as below."
+title: "SaturnCube"
+abstract: >-
+  A PyTorch-native framework for experimenting with neural-network architectures through one consistent
+  fit/predict/evaluate interface, with fair benchmarking, composable architectures and external verification.
+type: software
+version: 0.8.0
+repository-code: "https://github.com/ChristopherDarien-3/SaturnCube"
+url: "https://github.com/ChristopherDarien-3/SaturnCube"
+authors:
+  - name: "ChristopherDarien-3"
+keywords:
+  - machine learning
+  - neural networks
+  - PyTorch
+  - benchmarking
+  - architecture experimentation

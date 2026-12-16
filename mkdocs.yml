@@ -1,0 +1,67 @@
+site_name: SaturnCube
+site_description: Build, experiment, compare, and verify neural architectures through one interface.
+site_url: https://christopherdarien-3.github.io/SaturnCube/
+repo_url: https://github.com/ChristopherDarien-3/SaturnCube
+repo_name: ChristopherDarien-3/SaturnCube
+edit_uri: edit/main/docs/
+docs_dir: docs
+strict: true
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - content.code.copy
+    - search.suggest
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle: {icon: material/weather-night, name: Switch to dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle: {icon: material/weather-sunny, name: Switch to light mode}
+
+hooks:
+  - scripts/mkdocs_hooks.py
+
+markdown_extensions:
+  - tables
+  - toc: {permalink: true}
+  - pymdownx.highlight: {anchor_linenums: true}
+  - pymdownx.superfences
+  - pymdownx.snippets: {base_path: ["."], check_paths: true}
+
+nav:
+  - Home: index.md
+  - Get started:
+      - Install: INSTALL.md
+      - Troubleshooting: TROUBLESHOOTING.md
+  - Tutorials:
+      - 1. Your first neural network: tutorials/01-first-network.md
+      - 2. Comparing architectures: tutorials/02-comparing-architectures.md
+      - 3. Build your own architecture: tutorials/03-build-your-own-architecture.md
+      - 4. Reproducible experiments: tutorials/04-reproducible-experiments.md
+      - 5. Verify your models: tutorials/05-verify-your-models.md
+  - Guides:
+      - Usage: guide/usage.md
+      - Your own data: guide/data.md
+      - Benchmarking, calibration and validation: guide/benchmarking.md
+      - Text: guide/text.md
+      - Model families: guide/families.md
+  - Reference:
+      - Model catalog: MODEL_CATALOG.md
+      - Architecture builder: ARCHITECTURE.md
+      - Training diagnostics: TRAINING_DIAGNOSTICS.md
+      - Sentinel: SENTINEL.md
+      - Tuning notes: TUNING.md
+      - Convolutional sequence models: CONV_SEQUENCE.md
+  - Project:
+      - Benchmarks: BENCHMARKS.md
+      - Compatibility: COMPATIBILITY.md
+      - Results and known limitations: guide/limits.md
+      - Roadmap: ROADMAP.md
+      - Contributing: CONTRIBUTING.md
+      - Maintainer checklist: MAINTAINERS.md

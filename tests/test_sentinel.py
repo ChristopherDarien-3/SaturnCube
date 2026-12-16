@@ -142,6 +142,8 @@ def test_children_do_not_receive_secrets_from_the_environment(tmp_path, monkeypa
     ("TypeError: __init__() got an unexpected keyword argument 'lr'", "api_misuse"),
     ("the run timed out after 120s", "timeout"),
     ("ZeroDivisionError: float division by zero", "zero_division"),
+    ("predicting twice on the same fitted model gives different results (hidden state changes during predict)", "hidden_state"),
+    ("a loaded model predicts differently (max difference 0.0065)", "state_not_saved"),
     ("something nobody has seen before", "unknown"),
 ])
 def test_diagnosis_rules_classify_known_failure_texts(text, category):
@@ -195,7 +197,7 @@ def test_verdict_incomplete_when_a_stage_did_not_run_and_warnings_do_not_fail(tm
     reg, models = _sim("warn")
     assert rp.build(str(tmp_path), _static(), None, reg, models, ["x"], "none")["verdict"]["status"] == "INCOMPLETE"
     full = rp.build(str(tmp_path), _static(), _tests(), reg, models, ["x"], "full")
-    assert full["verdict"]["status"] == "VERIFIED" and any("warnings" in g for g in full["not_checked"])
+    assert full["verdict"]["status"] == "VERIFIED" and any("not treated as a failure" in g for g in full["not_checked"])
 
 
 def test_a_run_that_collected_no_tests_is_not_verified(tmp_path):
@@ -265,6 +267,18 @@ class UnsavedStateModel(BaseModel):
         net.extra = torch.arange(d_out).float() * (0.5 + 2.0 * int.from_bytes(os.urandom(2), "big") / 65536)   # per class, moderate, not a parameter, not seeded
         net.post = lambda s, o: o + s.extra
         return net
+
+
+@register("nan_history_model", family="vector")
+class NanHistoryModel(BaseModel):
+    """Trains normally but records a NaN loss (the kind of reporting bug a NaN-masking error causes)."""
+    def build(self, d_in, d_out):
+        return _Linear(d_in, d_out)
+
+    def fit(self, X, y, epochs=None, val_data=None):
+        super().fit(X, y, epochs=epochs, val_data=val_data)
+        self.history_["loss"].append(float("nan"))
+        return self
 
 
 @register("hanging_model", family="vector")
@@ -384,3 +398,77 @@ def test_investigate_reads_the_latest_report_and_regress_needs_one(tmp_path):
     assert cli.main(["investigate", "--repo", str(tmp_path), "--explain-with", "json:dumps"], log=lines.append) == 0
     text = "\n".join(lines)
     assert "category" in text and "unverified suggestion" in text
+
+
+# ------------------------------------------------------------------------ requested stages ---
+def test_a_run_of_only_the_requested_stages_passes_but_is_not_called_verified(tmp_path):
+    reg, models = _sim()
+    r = rp.build(str(tmp_path), None, None, reg, models, (), None, (), ["simulation"])
+    assert r["verdict"]["status"] == "PASSED" and "not a full verification" in r["verdict"]["because"][0]
+    only_static = rp.build(str(tmp_path), _static(), None, None, None, (), None, (), ["static"])
+    assert only_static["verdict"]["status"] == "PASSED"
+
+
+def test_a_requested_stage_that_did_not_run_is_incomplete_and_failures_still_fail(tmp_path):
+    reg, models = _sim()
+    r = rp.build(str(tmp_path), None, None, reg, models, (), None, (), ["tests", "simulation"])
+    assert r["verdict"]["status"] == "INCOMPLETE" and "tests" in r["verdict"]["because"][0]
+    reg2, models2 = _sim("fail")
+    assert rp.build(str(tmp_path), None, None, reg2, models2, (), None, (), ["simulation"])["verdict"]["status"] == "FAILED"
+
+
+def test_the_report_does_not_mention_zero_skipped_models_and_pluralises_warnings(tmp_path):
+    reg, models = _sim("warn")
+    gaps = rp.build(str(tmp_path), None, None, reg, models, (), None, (), ["simulation"])["not_checked"]
+    assert not any("not simulated" in g for g in gaps)
+    assert any("1 simulation warning was not treated" in g for g in gaps)
+
+
+def test_command_line_exit_codes_for_partial_runs(tmp_path):
+    lines = []
+    assert cli.main(["simulate", "--repo", ROOT, "--model", "gru", "--out", str(tmp_path / "a")], log=lines.append) == 0
+    assert json.load(open(tmp_path / "a" / "latest.json"))["verdict"]["status"] == "PASSED"
+    repo = mini_repo(tmp_path / "proj", demo__core="import numpy as np\n")
+    assert cli.main(["check", "--repo", repo, "--tier", "none", "--no-simulate", "--forbid", "none/*", "--out", str(tmp_path / "b")], log=lines.append) == 0
+    assert json.load(open(tmp_path / "b" / "latest.json"))["verdict"]["status"] == "PASSED"
+    assert cli.main(["check", "--repo", repo, "--tier", "none", "--forbid", "none/*", "--out", str(tmp_path / "c")], log=lines.append) in (0, 1)   # simulation requested
+
+
+# ------------------------------------------------------------------------------ portability ---
+def _portability(repo, strict):
+    return [(f["level"], f["path"].replace(os.sep, "/"), f["message"]) for f in run_static(repo, (), strict)["findings"] if f["check"] == "portability"]
+
+
+def test_an_unguarded_posix_only_import_fails_in_portable_mode_and_warns_otherwise(tmp_path):
+    repo = mini_repo(tmp_path, demo__a="import resource\n", demo__b="try:\n    import resource\nexcept ImportError:\n    resource = None\n",
+                     demo__c="def f():\n    import fcntl\n")
+    strict = _portability(repo, True)
+    assert ("fail", "demo/a.py") in [(l, p) for l, p, _ in strict]
+    assert not any(p == "demo/b.py" for _, p, _ in strict)                       # guarded: fine
+    assert ("warn", "demo/c.py") in [(l, p) for l, p, _ in strict]               # inside a function: only a warning
+    assert ("warn", "demo/a.py") in [(l, p) for l, p, _ in _portability(repo, False)]
+
+
+def test_posix_only_attributes_warn_unless_the_file_tests_for_them(tmp_path):
+    repo = mini_repo(tmp_path,
+                     demo__a="import os, signal\ndef f(p):\n    os.killpg(p, signal.SIGKILL)\n",
+                     demo__b="import os, signal\nok = hasattr(os, 'killpg') and hasattr(signal, 'SIGKILL')\ndef f(p):\n    if ok:\n        os.killpg(p, signal.SIGKILL)\n")
+    found = _portability(repo, True)
+    messages = [m for _, p, m in found if p == "demo/a.py"]
+    assert any("os.killpg" in m for m in messages) and any("signal.SIGKILL" in m for m in messages)
+    assert not any(p == "demo/b.py" for _, p, _ in found)
+
+
+def test_the_portable_setting_in_sentinel_json_turns_the_warning_into_a_failure(tmp_path):
+    repo = mini_repo(tmp_path, demo__a="import resource\n", tests__test_x="def test_ok():\n    assert True\n")
+    write(repo, "sentinel.json", '{"portable": true}')
+    lines = []
+    cli.main(["check", "--repo", repo, "--tier", "none", "--no-simulate", "--forbid", "none/*", "--out", str(tmp_path / "o")], log=lines.append)
+    assert json.load(open(tmp_path / "o" / "latest.json"))["verdict"]["status"] == "FAILED"
+
+
+def test_a_non_finite_recorded_loss_is_caught_even_though_training_worked(plugin_env):
+    bad = by_scenario(simulate(ROOT, ["nan_history_model"], plugin_env, ["training_diagnostics"], confirm=False)[0])
+    assert bad["training_diagnostics"]["status"] == "fail" and "NaN or infinity at epoch" in bad["training_diagnostics"]["detail"]
+    good = by_scenario(simulate(ROOT, ["good_model"], plugin_env, ["training_diagnostics"], confirm=False)[0])
+    assert good["training_diagnostics"]["status"] == "pass"
