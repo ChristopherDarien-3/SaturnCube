@@ -1,0 +1,37 @@
+name: Platforms (experimental)
+# Runs the fast tests on Windows and macOS. EXPERIMENTAL: it has never been run, it is allowed to fail, and a green result here is the
+# first evidence of compatibility on those systems, not a promise. Read the logs and report what you find in an issue.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1"
+  push:
+    branches: [main]
+
+jobs:
+  fast:
+    runs-on: ${{ matrix.os }}
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install CPU PyTorch (Windows)
+        if: runner.os == 'Windows'
+        run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Install PyTorch (macOS)
+        if: runner.os == 'macOS'
+        run: pip install torch
+      - name: Install package
+        run: pip install -e ".[dev]"
+      - name: The package imports
+        run: python -c "import saturncube as sc; print(sc.__version__, len(sc.available()))"
+      - name: Static and simulation checks with Sentinel
+        run: python -m saturncube_sentinel check --tier none
+      - name: Fast tests
+        run: pytest -m "not slow" -q
