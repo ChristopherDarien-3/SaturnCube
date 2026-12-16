@@ -40,6 +40,12 @@ At construction the stack is run once on small random input (16 steps, with the 
 rnn, elman, lstm, gru, ctrnn, neural_ssm, s4, mamba, plastic_rnn, tcn and transformer_decoder; not causal are the
 bidirectional RNNs, cnn1d, the other attention models (unless `causal=True` is passed) and the two fixed-length blocks.
 
+## Finding a block's options
+
+`sc.describe_block("mamba")` prints a block's options with their defaults and says which settings belong on `Architecture` instead.
+Options are checked when you build the stack: an unknown name raises a `ValueError` that names the block, suggests the intended option
+(including common names from other libraries, such as `d_state` for `state_dim`) and lists the valid ones.
+
 ## Custom blocks, saving and configs
 
 - `sc.register_block("name", factory)` (or `@sc.register_block("name")`) gives a custom block a name. The factory takes the

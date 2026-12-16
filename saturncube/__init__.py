@@ -1,5 +1,5 @@
 """saturncube: one fit/predict/evaluate interface across many model families."""
-from .base import BaseModel, REGISTRY, available, create, register, warmup
+from .base import BaseModel, REGISTRY, TrainingDivergedError, TrainingReport, available, create, register, warmup
 from .vector import (MLP, DeepFeedforward, ResNet, DenseNet, Highway, SqueezeExcitation,
                      MixtureOfExperts, GatedMixtureOfExperts, Hypernetwork, ImplicitNetwork,
                      DeepEquilibrium, KAN, RBF, ExtremeLearningMachine, RandomNeuralNetwork)
@@ -68,6 +68,6 @@ from .text import TextVectorizer, TokenEncoder, TextModel
 from .calibration import (log_loss, brier_score, expected_calibration_error, reliability_table, format_reliability,
                           PriorShift, TemperatureScaler, Calibrated)
 from .ensemble import SeedEnsemble
-from .architecture import Architecture, StackCore, available_blocks, register_block
+from .architecture import Architecture, StackCore, available_blocks, describe_block, register_block
 
 __version__ = "0.8.0"

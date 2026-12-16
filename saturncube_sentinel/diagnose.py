@@ -9,6 +9,8 @@ import importlib
 import re
 
 RULES = [
+    ("hidden_state", r"hidden state|same seed|identical results", "The model's output changes between identical calls: something inside it keeps state that predict should not change (a counter, a cache, a random draw that is not seeded)."),
+    ("state_not_saved", r"loaded model predicts differently|loaded copy", "Saving and loading changed the predictions: some state is not saved (a tensor that is not a parameter or buffer, or an attribute that is rebuilt differently on load)."),
     ("timeout", r"timed out|timeout", "The run exceeded its time limit: an infinite loop, a very slow path, or a limit that is too small for this model."),
     ("missing_dependency", r"ModuleNotFoundError|No module named|ImportError", "An import failed: a dependency is missing or undeclared, or the package itself cannot be imported."),
     ("non_finite", r"\bnan\b|\binf\b|not finite|non-finite|overflow|NaN", "NaN or infinite values appeared: check normalisation, log/exp/division, learning rate and initial scale."),

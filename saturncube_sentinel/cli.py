@@ -56,31 +56,32 @@ def _finish(report, args, log):
     log("")
     log(_report.to_markdown(report))
     log("report: %s" % paths["md"])
-    return {"VERIFIED": 0, "FAILED": 1}.get(report["verdict"]["status"], 2)
+    return {"VERIFIED": 0, "PASSED": 0, "FAILED": 1}.get(report["verdict"]["status"], 2)
 
 
 def cmd_check(args, log):
     forbid = args.forbid if args.forbid is not None else load_config(args.repo)[0].get("forbid", DEFAULT_FORBID)
-    static = run_static(args.repo, forbid)
+    static = run_static(args.repo, forbid, load_config(args.repo)[0].get("portable", False))
     tests = run_tests(args.repo, args.tier, args.pytest_args, args.test_timeout, args.python) if args.tier != "none" else None
     registry, models = (None, None)
     if not args.no_simulate:
         registry, models = _simulation(args, log)
-    return _finish(_report.build(args.repo, static, tests, registry, models, forbid, args.tier, args.plugin), args, log)
+    requested = ["static"] + (["tests"] if args.tier != "none" else []) + ([] if args.no_simulate else ["simulation"])
+    return _finish(_report.build(args.repo, static, tests, registry, models, forbid, args.tier, args.plugin, requested), args, log)
 
 
 def cmd_simulate(args, log):
     registry, models = _simulation(args, log)
-    return _finish(_report.build(args.repo, None, None, registry, models, (), None, args.plugin), args, log)
+    return _finish(_report.build(args.repo, None, None, registry, models, (), None, args.plugin, ["simulation"]), args, log)
 
 
 def cmd_inspect(args, log):
     if os.path.isdir(args.target):
-        static = run_static(args.target, args.forbid or [])
-        return _finish(_report.build(args.target, static, None, None, None, args.forbid or [], None, ()), argparse.Namespace(out=args.out, repo=args.target), log)
+        static = run_static(args.target, args.forbid or [], load_config(args.target)[0].get("portable", False))
+        return _finish(_report.build(args.target, static, None, None, None, args.forbid or [], None, (), ["static"]), argparse.Namespace(out=args.out, repo=args.target), log)
     args.model = [args.target]
     registry, models = _simulation(args, log)
-    return _finish(_report.build(args.repo, None, None, registry, models, (), None, args.plugin), args, log)
+    return _finish(_report.build(args.repo, None, None, registry, models, (), None, args.plugin, ["simulation"]), args, log)
 
 
 def cmd_investigate(args, log):

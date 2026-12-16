@@ -18,11 +18,15 @@ def _simulation_failures(sim):
                 yield r, s
 
 
-def build(repo, static=None, tests=None, registry=None, models=None, forbid=(), tier=None, plugins=()):
-    """Collect the stages that ran into one report dict. A stage that did not run is None and is listed in not_checked."""
+ALL_STAGES = ("static", "tests", "simulation")
+
+
+def build(repo, static=None, tests=None, registry=None, models=None, forbid=(), tier=None, plugins=(), requested=None):
+    """Collect the stages that ran into one report dict. A stage that did not run is None and is listed in not_checked.
+    `requested` names the stages the user asked for (default: all three); the verdict is VERIFIED only if all three ran."""
     report = {"sentinel_version": __version__, "created": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
               "repo": os.path.abspath(repo), "environment": {"python": sys.version.split()[0], "platform": platform.platform()},
-              "static": static, "tests": tests, "simulation": None}
+              "requested": list(requested or ALL_STAGES), "static": static, "tests": tests, "simulation": None}
     if registry is not None:
         report["environment"]["library_version"] = registry.get("version")
         covered = [m for m in (models or []) if m["status"] == "covered"]
@@ -69,10 +73,11 @@ def not_checked(report, tier, forbid):
     if sim is None:
         gaps.append("simulation did not run")
     elif sim["registry_ok"]:
-        gaps.append("%d registry entries were not simulated (no generic scenario applies; reasons per model in the report)" % sim["skipped"])
+        if sim["skipped"]:
+            gaps.append("%d registry entries were not simulated (no generic scenario applies; reasons per model in the report)" % sim["skipped"])
         warns = sum(1 for _ in _simulation_failures(sim) if _[1]["status"] == "warn")
         if warns:
-            gaps.append("%d simulation warnings were not treated as failures" % warns)
+            gaps.append("%d simulation warning was not treated as a failure" % warns if warns == 1 else "%d simulation warnings were not treated as failures" % warns)
     gaps.append("only the Python and platform in 'environment' were tried (other Python versions, GPU and other operating systems were not)")
     gaps.append("scenarios use tiny synthetic data: they show that a model runs and behaves sensibly, not that it learns well")
     return gaps
@@ -92,9 +97,13 @@ def verdict(report):
         fails.append("simulation")
     if fails:
         return {"status": "FAILED", "because": fails}
-    ran = [name for name, v in (("static", report["static"]), ("tests", t), ("simulation", sim)) if v is not None]
-    if len(ran) < 3:
-        return {"status": "INCOMPLETE", "because": ["not run: " + ", ".join(sorted({"static", "tests", "simulation"} - set(ran)))]}
+    requested = report.get("requested") or list(ALL_STAGES)
+    ran = {name for name, v in (("static", report["static"]), ("tests", t), ("simulation", sim)) if v is not None}
+    missing = [s for s in requested if s not in ran]
+    if missing:
+        return {"status": "INCOMPLETE", "because": ["requested but not run: " + ", ".join(sorted(missing))]}
+    if set(requested) != set(ALL_STAGES):
+        return {"status": "PASSED", "because": ["nothing failed in the stages you asked for: %s. This is not a full verification" % ", ".join(requested)]}
     return {"status": "VERIFIED", "because": ["nothing failed in the stages that ran; see not_checked for what that does not cover"]}
 
 

@@ -162,7 +162,8 @@ class ContrastiveEmbedding(_Embedder):
         pos = (y[:, None] == y[None, :]) & ~eye
         logp = sim - torch.logsumexp(sim, dim=1, keepdim=True)
         has = pos.any(1)
-        return -((logp * pos).sum(1)[has] / pos.sum(1)[has]).mean() if has.any() else sim.sum() * 0
+        # mask BEFORE summing: the diagonal of logp is -inf, and -inf * 0 is NaN (which made the recorded loss NaN on every step)
+        return -((logp.masked_fill(~pos, 0.0).sum(1)[has] / pos.sum(1)[has]).mean()) if has.any() else sim.masked_fill(eye, 0.0).sum() * 0
 
     def _fit(self, Xt, yt, epochs, val):
         super()._fit(Xt, yt, epochs, val)

@@ -1,7 +1,8 @@
 """Python program tools used by synthesis and verification.
 
 * check_python / run_py: a restricted, step-limited evaluator for small generated Python functions,
-* PythonSandbox: runs arbitrary Python in a separate process with CPU / memory / time limits,
+* PythonSandbox: runs arbitrary Python in a separate process with CPU / memory / time limits (the CPU, memory and
+  file-size limits need the POSIX `resource` module; on Windows only the wall-clock limit is enforced, see PythonSandbox),
 * python_facts: Datalog facts (calls, assignments, reads) extracted with the standard `ast` module.
 
 SECURITY NOTE: run_py is a convenience for checking *small generated arithmetic-style functions* quickly;
@@ -12,13 +13,20 @@ from __future__ import annotations
 import ast
 import json
 import os
-import resource
 import signal
 import subprocess
 import sys
 import tempfile
+import warnings
 from dataclasses import dataclass
 from typing import Optional
+
+try:  # POSIX only: the module does not exist on Windows, and the package must still import there
+    import resource
+except ImportError:
+    resource = None
+
+_HAS_PROCESS_GROUPS = hasattr(os, "killpg") and hasattr(signal, "SIGKILL")
 
 from .symbolic import ParseError, StepLimitExceeded
 
@@ -113,14 +121,44 @@ class PyRunResult:
     signal_name: Optional[str] = None
 
 
-class PythonSandbox:
-    """Run Python source in a fresh interpreter (isolated mode, empty environment, temporary directory)
-    with CPU, memory, output-size and wall-clock limits; the whole process group is killed on timeout."""
+def _kill_process_tree(proc):
+    """Kill a process and its children: the process group on POSIX, `taskkill /T` on Windows, else just the process."""
+    try:
+        if _HAS_PROCESS_GROUPS:
+            os.killpg(proc.pid, signal.SIGKILL)
+        elif os.name == "nt":
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True, timeout=10)
+        proc.kill()
+    except (ProcessLookupError, PermissionError, OSError, subprocess.SubprocessError):
+        try:
+            proc.kill()
+        except OSError:
+            pass
 
-    def __init__(self, timeout=3.0, cpu_seconds=3, memory_mb=512):
+
+class PythonSandbox:
+    """Run Python source in a fresh interpreter (isolated mode, minimal environment, temporary directory)
+    with CPU, memory, output-size and wall-clock limits; the whole process tree is killed on timeout.
+
+    The CPU, memory and file-size limits are applied with the POSIX `resource` module. Where it does not exist (Windows)
+    only the wall-clock timeout is enforced: a RuntimeWarning says so when the sandbox is created, `limits_enforced`
+    reports which limits are active, and `strict=True` raises instead of running with fewer limits."""
+
+    def __init__(self, timeout=3.0, cpu_seconds=3, memory_mb=512, strict=False):
         self.timeout, self.cpu, self.mem = timeout, cpu_seconds, memory_mb
+        posix = resource is not None
+        self.limits_enforced = {"wall_clock": True, "cpu_seconds": posix, "memory": posix, "output_size": posix}
+        if not posix:
+            message = ("PythonSandbox cannot enforce the CPU, memory and file-size limits on this platform (no `resource` module); "
+                       "only the wall-clock timeout is enforced. Run untrusted code in a container or virtual machine.")
+            if strict:
+                raise RuntimeError(message)
+            warnings.warn(message, RuntimeWarning, stacklevel=2)
 
     def _limits(self):
+        if resource is None:
+            return None
+
         def apply():
             resource.setrlimit(resource.RLIMIT_CPU, (self.cpu, self.cpu))
             resource.setrlimit(resource.RLIMIT_AS, (self.mem << 20, self.mem << 20))
@@ -131,16 +169,23 @@ class PythonSandbox:
     def run(self, source, stdin=""):
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "prog.py")
-            with open(path, "w") as f:
+            with open(path, "w", encoding="utf-8") as f:
                 f.write(source)
+            options = {}
+            if os.name == "nt":  # Python on Windows cannot start with a completely empty environment
+                env = {k: os.environ[k] for k in ("SYSTEMROOT", "SYSTEMDRIVE", "TEMP", "TMP") if k in os.environ}
+            else:
+                env = {}
+                options["start_new_session"] = True
+            if resource is not None:
+                options["preexec_fn"] = self._limits()
             proc = subprocess.Popen([sys.executable, "-I", path], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                    stderr=subprocess.PIPE, text=True, cwd=tmp, env={}, preexec_fn=self._limits(),
-                                    start_new_session=True)
+                                    stderr=subprocess.PIPE, text=True, encoding="utf-8", cwd=tmp, env=env, **options)
             try:
                 out, err = proc.communicate(stdin, timeout=self.timeout)
                 timed = False
             except subprocess.TimeoutExpired:
-                os.killpg(proc.pid, signal.SIGKILL)
+                _kill_process_tree(proc)
                 out, err = proc.communicate()
                 timed = True
             sig = signal.Signals(-proc.returncode).name if proc.returncode is not None and proc.returncode < 0 else None

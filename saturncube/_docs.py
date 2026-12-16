@@ -1,7 +1,7 @@
-"""Builds the README's list of registered entries from the registry, so the two cannot drift apart.
+"""Builds the model catalog's list of registered entries from the registry, so the two cannot drift apart.
 
-Run ``python scripts/update_readme.py`` after adding or changing a registered class; the test suite fails if the
-README block no longer matches (``python scripts/update_readme.py --check`` does the same from the command line).
+Run ``python scripts/update_catalog.py`` after adding or changing a registered class; the test suite fails if the
+docs/MODEL_CATALOG.md block no longer matches (``python scripts/update_catalog.py --check`` does the same from the command line).
 """
 from __future__ import annotations
 
@@ -71,7 +71,7 @@ def registry_markdown():
     families += sorted({REGISTRY[n].family for n in names} - set(families))  # a new family still shows up
     for fam in families:
         members = [n for n in names if REGISTRY[n].family == fam]
-        out.append("### %s (%d)" % (fam, len(members)))
+        out.append("## %s (%d)" % (fam, len(members)))
         out.append("")
         if fam in FAMILY_NOTES:
             out += [FAMILY_NOTES[fam], ""]
@@ -88,8 +88,8 @@ def render_block():
 
 
 def splice(readme_text):
-    """README text with the generated block replaced (or raises if the markers are missing)."""
+    """Catalog text with the generated block replaced (or raises if the markers are missing)."""
     i, j = readme_text.find(START), readme_text.find(END)
     if i < 0 or j < i:
-        raise ValueError("README is missing the %s ... %s markers" % (START, END))
+        raise ValueError("the catalog is missing the %s ... %s markers" % (START, END))
     return readme_text[:i] + render_block() + readme_text[j + len(END):]

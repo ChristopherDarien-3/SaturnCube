@@ -4,6 +4,8 @@ from __future__ import annotations
 import time
 import warnings
 
+import math
+
 import numpy as np
 import torch
 import torch.nn as nn
@@ -44,6 +46,56 @@ def register(name, family="vector", hidden=False):
     return deco
 
 
+class TrainingDivergedError(RuntimeError):
+    """Raised when the training loss becomes NaN or infinite. `model.training_report()` still describes the run up to that point."""
+
+
+# observations in a training report are descriptive and use these explicit thresholds
+LOSS_JUMP_FACTOR = 10.0       # an epoch whose loss is more than this many times the best earlier epoch
+GRAD_SPIKE_RATIO = 100.0      # the largest gradient norm is more than this many times the typical (median epoch-mean) norm
+
+
+class TrainingReport:
+    """What was recorded while a model trained: losses, gradient norms, clipping, and whether it diverged.
+    Print it, or use `.to_dict()`. The observations are descriptions with stated thresholds, not verdicts about the cause."""
+
+    def __init__(self, data):
+        self.data = data
+        self.status = data["status"]
+
+    def to_dict(self):
+        return dict(self.data)
+
+    def __getitem__(self, key):
+        return self.data[key]
+
+    def __str__(self):
+        d = self.data
+        lines = ["Training report", "---------------", "Status:           %s" % d["status"]]
+        if d["status"] == "not trained":
+            return "\n".join(lines + ["(this model has not been fitted in this session)"])
+        lines.append("Epochs run:       %d%s" % (d["epochs_run"], " (stopped early; best epoch %d)" % (d["best_epoch"] + 1) if d.get("best_epoch") is not None else ""))
+        if d["loss_first"] is not None:
+            lines.append("Training loss:    first %.4g, last %.4g, lowest %.4g" % (d["loss_first"], d["loss_last"], d["loss_min"]))
+        if d.get("val_loss_last") is not None:
+            lines.append("Validation loss:  last %.4g, lowest %.4g" % (d["val_loss_last"], d["val_loss_min"]))
+        g = d["grad_norm"]
+        if g is None:
+            lines.append("Gradient norm:    not recorded (track_gradients=False, or this model does not train by ordinary backpropagation)")
+        else:
+            lines.append("Gradient norm:    typical %.4g, largest %.4g, last epoch %.4g (%d steps)" % (g["typical"], g["max"], g["last_epoch_mean"], g["steps"]))
+            if d["clip_grad_norm"] is not None:
+                lines.append("Clipping:         at norm %.4g; %d of %d steps were clipped" % (d["clip_grad_norm"], g["clipped_steps"], g["steps"]))
+        if d["diverged"]:
+            x = d["diverged"]
+            lines.append("Diverged:         loss was %s at epoch %d, step %d (last finite batch loss %.4g)" % (x["loss"], x["epoch"] + 1, x["step"] + 1, x["last_finite_loss"]))
+        for note in d["observations"]:
+            lines.append("Observation:      " + note)
+        return "\n".join(lines)
+
+    __repr__ = __str__
+
+
 def unknown_model_error(name):
     """The one ValueError every entry point raises for a name that is not registered (with close matches)."""
     import difflib
@@ -72,12 +124,73 @@ def available(family=None, include_hidden=False):
                   if family in (None, c.family) and (include_hidden or not getattr(c, "hidden", False)))
 
 
+# Names other libraries use, mapped to the name(s) SaturnCube uses; only ever a suggestion, never applied silently.
+OPTION_ALIASES = {"d_state": ["state_dim"], "state_size": ["state_dim"], "state_dimension": ["state_dim"], "num_layers": ["n_layers", "layers"],
+                  "n_layer": ["n_layers", "layers"], "layer": ["layers", "n_layers"], "depth": ["n_layers", "layers"], "num_heads": ["n_heads"],
+                  "n_head": ["n_heads"], "heads": ["n_heads"], "kernel": ["kernel_size"], "kernel_width": ["kernel_size"],
+                  "dropout_rate": ["dropout"], "drop": ["dropout"], "num_latents": ["n_latents"], "latents": ["n_latents"],
+                  "num_memory": ["n_memory"], "window_size": ["window"], "learning_rate": ["lr"], "n_epochs": ["epochs"], "num_epochs": ["epochs"],
+                  "random_state": ["seed"], "bs": ["batch_size"]}
+HIDDEN_ALIASES = {"d_model", "hidden_size", "hidden_dim", "dim", "width", "d_hidden", "embed_dim"}
+
+
+def option_hint(key, valid):
+    """' Did you mean ...?' text for an unknown option `key`, given the valid names (may be empty)."""
+    import difflib
+    if key in HIDDEN_ALIASES and "hidden" in valid:
+        return " Did you mean 'hidden'?"
+    close = [a for a in OPTION_ALIASES.get(key, []) if a in valid]          # a known name from another library wins
+    if not close:
+        close = difflib.get_close_matches(key, list(valid), n=2, cutoff=0.6)
+    return " Did you mean %s?" % " or ".join(map(repr, close)) if close else ""
+
+
+def model_options(cls, training=False):
+    """{name: default} of the options a registered model accepts, read from the __init__ signatures along its class
+    hierarchy. training=False leaves out the options every model shares (lr, epochs, seed, ...)."""
+    import inspect
+    options = {}
+    for klass in cls.__mro__:
+        if klass is object or (klass is BaseModel and not training):
+            break
+        if "__init__" in klass.__dict__:
+            for name, p in inspect.signature(klass.__init__).parameters.items():
+                if name != "self" and p.kind not in (p.VAR_KEYWORD, p.VAR_POSITIONAL):
+                    options.setdefault(name, None if p.default is p.empty else p.default)
+    return options
+
+
+def unexpected_keyword_error(cls, error):
+    """If `error` is Python's complaint about an unexpected keyword argument, return a ValueError that names the model,
+    suggests the intended option and lists what is valid; otherwise None."""
+    import re
+    found = re.search(r"unexpected keyword argument '(\w+)'", str(error))
+    if not found:
+        return None
+    key, name = found.group(1), getattr(cls, "name", None) or cls.__name__
+    own, shared = model_options(cls), model_options(cls, training=True)
+    shared = [k for k in shared if k not in own]
+    return ValueError("%s: unknown option %r.%s Options of this model: %s. Options every model accepts: %s."
+                      % (name, key, option_hint(key, list(own) + shared), ", ".join(own) or "none", ", ".join(shared)))
+
+
+def construct(cls, *args, **kwargs):
+    """cls(*args, **kwargs), with a clear error naming the valid options when an option name is wrong."""
+    try:
+        return cls(*args, **kwargs)
+    except TypeError as e:
+        better = unexpected_keyword_error(cls, e)
+        if better is None:
+            raise
+        raise better from e
+
+
 def create(name, *args, **kwargs):
     """Build a model by registry name: create("kan", hidden=(16,))."""
     key = name.lower()
     if key not in REGISTRY:
         raise unknown_model_error(name)
-    return REGISTRY[key](*args, **kwargs)
+    return construct(REGISTRY[key], *args, **kwargs)
 
 
 def to_float_array(X):
@@ -113,7 +226,7 @@ class BaseModel:
                  epochs=60, batch_size=64, weight_decay=0.0, normalize=True,
                  patience="auto", device=None, seed=None, verbose=False,
                  optimizer="adam", optimizer_kwargs=None, classes=None, strategies=None, val_split=0.1,
-                 class_weight=None):
+                 class_weight=None, clip_grad_norm=None, track_gradients=True):
         if task not in ("auto", "classification", "regression"):
             raise ValueError("task must be 'auto', 'classification' or 'regression'")
         self.input_dim, self.output_dim, self.task = input_dim, output_dim, task
@@ -130,6 +243,13 @@ class BaseModel:
         if not (class_weight is None or class_weight == "balanced" or isinstance(class_weight, (dict, list, tuple, np.ndarray))):
             raise ValueError("class_weight must be None, 'balanced', a {label: weight} dict, or one weight per class")
         self.class_weight = class_weight
+        if not (clip_grad_norm is None or (isinstance(clip_grad_norm, (int, float, np.integer, np.floating)) and not isinstance(clip_grad_norm, bool)
+                                           and clip_grad_norm > 0)):
+            raise ValueError("clip_grad_norm must be None (off) or a positive number: the largest allowed gradient norm")
+        self.clip_grad_norm = None if clip_grad_norm is None else float(clip_grad_norm)
+        self.track_gradients = bool(track_gradients)   # record gradient norms for training_report(); costs a little time per step
+        self._grad_hist = {"mean": [], "max": [], "clipped": [], "steps": []}   # one entry per epoch, filled while training
+        self._epoch_grads, self._diverged = [], None
         self.class_weight_ = self._cw = None  # per-class weights actually used (set at the first fit)
         self.optimizer, self.optimizer_kwargs = optimizer, dict(optimizer_kwargs or {})
         self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
@@ -281,12 +401,58 @@ class BaseModel:
             for s in self.strategies:  # e.g. EWC / LwF / distillation penalties
                 loss = loss + s.penalty(self, m, xb)
             loss.backward()
+            self._record_grad(m)
             return loss
         if isinstance(opt, torch.optim.LBFGS) or getattr(opt, "uses_closure", False):
             return opt.step(closure).item()
         loss = closure()
         opt.step()
         return loss.item()
+
+    def _record_grad(self, m):
+        """Measure the gradient norm (and clip it if clip_grad_norm is set). Called after backward, before the optimiser step."""
+        if not self.track_gradients and self.clip_grad_norm is None:
+            return
+        limit = self.clip_grad_norm if self.clip_grad_norm is not None else float("inf")
+        norm = torch.nn.utils.clip_grad_norm_(m.parameters(), max_norm=limit)       # returns the norm before clipping
+        self._epoch_grads.append(norm.detach())
+
+    def _finish_epoch_grads(self):
+        grads, self._epoch_grads = self._epoch_grads, []
+        if grads:
+            g = torch.stack([x.reshape(()) for x in grads]).float()
+            finite = g[torch.isfinite(g)]
+            self._grad_hist["mean"].append(float(finite.mean()) if len(finite) else float("nan"))
+            self._grad_hist["max"].append(float(finite.max()) if len(finite) else float("nan"))
+            self._grad_hist["clipped"].append(int((g > self.clip_grad_norm).sum()) if self.clip_grad_norm is not None else 0)
+            self._grad_hist["steps"].append(len(g))
+
+    def training_report(self):
+        """A TrainingReport: losses, gradient norms, clipping, divergence and descriptive observations for this model's training."""
+        h = self.history_ or {}
+        loss, val = list(h.get("loss", [])), list(h.get("val_loss", []))
+        if not loss and not self._diverged:
+            return TrainingReport({"status": "not trained"})
+        gh, obs = self._grad_hist, []
+        grad = None
+        if gh["mean"]:
+            means = [x for x in gh["mean"] if np.isfinite(x)]
+            typical = float(np.median(means)) if means else float("nan")
+            largest = float(max([x for x in gh["max"] if np.isfinite(x)] or [float("nan")]))
+            grad = {"typical": typical, "max": largest, "last_epoch_mean": gh["mean"][-1], "steps": int(sum(gh["steps"])),
+                    "clipped_steps": int(sum(gh["clipped"])), "per_epoch_mean": list(gh["mean"]), "per_epoch_max": list(gh["max"])}
+            if typical > 0 and np.isfinite(largest) and largest / typical > GRAD_SPIKE_RATIO:
+                obs.append("the largest gradient norm (%.4g) is %.0f times the typical one (%.4g); gradient spikes (flagged above %g times)" % (largest, largest / typical, typical, GRAD_SPIKE_RATIO))
+        for i in range(1, len(loss)):
+            best_before = min(loss[:i])
+            if np.isfinite(loss[i]) and best_before > 0 and loss[i] > LOSS_JUMP_FACTOR * best_before and loss[i] > 1e-3:
+                obs.append("the training loss rose from %.4g to %.4g at epoch %d (flagged above %g times the best earlier epoch)" % (best_before, loss[i], i + 1, LOSS_JUMP_FACTOR))
+                break
+        status = "diverged (loss became NaN or infinite)" if self._diverged else "ok"
+        return TrainingReport({"status": status, "epochs_run": len(loss), "best_epoch": self.best_epoch_, "loss_first": loss[0] if loss else None,
+                               "loss_last": loss[-1] if loss else None, "loss_min": min(loss) if loss else None,
+                               "val_loss_last": val[-1] if val else None, "val_loss_min": min(val) if val else None,
+                               "grad_norm": grad, "clip_grad_norm": self.clip_grad_norm, "diverged": self._diverged, "observations": obs})
 
     def partial_fit(self, X, y):
         """One epoch on new data (online / incremental learning). Never holds rows out for early stopping."""
@@ -358,6 +524,7 @@ class BaseModel:
         opt = make_optimizer(self.optimizer, m.parameters(), self.lr, self.weight_decay,
                              module=m, **self.optimizer_kwargs)
         n, best, wait, best_state = len(Xt), float("inf"), 0, None
+        self._diverged, last_finite = None, float("nan")
         for ep in range(epochs):
             m.train()
             perm = torch.randperm(n, device=Xt.device)
@@ -367,7 +534,17 @@ class BaseModel:
                 if len(idx) < 2 and n > 1:  # BatchNorm needs >1 sample
                     continue
                 loss = self._train_batch(m, opt, Xt[idx], yt[idx])
+                if not math.isfinite(loss):
+                    self._diverged = {"epoch": ep, "step": i // self.batch_size, "loss": "NaN" if math.isnan(loss) else "infinite", "last_finite_loss": last_finite}
+                    self._finish_epoch_grads()
+                    raise TrainingDivergedError(
+                        "training diverged: the loss became %s at epoch %d, step %d (the last finite batch loss was %.4g). Things to try: a smaller "
+                        "learning rate (for example lr=1e-4), gradient clipping (clip_grad_norm=1.0), checking the inputs for extreme values, and for "
+                        "a stacked architecture fewer or shallower blocks. model.training_report() shows the gradient norms recorded before this point."
+                        % (self._diverged["loss"], ep + 1, self._diverged["step"] + 1, last_finite))
+                last_finite = loss
                 total += loss * len(idx)
+            self._finish_epoch_grads()
             self.history_["loss"].append(total / n)
             self.stopped_epoch_ = ep
             if val is not None:

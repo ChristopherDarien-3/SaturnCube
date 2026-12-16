@@ -487,12 +487,12 @@ class Pipeline:
         return d
 
     def save(self, path):
-        with open(path, "w") as f:
+        with open(path, "w", encoding="utf-8") as f:
             json.dump(self.to_dict(), f, indent=1, default=_json_default)
 
     @classmethod
     def load(cls, path):
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             d = json.load(f)
         pre = TabularPreprocessor.from_dict(d.pop("preprocessor")) if d.get("preprocessor") else None
         if d.get("image_shape"):

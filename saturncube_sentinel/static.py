@@ -171,6 +171,46 @@ def _version_package(root):
     return None
 
 
+POSIX_ONLY_MODULES = {"resource", "fcntl", "pwd", "grp", "termios", "tty", "pty", "syslog", "posix", "readline", "curses", "nis", "spwd"}
+POSIX_ONLY_ATTRS = {"os": {"fork", "forkpty", "killpg", "setsid", "getuid", "geteuid", "getgid", "getegid", "getpgid", "setpgid", "setpgrp",
+                           "getpgrp", "nice", "wait3", "wait4", "mkfifo", "chown"},
+                    "signal": {"SIGKILL", "SIGALRM", "SIGHUP", "SIGUSR1", "SIGUSR2", "SIGSTOP", "SIGCONT", "SIGQUIT", "alarm", "setitimer",
+                               "pthread_kill"}}
+
+
+def check_portability(root, strict=False):
+    """Windows portability of the library's own packages. An unguarded module-level import of a POSIX-only module makes
+    the package unimportable on Windows (a failure when `strict`, else a warning). A POSIX-only attribute such as
+    `os.killpg` is a warning unless the same file also tests for it with `hasattr(module, "name")`."""
+    findings = []
+    for pkg in package_dirs(root):
+        for path in py_files(os.path.join(root, pkg)):
+            rel = os.path.relpath(path, root)
+            try:
+                text = open(path, encoding="utf-8").read()
+                tree = ast.parse(text, path)
+            except (SyntaxError, UnicodeDecodeError, OSError):
+                continue
+            for mod, kind in _imports(path):
+                if mod in POSIX_ONLY_MODULES:
+                    if kind == "hard":
+                        findings.append(_finding("fail" if strict else "warn", "portability", rel,
+                                                 "%r is POSIX-only and imported at module level without a try/except ImportError: "
+                                                 "the package cannot be imported on Windows" % mod))
+                    else:
+                        findings.append(_finding("warn", "portability", rel, "%r is POSIX-only (imported inside a function or condition): check the Windows path" % mod))
+            guarded = set(re.findall(r"hasattr\(\s*(\w+)\s*,\s*[\"'](\w+)[\"']", text))
+            reported = set()
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
+                    mod, attr = node.value.id, node.attr
+                    if attr in POSIX_ONLY_ATTRS.get(mod, ()) and (mod, attr) not in guarded and (mod, attr) not in reported:
+                        reported.add((mod, attr))
+                        findings.append(_finding("warn", "portability", rel, "%s.%s does not exist on Windows (line %d): guard it with hasattr(%s, %r) or a platform check"
+                                                 % (mod, attr, node.lineno, mod, attr)))
+    return findings
+
+
 def _versions(root):
     pkg_versions = {}
     for pkg in package_dirs(root):
@@ -205,9 +245,10 @@ def check_version_consistency(root):
     return findings
 
 
-def run_static(root, forbid=()):
-    """All static checks. Returns {'findings': [...], 'files_compiled': n, 'imports_checked': n}."""
+def run_static(root, forbid=(), portable=False):
+    """All static checks. Returns {'findings': [...], 'files_compiled': n, 'imports_checked': n}.
+    portable=True makes an unguarded POSIX-only import a failure (the library promises to import on Windows)."""
     syntax, n_files = check_syntax(root)
     deps, n_imports = check_dependencies(root)
-    return {"findings": syntax + check_forbidden(root, forbid) + deps + check_version_consistency(root),
+    return {"findings": syntax + check_forbidden(root, forbid) + deps + check_version_consistency(root) + check_portability(root, portable),
             "files_compiled": n_files, "imports_checked": n_imports}

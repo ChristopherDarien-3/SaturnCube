@@ -19,7 +19,8 @@ import pickle
 import torch
 import torch.nn as nn
 
-from .base import REGISTRY, BaseModel, register, resolve_model
+from ._docs import summary_of
+from .base import HIDDEN_ALIASES, REGISTRY, BaseModel, model_options, option_hint, register, resolve_model
 from .sequence import Core, _CoreModel
 
 _PROBE_B, _PROBE_T, _PROBE_SPLIT = 3, 16, 8  # batch, steps, first perturbed step of the probe
@@ -78,6 +79,69 @@ class StackCore(Core):
         return last.pool(y, mode) if isinstance(last, Core) else super().pool(y, mode)
 
 
+def _signature_options(function, skip=1):
+    """{name: default} of a callable's options, skipping its first `skip` parameters; None if it takes **kwargs (anything goes)."""
+    options = {}
+    try:
+        params = list(inspect.signature(function).parameters.values())[skip:]
+    except (TypeError, ValueError):
+        return None
+    for p in params:
+        if p.kind is p.VAR_KEYWORD:
+            return None
+        if p.kind is not p.VAR_POSITIONAL:
+            options[p.name] = None if p.default is p.empty else p.default
+    return options
+
+
+def _block_options(cls):
+    """{name: default} of the options a registered block accepts. The settings that belong on Architecture itself
+    (hidden, readout, training options, ...) are not block options."""
+    return {k: v for k, v in model_options(cls).items() if k not in _RESERVED}
+
+
+def _check_options(where, name, given, valid):
+    """Raise a ValueError that names the block, the unknown option, a likely intended one and the valid list."""
+    for key in given:
+        if key in valid:
+            continue
+        hint = option_hint(key, valid)
+        if key in HIDDEN_ALIASES:
+            hint = " The width is set once on Architecture(hidden=...), not per block."
+        raise ValueError("%s: unknown option %r for block %r.%s Valid options: %s. See sc.describe_block(%r)."
+                         % (where, key, name, hint, ", ".join(valid) if valid else "none", name))
+
+
+def describe_block(name, show=True):
+    """Describe a block: what it is, the options it accepts with their defaults, and what is set on Architecture instead.
+    Returns the text (and prints it unless show=False)."""
+    if isinstance(name, str) and name in _CUSTOM:
+        fn = _CUSTOM[name]
+        options = _signature_options(fn, 1)
+        first = ((fn.__doc__ or "").strip().split("\n\n")[0] or "a custom block").replace("\n", " ")
+        title, source = name, "custom block (sc.register_block)"
+    else:
+        label, factory = _parse_spec(0, name)
+        cls = resolve_model(name)
+        options, first, title, source = _block_options(cls), summary_of(cls) or "a sequence block", cls.__dict__.get("name", name), "registered block"
+    lines = ["%s: %s" % (title, first.rstrip(".")), "(%s)" % source, ""]
+    if options is None:
+        lines.append("Options: this custom block accepts any keyword options (its factory takes **kwargs).")
+    elif options:
+        width = max(len(k) for k in options)
+        lines.append("Options (give them as (%r, {\"option\": value})):" % title)
+        for k, v in options.items():
+            lines.append("  %s  %-6s default %r" % (k.ljust(width), type(v).__name__ if v is not None else "any", v))
+    else:
+        lines.append("Options: none; the width is the only setting.")
+    lines += ["", "Set once on Architecture, not on a block: hidden (the width), readout, vocab_size, validate, adapt and the training options "
+                  "(lr, epochs, batch_size, seed, ...)."]
+    text = "\n".join(lines)
+    if show:
+        print(text)
+    return text
+
+
 def _jsonable(value):
     try:
         json.dumps(value)
@@ -104,6 +168,10 @@ def _parse_spec(i, spec):
         raise TypeError("%s: pass a function hidden -> nn.Module, not a module instance (it could not be rebuilt "
                         "for every fit)" % where)
     if isinstance(spec, str) and spec in _CUSTOM:
+        known = _signature_options(_CUSTOM[spec], 1)
+        if known is not None:
+            _check_options(where, spec, kwargs, known)
+
         def custom(hidden, fn=_CUSTOM[spec], kwargs=kwargs):
             return fn(hidden, **kwargs)
         return _label(spec, kwargs), custom
@@ -123,6 +191,7 @@ def _parse_spec(i, spec):
         if bad:
             raise ValueError("%s: %s belongs on Architecture(...), not on a block (a block takes only its own "
                              "options, such as n_layers or kernel_size)" % (where, ", ".join(map(repr, bad))))
+        _check_options(where, cls.__dict__.get("name", getattr(cls, "name", cls.__name__)), kwargs, _block_options(cls))
         label = _label(cls.__dict__["name"] if "name" in cls.__dict__ else cls.__name__, kwargs)
 
         def factory(hidden, cls=cls, kwargs=kwargs):

@@ -14,7 +14,7 @@ import warnings
 
 import numpy as np
 
-from .base import REGISTRY, BaseModel, unknown_model_error, warmup
+from .base import REGISTRY, BaseModel, construct, unknown_model_error, warmup
 from .calibration import (_reliability_rows, brier_score, expected_calibration_error, format_reliability, log_loss,
                           reliability_table)
 from .data import split_indices
@@ -269,7 +269,7 @@ def _instantiate(cls, kwargs, seed, task):
         kw["seed"] = seed
     if task != "auto" and "task" not in kw and _accepts(cls, "task"):
         kw["task"] = task
-    return cls(**kw)
+    return construct(cls, **kw)
 
 
 def _normalise_models(models, task_arg):

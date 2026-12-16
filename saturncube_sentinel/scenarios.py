@@ -14,8 +14,8 @@ import warnings
 
 MODEL_ARGS = {}  # per-model constructor arguments from sentinel.json, set by the worker
 PROFILES = {"vector": "tabular rows (n, 6)", "sequence": "sequences (n, 8, 3)", "vision": "images (n, 1, 8, 8)"}
-SCENARIO_NAMES = ["fit_predict", "determinism", "batch_invariance", "gradients", "extreme_inputs", "repeated_predict",
-                  "save_load", "empty_input", "nan_input"]
+SCENARIO_NAMES = ["fit_predict", "determinism", "batch_invariance", "gradients", "training_diagnostics", "extreme_inputs",
+                  "repeated_predict", "save_load", "empty_input", "nan_input"]
 
 
 def make_data(profile, n=48, seed=0):
@@ -126,6 +126,21 @@ def gradients(c):
     return "pass", "%d of %d parameter tensors received a non-zero finite gradient" % (nonzero, len(grads))
 
 
+def training_diagnostics(c):
+    import numpy as np
+    m = c.fitted()
+    loss = list((getattr(m, "history_", None) or {}).get("loss", []))
+    if not loss:
+        return "skip", "this model records no training loss"
+    arr = np.asarray(loss, dtype=float)
+    if not np.isfinite(arr).all():
+        return "fail", "the recorded training loss contains NaN or infinity at epoch %d (non-finite values: the loss, not necessarily the weights)" % (int(np.flatnonzero(~np.isfinite(arr))[0]) + 1)
+    report = getattr(m, "training_report", None)
+    if report is not None and report().status != "ok":
+        return "fail", "training_report() says %r after a normal fit" % report().status
+    return "pass", "recorded training loss is finite (%d epochs, %.4g to %.4g)" % (len(arr), arr[0], arr[-1])
+
+
 def extreme_inputs(c):
     import numpy as np
     m = c.fitted()
@@ -172,8 +187,8 @@ def nan_input(c):
     return "warn", "NaN in the inputs was accepted silently"
 
 
-FUNCS = {f.__name__: f for f in (fit_predict, determinism, batch_invariance, gradients, extreme_inputs, repeated_predict,
-                                 save_load, empty_input, nan_input)}
+FUNCS = {f.__name__: f for f in (fit_predict, determinism, batch_invariance, gradients, training_diagnostics, extreme_inputs,
+                                 repeated_predict, save_load, empty_input, nan_input)}
 
 
 def _tail(exc):

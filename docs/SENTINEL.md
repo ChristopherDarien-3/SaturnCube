@@ -15,12 +15,15 @@ saturncube-sentinel investigate                # classify the failures of the la
 saturncube-sentinel regress                    # write regression tests for failures that reproduced
 ```
 
-Exit code 0 = VERIFIED, 1 = FAILED, 2 = INCOMPLETE (a stage did not run). `sentinel.json` in the repository root holds
+Exit code 0 = `VERIFIED` (static checks, tests and simulation all ran and passed) or `PASSED` (the stages you asked for passed; a run of
+only `simulate` or `inspect` is `PASSED`, never `VERIFIED`), 1 = `FAILED`, 2 = `INCOMPLETE` (a stage you asked for did not run). `sentinel.json` in the repository root holds
 constructor arguments for models that need them (`model_args`) and file globs that must not exist (`forbid`).
 
 ## What it checks
 
-- **Static** (standard library only): every `.py` file compiles; imports of the library's own packages that are not
+- **Static** (standard library only): every `.py` file compiles; **portability**: an unguarded module-level import of a POSIX-only module
+  (`resource`, `fcntl`, ...) is a failure when `sentinel.json` sets `"portable": true`, and a use of an attribute such as `os.killpg` that the
+  file does not test for with `hasattr` is a warning; imports of the library's own packages that are not
   declared in `pyproject.toml` (a module-level import of something undeclared, or of an optional extra, fails; a lazy
   import of something undeclared warns; an import guarded by `try/except ImportError` is ignored); `__version__` against
   the newest numbered `CHANGELOG.md` heading and the README status line; files matching a forbidden glob.
@@ -28,7 +31,8 @@ constructor arguments for models that need them (`model_args`) and file globs th
   from the JUnit XML it writes, with a time limit. A run that collects no tests is a failure.
 - **Simulation**: for every registered `BaseModel` of the vector, sequence and vision families, on tiny synthetic data:
   `fit_predict` (shapes, finite probabilities that sum to 1), `determinism` (same seed, same result), `batch_invariance`,
-  `gradients` (finite, reaching the parameters; skipped for models that do not learn by backpropagation),
+  `gradients` (finite, reaching the parameters; skipped for models that do not learn by backpropagation), `training_diagnostics` (the recorded
+  training loss is finite and `training_report()` is `ok`),
   `extreme_inputs`, `repeated_predict` (no hidden state), `save_load` (the loaded copy predicts the same),
   `empty_input` and `nan_input` (a clear `ValueError`). A model that hangs is killed after `--stall` seconds without
   progress and the run continues after it; a worker that dies is recorded with its exit code. Every failing scenario is
