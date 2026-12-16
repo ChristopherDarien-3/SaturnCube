@@ -1,0 +1,35 @@
+name: Propose a model or architecture
+description: Suggest a model for the registry
+labels: ["new model"]
+body:
+  - type: input
+    id: reference
+    attributes:
+      label: Reference
+      description: A paper, a repository, or a short description of the idea.
+    validations:
+      required: true
+  - type: dropdown
+    id: family
+    attributes:
+      label: Family
+      options:
+        - vector (tabular rows)
+        - sequence
+        - vision
+        - graph
+        - memory
+        - unsupervised
+        - other
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is it worth adding?
+      description: What does it do that the existing models do not?
+  - type: textarea
+    id: evaluation
+    attributes:
+      label: How would we know it works?
+      description: Which dataset and which baseline would you compare it with using `sc.benchmark`? Negative results are welcome.

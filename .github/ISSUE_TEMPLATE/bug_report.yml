@@ -1,0 +1,50 @@
+name: Bug report
+description: Something does not work, or an error message is unclear
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting. A short, complete example is the most useful thing you can give us.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead? Paste the full error message.
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Minimal code that shows the problem
+      description: Ideally something that makes its own data, so we can run it as it is.
+      render: python
+  - type: input
+    id: saturncube-version
+    attributes:
+      label: SaturnCube version
+      description: "Run: python -c \"import saturncube; print(saturncube.__version__)\""
+    validations:
+      required: true
+  - type: input
+    id: torch-version
+    attributes:
+      label: PyTorch version
+      description: "Run: python -c \"import torch; print(torch.__version__)\""
+    validations:
+      required: true
+  - type: input
+    id: python-version
+    attributes:
+      label: Python version and operating system
+      placeholder: "Python 3.12, Windows 11"
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Where did it run?
+      options:
+        - CPU
+        - NVIDIA GPU (CUDA)
+        - Other
