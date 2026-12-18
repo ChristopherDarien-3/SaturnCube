@@ -9,6 +9,22 @@ from saturncube.attention import TransformerCore, TransformerLayer, flex_block_m
 pytest.importorskip("torch.nn.attention.flex_attention")
 
 
+def _flex_works_on_cpu():
+    """FlexAttention exists in torch 2.5+, but its CPU path did not always: probe it instead of assuming."""
+    try:
+        from torch.nn.attention.flex_attention import create_block_mask, flex_attention
+        q = torch.randn(1, 1, 4, 4)
+        mask = create_block_mask(lambda b, h, i, j: i >= j, None, None, 4, 4, device="cpu")
+        with torch.no_grad():
+            flex_attention(q, q, q, block_mask=mask)
+        return True
+    except Exception:
+        return False
+
+
+pytestmark = pytest.mark.skipif(not _flex_works_on_cpu(), reason="this PyTorch cannot run FlexAttention on the CPU")
+
+
 @pytest.mark.parametrize("attention,opts", [("full", {"causal": True}), ("local", {"window": 2}), ("sparse", {"window": 2, "stride": 3})])
 def test_flex_matches_the_dense_mask_path(attention, opts):
     torch.manual_seed(0)
