@@ -332,9 +332,10 @@ def test_state_that_is_not_saved_is_caught_by_the_round_trip(plugin_env):
 
 
 def test_a_hanging_model_is_killed_and_the_run_continues(plugin_env):
-    res = simulate(ROOT, ["hanging_model", "good_model"], plugin_env, ["fit_predict"], stall=6, confirm=False)
+    # the stall must outlast the worker's start-up and the ordinary run of a small model on a slow machine
+    res = simulate(ROOT, ["hanging_model", "good_model"], plugin_env, ["fit_predict"], stall=30, confirm=False)
     by = {r["model"]: r for r in res}
-    assert "killed after 6s" in by["hanging_model"]["scenarios"][0]["detail"]
+    assert "killed after 30s" in by["hanging_model"]["scenarios"][0]["detail"]
     assert by["good_model"]["scenarios"][0]["status"] == "pass"
 
 
