@@ -55,6 +55,22 @@ LOSS_JUMP_FACTOR = 10.0       # an epoch whose loss is more than this many times
 GRAD_SPIKE_RATIO = 100.0      # the largest gradient norm is more than this many times the typical (median epoch-mean) norm
 
 
+class TrainingCallback:
+    """Hooks the trainer calls: on_train_begin(model), on_epoch_end(model, epoch, logs), on_train_end(model).
+    Pass instances to fit(callbacks=[...]) (and fit_lm). logs holds {'loss', 'val_loss'} for fit and
+    {'loss', 'lr', 'grad_norm'} for fit_lm. Callbacks run for models trained by the standard trainer;
+    a subclass with its own training loop only calls them if it goes through BaseModel._fit."""
+
+    def on_train_begin(self, model):
+        pass
+
+    def on_epoch_end(self, model, epoch, logs):
+        pass
+
+    def on_train_end(self, model):
+        pass
+
+
 class TrainingReport:
     """What was recorded while a model trained: losses, gradient norms, clipping, and whether it diverged.
     Print it, or use `.to_dict()`. The observations are descriptions with stated thresholds, not verdicts about the cause."""
@@ -117,11 +133,35 @@ def resolve_model(model):
                     % type(model).__name__)
 
 
-def available(family=None, include_hidden=False):
-    """Names of registered entries, optionally filtered by family. Hidden helpers (for example the
-    `unit_tests` runner, which is not a model) are left out unless include_hidden=True."""
+# Support tiers: what a user can expect from an entry. Core is documented, tested and supported; research
+# entries are experiments whose results need tuning; extensions are standalone toolboxes around the models.
+TIERS = ("core", "research", "extensions")
+_FAMILY_TIER = {"agent": "research", "bandit": "research", "bio": "research",
+                "search": "extensions", "symbolic": "extensions", "cognition": "extensions", "codegen": "extensions",
+                "experiment": "extensions", "verification": "extensions"}
+_RESEARCH_NAMES = {"fa", "dfa", "forward_gradient", "local_error", "synthetic_gradients", "equilibrium_propagation",
+                   "contrastive_hebbian", "predictive_coding"}  # experimental learning rules
+
+
+def tier_of(model):
+    """The support tier of a registry name or class: 'core' (documented, tested, supported), 'research'
+    (experimental models and learning methods whose results need tuning) or 'extensions' (standalone tools)."""
+    cls = resolve_model(model)
+    if getattr(cls, "tier", None):
+        return cls.tier
+    if getattr(cls, "name", None) in _RESEARCH_NAMES:
+        return "research"
+    return _FAMILY_TIER.get(getattr(cls, "family", None), "core")
+
+
+def available(family=None, include_hidden=False, tier=None):
+    """Names of registered entries, optionally filtered by family or support tier (see tier_of). Hidden
+    helpers (for example the `unit_tests` runner, which is not a model) are left out unless include_hidden=True."""
+    if tier is not None and tier not in TIERS:
+        raise ValueError("tier must be one of %s, got %r" % (", ".join(map(repr, TIERS)), tier))
     return sorted(n for n, c in REGISTRY.items()
-                  if family in (None, c.family) and (include_hidden or not getattr(c, "hidden", False)))
+                  if family in (None, c.family) and (include_hidden or not getattr(c, "hidden", False))
+                  and (tier is None or tier_of(c) == tier))
 
 
 # Names other libraries use, mapped to the name(s) SaturnCube uses; only ever a suggestion, never applied silently.
@@ -249,13 +289,14 @@ class BaseModel:
         self.clip_grad_norm = None if clip_grad_norm is None else float(clip_grad_norm)
         self.track_gradients = bool(track_gradients)   # record gradient norms for training_report(); costs a little time per step
         self._grad_hist = {"mean": [], "max": [], "clipped": [], "steps": []}   # one entry per epoch, filled while training
-        self._epoch_grads, self._diverged = [], None
+        self._epoch_grads, self._diverged, self._callbacks = [], None, []
         self.class_weight_ = self._cw = None  # per-class weights actually used (set at the first fit)
         self.optimizer, self.optimizer_kwargs = optimizer, dict(optimizer_kwargs or {})
         self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
         if seed is not None:
             torch.manual_seed(seed)
             np.random.seed(seed)
+        self.seed = seed
         self._declared_classes = None if classes is None else np.unique(classes)
         self.strategies = list(strategies or [])  # continual-learning / distillation plug-ins
         self._module = None
@@ -362,7 +403,7 @@ class BaseModel:
         return F.mse_loss(out, y)
 
     # ---- training ------------------------------------------------------------
-    def fit(self, X, y, epochs=None, val_data=None):
+    def fit(self, X, y, epochs=None, val_data=None, callbacks=None):
         X = self._as_x(X)
         if len(X) == 0:
             raise ValueError("fit() needs at least one training row, but X is empty (shape %s)" % (tuple(X.shape),))
@@ -372,8 +413,21 @@ class BaseModel:
         val = None
         if val_data is not None:
             val = (self._norm(self._as_x(val_data[0])), self._encode(val_data[1]))
-        self._fit(Xt, yt, epochs or self.epochs, val)
+        self._callbacks = list(callbacks or [])
+        for cb in self._callbacks:
+            cb.on_train_begin(self)
+        try:
+            self._fit(Xt, yt, epochs or self.epochs, val)
+        finally:
+            for cb in self._callbacks:
+                cb.on_train_end(self)
+            self._callbacks = []
         return self
+
+    def _epoch_end(self, epoch, logs):
+        """Tell every callback that an epoch finished (see TrainingCallback)."""
+        for cb in self._callbacks:
+            cb.on_epoch_end(self, epoch, logs)
 
     def prepare(self, input_dim, output_dim, task="regression", classes=None):
         """Build the network without data (needed by meta-learners and transfer learning)."""
@@ -559,6 +613,10 @@ class BaseModel:
                         wait += 1
                         if wait >= patience:
                             break
+            logs = {"loss": self.history_["loss"][-1]}
+            if val is not None and len(self.history_["val_loss"]) > ep:
+                logs["val_loss"] = self.history_["val_loss"][-1]
+            self._epoch_end(ep, logs)
             if self.verbose and (ep % max(1, epochs // 10) == 0 or ep == epochs - 1):
                 msg = f"epoch {ep + 1}/{epochs} loss={self.history_['loss'][-1]:.4f}"
                 if val is not None:

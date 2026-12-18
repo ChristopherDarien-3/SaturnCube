@@ -35,13 +35,16 @@ def _spawn(repo, args, progress, python, env):
 def _run_worker(repo, args, progress, python, env, stall, total=None):
     """Run a worker until it exits or makes no progress for `stall` seconds. Returns (events, exit_code, killed, output)."""
     proc = _spawn(repo, args, progress, python, env)
-    last_size, last_change, killed, t0 = -1, time.time(), False, time.time()
+    last_size, last_change, killed, t0, started = 0, time.time(), False, time.time(), False
     while proc.poll() is None:
         time.sleep(0.2)
         size = os.path.getsize(progress) if os.path.isfile(progress) else 0
-        if size != last_size:
-            last_size, last_change = size, time.time()
-        if time.time() - last_change > stall or (total and time.time() - t0 > total):
+        if size > last_size:  # a real event was appended (the empty file the worker opens is not progress)
+            last_size, last_change, started = size, time.time(), True
+        idle = time.time() - last_change
+        # Before the worker's first event, importing torch and the library is a fixed cost, not a stall: allow it
+        # a startup budget. After that, `stall` seconds without progress really means the model is stuck.
+        if (idle > stall if started else time.time() - t0 > max(stall, 120)) or (total and time.time() - t0 > total):
             proc.kill()
             killed = True
             break

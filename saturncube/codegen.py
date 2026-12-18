@@ -3,6 +3,7 @@ template / sketch filling, and a byte-level BPE tokenizer for token-level models
 from __future__ import annotations
 
 import itertools
+import json
 import re
 from collections import Counter
 
@@ -132,11 +133,41 @@ _PRE = re.compile(r"[A-Za-z_]\w*|\d+|\s+|[^\w\s]|\w+")
 @register("bpe_tokenizer", family="codegen")
 class BPETokenizer:
     """Byte-level byte-pair-encoding tokenizer with code-aware pre-splitting (identifiers, numbers,
-    whitespace, punctuation). Any text round-trips exactly because every byte is in the base vocabulary."""
+    whitespace, punctuation). Any text round-trips exactly because every byte is in the base vocabulary.
 
-    def __init__(self, num_merges=200):
-        self.num_merges, self.merges, self.ranks = num_merges, [], {}
+    special_tokens (for example ["<pad>", "<bos>", "<eos>"]) get ids after all the merges: 256 + len(merges) + position, so train()
+    before reading the ids. encode(..., bos=True, eos=True) adds them; the text itself is always encoded as plain text, so a "<eos>" typed
+    in the text is NOT turned into the special token unless you pass allow_special=True. save()/load() use JSON (no pickle)."""
+
+    FORMAT = "saturncube.bpe/1"
+
+    def __init__(self, num_merges=200, special_tokens=()):
+        special_tokens = list(special_tokens)
+        if len(set(special_tokens)) != len(special_tokens) or any(not isinstance(t, str) or not t for t in special_tokens):
+            raise ValueError("special_tokens must be distinct non-empty strings")
+        self.num_merges, self.merges, self.ranks, self.special_tokens = num_merges, [], {}, special_tokens
         self.vocab = {i: bytes([i]) for i in range(256)}
+
+    # ---- vocabulary ----------------------------------------------------------------
+    @property
+    def special_ids(self):
+        """{token: id}; the ids follow the merges, so they change if the tokenizer is trained further."""
+        return {t: 256 + len(self.merges) + i for i, t in enumerate(self.special_tokens)}
+
+    @property
+    def vocab_size(self):
+        """Number of ids: 256 bytes + merges + special tokens (use this as the model's vocab_size)."""
+        return 256 + len(self.merges) + len(self.special_tokens)
+
+    def _special(self, *names):
+        for name in names:
+            if name in self.special_tokens:
+                return self.special_ids[name]
+        return None
+
+    pad_id = property(lambda self: self._special("<pad>"), doc="id of '<pad>' if it is a special token, else None")
+    bos_id = property(lambda self: self._special("<bos>", "<s>"), doc="id of '<bos>' (or '<s>') if configured, else None")
+    eos_id = property(lambda self: self._special("<eos>", "</s>"), doc="id of '<eos>' (or '</eos>') if configured, else None")
 
     def train(self, corpus):
         words = Counter()
@@ -177,8 +208,86 @@ class BPETokenizer:
             ids[i:i + 2] = [r]
         return ids
 
-    def encode(self, text):
+    def _encode_plain(self, text):
         return [t for w in _PRE.findall(text) for t in self._encode_word(w)]
 
-    def decode(self, ids):
-        return b"".join(self.vocab[i] for i in ids).decode("utf-8", errors="replace")
+    def encode(self, text, bos=False, eos=False, allow_special=False):
+        """Token ids for `text`. bos / eos add the beginning / end special token (they must be configured). With allow_special=True,
+        special-token strings that appear in the text are encoded as their special ids."""
+        for flag, name, ident in ((bos, "bos", self.bos_id), (eos, "eos", self.eos_id)):
+            if flag and ident is None:
+                raise ValueError("this tokenizer has no %s special token: create it with special_tokens=['<%s>', ...]" % (name, name))
+        if allow_special and self.special_tokens:
+            ids = []
+            ours = self.special_ids
+            for piece in re.split("(%s)" % "|".join(re.escape(t) for t in sorted(self.special_tokens, key=len, reverse=True)), text):
+                ids += [ours[piece]] if piece in ours else self._encode_plain(piece)
+        else:
+            ids = self._encode_plain(text)
+        return ([self.bos_id] if bos else []) + ids + ([self.eos_id] if eos else [])
+
+    def decode(self, ids, skip_special=False):
+        """Text for `ids`. Special tokens are written as their strings, or dropped with skip_special=True."""
+        by_id = {i: t for t, i in self.special_ids.items()}
+        out = bytearray()
+        for i in ids:
+            i = int(i)
+            if i in by_id:
+                if not skip_special:
+                    out += by_id[i].encode("utf-8")
+            elif i in self.vocab:
+                out += self.vocab[i]
+            else:
+                raise ValueError("id %d is not in this tokenizer's vocabulary (vocab_size=%d)" % (i, self.vocab_size))
+        return bytes(out).decode("utf-8", errors="replace")
+
+    def encode_batch(self, texts, bos=False, eos=False, allow_special=False):
+        """A list of id lists, one per text."""
+        return [self.encode(t, bos=bos, eos=eos, allow_special=allow_special) for t in texts]
+
+    def decode_batch(self, batch, skip_special=False):
+        return [self.decode(ids, skip_special=skip_special) for ids in batch]
+
+    def pad(self, batch, length=None, side="right"):
+        """Pad id lists to one length with the '<pad>' token. Returns (ids, mask): int64 arrays (n, length) where mask is 1 on real tokens.
+        length=None pads to the longest; longer sequences are cut (keeping the start when side='right', the end when side='left')."""
+        if self.pad_id is None:
+            raise ValueError("this tokenizer has no '<pad>' special token: create it with special_tokens=['<pad>', ...]")
+        if side not in ("right", "left"):
+            raise ValueError("side must be 'right' or 'left'")
+        length = max((len(b) for b in batch), default=0) if length is None else length
+        ids = np.full((len(batch), length), self.pad_id, dtype=np.int64)
+        mask = np.zeros((len(batch), length), dtype=np.int64)
+        for r, seq in enumerate(batch):
+            seq = list(seq)[:length] if side == "right" else list(seq)[-length:] if length else []
+            if side == "right":
+                ids[r, :len(seq)], mask[r, :len(seq)] = seq, 1
+            elif seq:
+                ids[r, length - len(seq):], mask[r, length - len(seq):] = seq, 1
+        return ids, mask
+
+    # ---- persistence ---------------------------------------------------------------
+    def to_dict(self):
+        return {"format": self.FORMAT, "num_merges": self.num_merges, "merges": [list(m) for m in self.merges], "special_tokens": list(self.special_tokens)}
+
+    @classmethod
+    def from_dict(cls, data):
+        if data.get("format") != cls.FORMAT:
+            raise ValueError("not a SaturnCube BPE tokenizer file (format %r, expected %r)" % (data.get("format"), cls.FORMAT))
+        tok = cls(num_merges=data["num_merges"], special_tokens=data.get("special_tokens", []))
+        for a, b in data["merges"]:
+            new = 256 + len(tok.merges)
+            tok.merges.append((a, b))
+            tok.ranks[(a, b)] = new
+            tok.vocab[new] = tok.vocab[a] + tok.vocab[b]
+        return tok
+
+    def save(self, path):
+        """Write the tokenizer as JSON (merges and special tokens). Loading it back gives identical encodings."""
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(self.to_dict(), fh)
+
+    @classmethod
+    def load(cls, path):
+        with open(path, encoding="utf-8") as fh:
+            return cls.from_dict(json.load(fh))

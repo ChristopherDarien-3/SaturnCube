@@ -3,6 +3,7 @@ optional locality-sensitive-hashing index, and a case library (episodic memory /
 reasoning) with a forgetting policy and consolidation."""
 from __future__ import annotations
 
+import json
 import math
 import re
 import zlib
@@ -26,8 +27,28 @@ def tokenize_text(text):
 class BM25Index:
     """Okapi BM25 ranking over a growing list of documents."""
 
+    FORMAT = "saturncube.bm25/1"
+
     def __init__(self, k1=1.5, b=0.75):
-        self.k1, self.b, self.docs, self.df = k1, b, [], Counter()
+        self.k1, self.b, self.docs, self.df, self.avgdl = k1, b, [], Counter(), 0.0
+
+    def save(self, path):
+        """Write the index as JSON: the parameters and each document's term counts (the original text is not kept)."""
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump({"format": self.FORMAT, "k1": self.k1, "b": self.b, "docs": [dict(d) for d in self.docs]}, fh)
+
+    @classmethod
+    def load(cls, path):
+        with open(path, encoding="utf-8") as fh:
+            data = json.load(fh)
+        if data.get("format") != cls.FORMAT:
+            raise ValueError("not a SaturnCube BM25 index file (format %r, expected %r)" % (data.get("format"), cls.FORMAT))
+        index = cls(k1=data["k1"], b=data["b"])
+        for counts in data["docs"]:
+            index.docs.append(Counter(counts))
+            index.df.update(set(counts))
+        index.avgdl = sum(sum(c.values()) for c in index.docs) / max(len(index.docs), 1)
+        return index
 
     def add(self, docs):
         for d in ([docs] if isinstance(docs, str) else docs):
@@ -75,8 +96,10 @@ class VectorStore:
     """Cosine-similarity k-NN store. With lsh_bits > 0 it also keeps random-hyperplane LSH tables for
     approximate search (search(..., exact=False)); exact search is always available."""
 
+    FORMAT = "saturncube.vector_store/1"
+
     def __init__(self, dim, lsh_bits=0, n_tables=6, seed=0):
-        self.dim, self.lsh_bits, self.n_tables = dim, lsh_bits, n_tables
+        self.dim, self.lsh_bits, self.n_tables, self.seed = dim, lsh_bits, n_tables, seed
         self.V, self.payloads = np.zeros((0, dim), dtype=np.float32), []
         r = np.random.default_rng(seed)
         self.planes = r.normal(size=(n_tables, lsh_bits, dim)).astype(np.float32) if lsh_bits else None
@@ -91,11 +114,40 @@ class VectorStore:
         start = len(self.V)
         self.V = np.vstack([self.V, vectors])
         self.payloads += list(payloads) if payloads is not None else [None] * len(vectors)
+        self._index_rows(start, vectors)
+        return self
+
+    def _index_rows(self, start, vectors):
         if self.tables is not None:
             for i, v in enumerate(vectors):
                 for t, key in enumerate(self._keys(v)):
                     self.tables[t].setdefault(key, []).append(start + i)
-        return self
+
+    def save(self, path):
+        """Write the store to one file in NumPy's non-pickle .npz format: the vectors, the LSH planes and the payloads as JSON
+        (so payloads must be JSON-serialisable). Loading reads no pickles, so it cannot run code."""
+        try:
+            payloads = json.dumps(self.payloads)
+        except (TypeError, ValueError) as e:
+            raise ValueError("payloads must be JSON-serialisable to be saved (%s)" % e) from e
+        meta = json.dumps({"format": self.FORMAT, "dim": self.dim, "lsh_bits": self.lsh_bits, "n_tables": self.n_tables, "seed": self.seed})
+        planes = self.planes if self.planes is not None else np.zeros((0,), dtype=np.float32)
+        with open(path, "wb") as fh:
+            np.savez(fh, V=self.V, planes=planes, meta=np.array(meta), payloads=np.array(payloads))
+
+    @classmethod
+    def load(cls, path):
+        with np.load(path, allow_pickle=False) as data:
+            meta = json.loads(str(data["meta"]))
+            if meta.get("format") != cls.FORMAT:
+                raise ValueError("not a SaturnCube vector store file (format %r, expected %r)" % (meta.get("format"), cls.FORMAT))
+            store = cls(meta["dim"], meta["lsh_bits"], meta["n_tables"], meta["seed"])
+            V, payloads = data["V"].astype(np.float32), json.loads(str(data["payloads"]))
+            if meta["lsh_bits"]:
+                store.planes = data["planes"].astype(np.float32)
+        store.V, store.payloads = V, payloads          # restored exactly as saved (they are already normalised): add() would normalise again
+        store._index_rows(0, V)
+        return store
 
     def search(self, query, k=5, exact=True):
         q = np.asarray(query, dtype=np.float32)

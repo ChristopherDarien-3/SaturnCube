@@ -21,7 +21,8 @@ from .data import split_indices
 
 CLASSIFICATION_METRICS = ("accuracy", "balanced_accuracy", "macro_f1", "log_loss", "brier", "ece")
 REGRESSION_METRICS = ("r2", "rmse", "mae")
-_LOWER_IS_BETTER = {"rmse", "mae", "log_loss", "brier", "ece"}
+LM_METRICS = ("log_loss", "perplexity")
+_LOWER_IS_BETTER = {"rmse", "mae", "log_loss", "brier", "ece", "perplexity"}
 
 
 # ----------------------------------------------------------------------------- input checks ---
@@ -384,6 +385,8 @@ class BenchmarkResult:
     def secondary(self):
         if self.task == "classification":
             return "balanced_accuracy" if self.metric != "balanced_accuracy" else "accuracy"
+        if self.task == "lm":
+            return "perplexity" if self.metric != "perplexity" else "log_loss"
         return "rmse" if self.metric != "rmse" else "r2"
 
     def _unit_values(self, label, metric):
@@ -537,16 +540,136 @@ class BenchmarkResult:
         return "<BenchmarkResult %s, %d models, %d runs>" % (self.task, len(self.labels), self.n_runs)
 
 
+# --------------------------------------------------------------------------------------- lm ---
+def _lm_rows(X):
+    X = np.asarray(X)
+    if X.ndim != 2 or X.shape[1] < 2 or X.dtype.kind not in "iu":
+        raise ValueError("task='lm' needs X as an integer token array of shape (rows, length >= 2), for example from sc.pack_tokens(...)")
+    if X.min() < 0:
+        raise ValueError("token ids must be non-negative")
+    return X.astype(np.int64, copy=False)
+
+
+def _benchmark_lm(models, X, groups=None, seeds=5, baselines=True, metric=None, test_size=None, val_size=None,
+                  epochs=None, show=True, split="auto", n_folds=5, purge=0, embargo=0, window=None, time=None, lm_kwargs=None):
+    """The task='lm' branch of benchmark: whole token rows, trained with fit_lm, scored by next-token loss."""
+    from .lm import evaluate_lm
+    X = _lm_rows(X)
+    if split not in ("auto", "random", "grouped", "walk_forward"):
+        raise ValueError("split must be 'auto', 'random', 'grouped' or 'walk_forward'")
+    if split == "auto":
+        split = "grouped" if groups is not None else "random"
+    if groups is not None:
+        groups = np.asarray(groups)
+        if groups.ndim != 1 or len(groups) != len(X):
+            raise ValueError("groups must be 1-D with one entry per row (%d); got shape %s" % (len(X), groups.shape))
+        if groups.dtype == object:
+            groups = groups.astype(str)
+    wf = split == "walk_forward"
+    if split == "grouped" and groups is None:
+        raise ValueError("split='grouped' needs groups=")
+    if split == "random" and groups is not None:
+        raise ValueError("split='random' ignores groups; use split='grouped' (or leave split on 'auto')")
+    if wf and groups is not None:
+        raise ValueError("walk-forward folds are ordered in time and cannot be combined with groups=")
+    if not wf and (purge or embargo or window is not None or time is not None):
+        raise ValueError("purge, embargo, window and time are only used with split='walk_forward'")
+    order = np.arange(len(X))
+    if time is not None:
+        time = np.asarray(time)
+        if len(time) != len(X):
+            raise ValueError("time must have one entry per row (%d); got %d" % (len(X), len(time)))
+        order = np.argsort(time, kind="stable")
+        X = X[order]
+        groups = None if groups is None else groups[order]
+    test_size = (0.1 if wf else 0.25) if test_size is None else test_size
+    val_size = (0.1 if wf else 0.15) if val_size is None else val_size
+    metric = metric or "log_loss"
+    if metric not in LM_METRICS:
+        raise ValueError("metric %r is not valid for language models; choose from %s" % (metric, LM_METRICS))
+    seed_list = _seed_list(seeds)
+    V = int(X.max()) + 1
+    entries = [(label, factory, False) for label, factory in _normalise_models(models, "auto")]
+    if baselines:  # the LM analogues of the class-prior and linear baselines
+        entries += [("unigram prior", None, True), ("bigram prior", None, True)]
+    names = [e[0] for e in entries]
+    if len(set(names)) != len(names):
+        entries = [(l if not b else l + " [baseline]", f, b) for l, f, b in entries]
+        names = [e[0] for e in entries]
+    splits, jobs, walk = {}, [], None
+    if wf:
+        folds = walk_forward_splits(len(X), n_folds, test_size, val_size, purge, embargo, window)
+        for fi, f in enumerate(folds):
+            splits[fi] = {k: order[v] for k, v in f.items()}
+            for seed in seed_list:
+                jobs.append((fi, fi, seed, (f["train"], f["val"], f["test"])))
+        walk = {"n_folds": len(folds), "purge": purge, "embargo": embargo, "window": window}
+    else:
+        for si, seed in enumerate(seed_list):
+            tr, va, te = _make_split(groups, np.zeros(len(X)), "lm", test_size, val_size, seed)
+            splits[seed] = {"train": order[tr], "val": order[va], "test": order[te]}
+            jobs.append((si, seed, seed, (tr, va, te)))
+    n_runs = len(jobs)
+    warmup()
+    scores = {l: {k: np.full(n_runs, np.nan) for k in LM_METRICS} for l in names}
+    seconds = {l: np.full(n_runs, np.nan) for l in names}
+    errors = {l: [] for l in names}
+    prepared = dict(lm_kwargs or {})
+    for ri, (unit, _, seed, (tr, va, te)) in enumerate(jobs):
+        train, val, test = X[tr], X[va], X[te]
+        counts = np.bincount(train.ravel(), minlength=V) + 1.0
+        p_unigram = counts / counts.sum()
+        trans = np.ones((V, V))  # add-1 bigram counts
+        np.add.at(trans, (train[:, :-1].ravel(), train[:, 1:].ravel()), 1.0)
+        trans /= trans.sum(1, keepdims=True)
+        for label, factory, is_baseline in entries:
+            try:
+                t0 = time_.perf_counter()
+                if is_baseline:
+                    if label == "unigram prior":
+                        loss = float(-np.log(p_unigram[test[:, 1:]]).mean())
+                    else:
+                        loss = float(-np.log(trans[test[:, :-1].ravel(), test[:, 1:].ravel()]).mean())
+                else:
+                    model = factory(seed)
+                    if getattr(model, "vocab_size", None) is None:
+                        model.vocab_size = V
+                    if not hasattr(model, "fit_lm"):
+                        raise TypeError("%s is not a language model (no fit_lm)" % type(model).__name__)
+                    kw = dict(prepared)
+                    if epochs is not None:
+                        kw.setdefault("epochs", epochs)
+                    if len(val):
+                        kw.setdefault("val_tokens", val)
+                    model.fit_lm(train, **kw)
+                    loss = evaluate_lm(model, test)
+                seconds[label][ri] = time_.perf_counter() - t0
+                scores[label]["log_loss"][ri] = loss
+                scores[label]["perplexity"][ri] = float(np.exp(min(loss, 50.0)))
+            except Exception as exc:  # one broken model must not hide the others
+                msg = "%s: %s" % (type(exc).__name__, str(exc).splitlines()[0][:120] if str(exc) else "")
+                errors[label].append((seed, ("fold %d: " % unit if wf else "") + msg))
+    result = BenchmarkResult("lm", metric, seed_list, names, [e[0] for e in entries if e[2]], scores, seconds, errors, splits,
+                             groups is not None, 0 if groups is None else len(np.unique(groups)), X.shape, [],
+                             run_units=[j[0] for j in jobs], walk=walk)
+    if show:
+        print(result)
+    return result
+
+
 # ------------------------------------------------------------------------------------- main ---
-def benchmark(models, X, y, groups=None, seeds=5, baselines=True, *, task="auto", metric=None,
+def benchmark(models, X, y=None, groups=None, seeds=5, baselines=True, *, task="auto", metric=None,
               test_size=None, val_size=None, epochs=None, scale_target=True, show=True,
-              split="auto", n_folds=5, purge=0, embargo=0, window=None, time=None, keep_predictions=True):
+              split="auto", n_folds=5, purge=0, embargo=0, window=None, time=None, keep_predictions=True, lm_kwargs=None):
     """Compare models fairly and print a table.
 
     models     registry names ("mlp"), (name, kwargs) tuples, model classes, functions seed -> fresh model, or a
                dict {label: any of those}. A fresh model is built for every run and receives seed=<seed>.
     X, y       numeric features (n, ...) and a 1-D target. Integer / bool / string y is classification,
-               float y is regression (override with task=).
+               float y is regression (override with task=). With task="lm", X is an integer token array
+               (rows, length >= 2) - for example from sc.pack_tokens - and y is omitted: each model is trained
+               with fit_lm on the training rows and scored by next-token loss (and perplexity) on the test rows,
+               against a unigram and a bigram prior baseline. lm_kwargs goes to fit_lm (max_steps, batch_size, ...).
     groups     one group id per row. Whole groups go to train, validation or test, so rows from the same source
                never straddle the split. None means random rows, which the table flags as possibly leaky.
     seeds      an int (seeds 0..n-1) or a list of ints. Each seed changes the model init (and, for random and grouped
@@ -575,6 +698,12 @@ def benchmark(models, X, y, groups=None, seeds=5, baselines=True, *, task="auto"
     Returns a BenchmarkResult. A model that fails on a run is recorded, not fatal; a misspelled model name or
     invalid data raises immediately.
     """
+    if task == "lm":
+        if y is not None:
+            raise ValueError("task='lm' predicts the next token inside each row, so y is not used; pass y=None")
+        return _benchmark_lm(models, X, groups=groups, seeds=seeds, baselines=baselines, metric=metric, test_size=test_size,
+                             val_size=val_size, epochs=epochs, show=show, split=split, n_folds=n_folds, purge=purge,
+                             embargo=embargo, window=window, time=time, lm_kwargs=lm_kwargs)
     X, y, groups, task = _check_inputs(X, y, groups, task)
     if split not in ("auto", "random", "grouped", "walk_forward"):
         raise ValueError("split must be 'auto', 'random', 'grouped' or 'walk_forward'")
@@ -596,6 +725,7 @@ def benchmark(models, X, y, groups=None, seeds=5, baselines=True, *, task="auto"
             raise ValueError("time must have one entry per row (%d); got %d" % (len(y), len(time)))
         order = np.argsort(time, kind="stable")
         X, y = X[order], y[order]
+        groups = None if groups is None else groups[order]  # keep group ids aligned with the reordered rows
     test_size = (0.1 if wf else 0.25) if test_size is None else test_size
     val_size = (0.1 if wf else 0.15) if val_size is None else val_size
     valid = CLASSIFICATION_METRICS if task == "classification" else REGRESSION_METRICS

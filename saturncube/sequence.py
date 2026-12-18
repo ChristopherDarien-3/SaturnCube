@@ -21,7 +21,7 @@ class SequenceModel(BaseModel):
     family = "sequence"
     readouts = ("last", "mean", "all")  # a model class that supports more (e.g. "max") lists them here
 
-    def __init__(self, hidden=32, readout="last", vocab_size=None, tbptt=None, **kw):
+    def __init__(self, hidden=32, readout="last", vocab_size=None, tbptt=None, tie_embeddings=False, **kw):
         if readout not in self.readouts:
             names = ["'%s'" % r for r in self.readouts]
             raise ValueError("readout must be %s or %s" % (", ".join(names[:-1]), names[-1]))
@@ -29,6 +29,7 @@ class SequenceModel(BaseModel):
             kw["normalize"] = False
         super().__init__(**kw)
         self.hidden, self.readout, self.vocab_size, self.tbptt = hidden, readout, vocab_size, tbptt
+        self.tie_embeddings = tie_embeddings
 
     # ---- data ------------------------------------------------------------------
     def _as_x(self, X):
@@ -59,14 +60,105 @@ class SequenceModel(BaseModel):
             X, y = X[:, :-1], X[:, 1:]
         return super().evaluate(X, y)
 
-    def generate(self, prompt, n_new=10):
-        """Greedy continuation of integer token sequences (language-model mode)."""
+    def fit_lm(self, tokens, val_tokens=None, max_steps=None, epochs=None, batch_size=None, lr=None, weight_decay=None, warmup_steps=0,
+               scheduler="cosine", min_lr_ratio=0.1, grad_accum=1, clip_grad_norm=None, amp=False, eval_every=None, log_every=None,
+               checkpoint_path=None, checkpoint_every=None, resume_from=None, stop_at_step=None, seed=None, verbose=False, callbacks=None):
+        """Train as a causal language model on integer token rows `tokens` (rows, length): each row predicts its own next tokens.
+
+        max_steps counts optimiser steps (otherwise epochs * rows // (batch_size * grad_accum)); each step averages grad_accum micro-batches of
+        batch_size rows, token-weighted, so accumulation gives the same gradient as one big batch. The learning rate warms up linearly for
+        warmup_steps, then follows `scheduler` ('cosine', 'linear' or 'constant') down to min_lr_ratio of its peak. amp='bf16' (CPU or CUDA) or
+        'fp16' (CUDA, with loss scaling) runs the forward pass in mixed precision. With val_tokens the validation loss and perplexity are recorded every
+        eval_every steps. checkpoint_path/checkpoint_every save the full training state; resume_from continues exactly (same settings required).
+        stop_at_step pauses early while keeping the schedule of the full max_steps. The record is in model.lm_history_ and model.training_report().
+        See saturncube.pack_tokens to build `tokens` from token streams."""
+        from .lm import train_lm
+        return train_lm(self, tokens, val_tokens=val_tokens, max_steps=max_steps, epochs=epochs, batch_size=batch_size, lr=lr, weight_decay=weight_decay,
+                        warmup_steps=warmup_steps, scheduler=scheduler, min_lr_ratio=min_lr_ratio, grad_accum=grad_accum, clip_grad_norm=clip_grad_norm,
+                        amp=amp, eval_every=eval_every, log_every=log_every, checkpoint_path=checkpoint_path, checkpoint_every=checkpoint_every,
+                        resume_from=resume_from, stop_at_step=stop_at_step, seed=seed, verbose=verbose, callbacks=callbacks)
+
+    def _stream_step(self):
+        """The function that advances the network by new tokens from a carried state, or None if this model cannot stream."""
+        net = self._module
+        core = getattr(net, "core", None)
+        if getattr(core, "recurrent", False):
+            return net.forward_state
+        if getattr(core, "supports_stream", False):
+            return net.forward_stream
+        return None
+
+    def generate(self, prompt, n_new=10, temperature=0.0, top_k=None, top_p=None, stop_ids=None, pad_id=None, seed=None, use_cache=False):
+        """Continue integer token sequences (language-model mode). Returns an int array (batch, prompt + generated).
+
+        temperature=0 (the default) is greedy, exactly as before. temperature > 0 samples from softmax(logits / temperature),
+        optionally restricted to the top_k most likely tokens and/or the smallest set of tokens whose probability adds up to top_p
+        (nucleus sampling). seed makes sampling repeatable. A sequence that produces a token in stop_ids is finished: its remaining
+        positions are filled with pad_id (default: the stop token itself), and generation ends early when every sequence is finished.
+
+        use_cache=True carries the model's state forward instead of recomputing the whole prefix at every step. It is available for
+        recurrent models (rnn, lstm, gru, ctrnn, ...) and for causal transformers: linear attention keeps its running sums, and
+        softmax attention (full, local or sparse) keeps its keys and values. Other models need the full prefix at each step and
+        raise a ValueError. Cached and uncached greedy generation give the same tokens."""
         self._check_fitted()
+        if temperature < 0:
+            raise ValueError("temperature must be 0 (greedy) or positive")
+        if top_k is not None and top_k < 1:
+            raise ValueError("top_k must be at least 1")
+        if top_p is not None and not 0 < top_p <= 1:
+            raise ValueError("top_p must be in (0, 1]")
+        stop = sorted({int(i) for i in (stop_ids if stop_ids is not None else [])})
         toks = self._as_x(prompt)
-        for _ in range(n_new):
-            out = self._outputs(self._norm(toks))[:, -1].argmax(-1).cpu().numpy()
-            toks = np.concatenate([toks, self.classes_[out][:, None]], axis=1)
+        step = None
+        if use_cache:
+            step = self._stream_step()
+            if step is None:
+                raise ValueError("use_cache=True is available for recurrent models and for causal transformers (linear attention "
+                                 "or a key/value cache); %s needs the full prefix at every step" % type(self).__name__)
+        gen = torch.Generator(device="cpu")
+        if seed is not None:
+            gen.manual_seed(int(seed))
+        net, finished = self._module, np.zeros(len(toks), dtype=bool)
+        net.eval()
+        state, feed = None, toks                       # `toks` is the output (it may hold pad ids); `feed` only ever holds valid tokens
+        with torch.no_grad():
+            for _ in range(n_new):
+                if step is None:
+                    logits = self._outputs(self._norm(feed))[:, -1]
+                else:
+                    out, state = step(self._norm(feed if state is None else feed[:, -1:]), state)
+                    logits = out[:, -1]
+                idx = self._pick(logits.float(), temperature, top_k, top_p, gen)
+                new = new_feed = self.classes_[idx]
+                if stop:
+                    done_before = finished.copy()
+                    finished |= np.isin(new, stop) & ~done_before
+                    if done_before.any():
+                        new_feed = np.where(done_before, feed[:, -1], new)                      # finished rows keep a valid token for the model
+                        new = np.where(done_before, pad_id if pad_id is not None else toks[:, -1], new)
+                toks = np.concatenate([toks, new[:, None]], axis=1)
+                feed = np.concatenate([feed, new_feed[:, None]], axis=1)
+                if stop and finished.all():
+                    break
         return toks
+
+    @staticmethod
+    def _pick(logits, temperature, top_k, top_p, gen):
+        """Choose one token per row: argmax, or a sample after temperature, top-k and top-p filtering."""
+        if temperature == 0:
+            return logits.argmax(-1).cpu().numpy()
+        logits = logits / temperature
+        if top_k is not None and top_k < logits.shape[-1]:
+            kth = torch.topk(logits, top_k, dim=-1).values[:, -1:]
+            logits = logits.masked_fill(logits < kth, float("-inf"))
+        if top_p is not None and top_p < 1.0:
+            sorted_logits, order = torch.sort(logits, descending=True, dim=-1)
+            cum = torch.cumsum(F.softmax(sorted_logits, dim=-1), dim=-1)
+            remove = cum - F.softmax(sorted_logits, dim=-1) >= top_p          # keep the token that crosses top_p, drop what follows
+            sorted_logits = sorted_logits.masked_fill(remove, float("-inf"))
+            logits = torch.full_like(logits, float("-inf")).scatter(-1, order, sorted_logits)
+        probs = F.softmax(logits, dim=-1).cpu()
+        return torch.multinomial(probs, 1, generator=gen)[:, 0].numpy()
 
     # ---- training --------------------------------------------------------------
     def _train_batch(self, m, opt, xb, yb):
@@ -97,13 +189,20 @@ class Core(nn.Module):
 
 
 class SeqNet(nn.Module):
-    def __init__(self, core, d_in, hidden, d_out, readout, vocab_size=None):
+    def __init__(self, core, d_in, hidden, d_out, readout, vocab_size=None, tie_embeddings=False):
         super().__init__()
         if readout == "all" and core.no_all:
             raise ValueError(f"{type(core).__name__} cannot give per-step outputs; use readout='last' or 'mean'")
         self.embed = nn.Embedding(vocab_size, hidden) if vocab_size else nn.Linear(d_in, hidden)
         self.core, self.readout = core, readout
         self.head = nn.Linear(core.out_dim, d_out)
+        if tie_embeddings:  # the output head shares the token embedding's weights
+            if vocab_size is None:
+                raise ValueError("tie_embeddings needs integer tokens (vocab_size=): the head must be shaped like the token embedding")
+            if d_out != vocab_size or core.out_dim != hidden:
+                raise ValueError("tie_embeddings needs a head shaped like the embedding (%d x %d), but this model has "
+                                 "output_dim=%d and core width %d" % (vocab_size, hidden, d_out, core.out_dim))
+            self.head.weight = self.embed.weight
 
     def forward(self, x):
         y = self.core(self.embed(x))
@@ -111,6 +210,11 @@ class SeqNet(nn.Module):
 
     def forward_state(self, x, state=None):
         y, state = self.core(self.embed(x), state, True)
+        return self.head(y), state
+
+    def forward_stream(self, x, state=None):
+        """Like forward_state for cores that stream (causal linear attention): new positions in, outputs and the new state out."""
+        y, state = self.core.stream(self.embed(x), state)
         return self.head(y), state
 
 
@@ -319,7 +423,7 @@ class _CoreModel(SequenceModel):
         raise NotImplementedError
 
     def build(self, d_in, d_out):
-        return SeqNet(self.make_core(), d_in, self.hidden, d_out, self.readout, self.vocab_size)
+        return SeqNet(self.make_core(), d_in, self.hidden, d_out, self.readout, self.vocab_size, self.tie_embeddings)
 
 
 class _Recurrent(_CoreModel):
@@ -445,7 +549,7 @@ class CNN1D(_CoreModel):
             raise ValueError("cnn1d sees the whole window, so next-token prediction would leak the answer; use tcn")
         return super().fit(X, y, epochs=epochs, val_data=val_data)
 
-    def generate(self, prompt, n_new=10):
+    def generate(self, prompt, n_new=10, **options):
         raise ValueError("cnn1d cannot generate continuations (it is not causal); use tcn")
 
 
