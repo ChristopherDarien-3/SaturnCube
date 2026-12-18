@@ -19,7 +19,7 @@ Things that live in the GitHub repository settings or outside the code, so no pu
 
 - [ ] Read the logs of the *Platforms (experimental)* workflow and the *CI* run on the release commit.
 - [ ] Follow `RELEASING.md` (TestPyPI first, then the pending publisher on pypi.org, then a GitHub release).
-- [ ] After the release exists: replace the install instructions in the README and `docs/INSTALL.md` with `pip install saturncube`, and add the PyPI
+- [x] After the release exists: replace the install instructions in the README and `docs/INSTALL.md` with `pip install saturncube`, and add the PyPI
   badge. Do not add the badge earlier: it would show "not found".
 - [ ] Replace the author name in `CITATION.cff` with your real name if you want it cited that way (it currently uses your GitHub handle).
 

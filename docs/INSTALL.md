@@ -1,8 +1,8 @@
 # Install
 
-SaturnCube needs Python 3.11 or newer, `numpy` and `torch`. It is **not on PyPI yet**, so for now you install it from
-GitHub (the commands below were run against the repository's `main` branch). Once a release is published,
-`pip install saturncube` will work and this page will say so.
+SaturnCube needs Python 3.11 or newer, `numpy` and `torch`. It is on PyPI: `pip install saturncube` installs the latest
+release. The source tree is 0.8.6, newer than that release until it is published, so you can also install straight
+from GitHub (the commands below were run against the repository's `main` branch).
 
 ## 1. Create an environment (recommended)
 
@@ -38,7 +38,13 @@ one, and you can force the CPU with `device="cpu"` (for example `sc.MLP(device="
 
 ## 3. Install SaturnCube
 
-From GitHub, without needing `git`:
+From PyPI:
+
+```bash no-run
+pip install saturncube
+```
+
+Or the newest source from GitHub, without needing `git`:
 
 ```bash no-run
 pip install "https://github.com/ChristopherDarien-3/SaturnCube/archive/refs/heads/main.zip"
@@ -50,7 +56,8 @@ Or with `git`:
 pip install "git+https://github.com/ChristopherDarien-3/SaturnCube.git"
 ```
 
-Both installed version 0.8.0 with 144 registered entries and the `saturncube-sentinel` command when tested.
+A PyPI install gives the latest published release; the GitHub installs give the current source. Either way you get
+the `saturncube-sentinel` command.
 
 ### Pin an exact state
 
@@ -69,7 +76,7 @@ A pinned install does not change under you, which matters when you want to repro
 python -c "import saturncube as sc; print(sc.__version__, len(sc.available()))"
 ```
 
-You should see a version number and the number of registered entries (144 for 0.8.0). Then try the
+You should see a version number and the number of registered entries (144 for 0.8.x). Then try the
 [quick start](index.md#quick-start).
 
 ## Optional packages
