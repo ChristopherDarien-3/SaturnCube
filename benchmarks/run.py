@@ -28,9 +28,33 @@ import suites as _suites  # noqa: E402
 
 
 def _rss_mb():
+    """Peak resident memory of this process in MB, or None where it cannot be measured.
+    POSIX reads resource; Windows reads the peak working set through psapi (no extra dependency)."""
     try:
         import resource
     except ImportError:  # Windows
+        try:
+            import ctypes
+            from ctypes import wintypes
+
+            class _Counters(ctypes.Structure):
+                _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD),
+                            ("PeakWorkingSetSize", ctypes.c_size_t), ("WorkingSetSize", ctypes.c_size_t),
+                            ("QuotaPeakPagedPoolUsage", ctypes.c_size_t), ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                            ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t), ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                            ("PagefileUsage", ctypes.c_size_t), ("PeakPagefileUsage", ctypes.c_size_t)]
+
+            counters = _Counters()
+            counters.cb = ctypes.sizeof(counters)
+            psapi, kernel32 = ctypes.windll.psapi, ctypes.windll.kernel32
+            # explicit prototypes: the default c_int would truncate the 64-bit process handle
+            kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+            psapi.GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.POINTER(_Counters), wintypes.DWORD]
+            psapi.GetProcessMemoryInfo.restype = wintypes.BOOL
+            if psapi.GetProcessMemoryInfo(kernel32.GetCurrentProcess(), ctypes.byref(counters), counters.cb):
+                return round(counters.PeakWorkingSetSize / 2 ** 20, 1)
+        except (AttributeError, OSError):  # not Windows after all, or a blocked call
+            pass
         return None
     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     return round(peak / (1024 * 1024 if sys.platform == "darwin" else 1024), 1)
@@ -50,8 +74,25 @@ def hardware():
         pass
     try:
         ram = round(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1024 ** 3, 1)
-    except (ValueError, OSError, AttributeError):
+    except (ValueError, OSError, AttributeError):  # no sysconf (Windows): ask the memory-status API instead
         ram = None
+        if sys.platform == "win32":
+            try:
+                import ctypes
+
+                class _MemStatus(ctypes.Structure):
+                    _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong),
+                                ("ullTotalPhys", ctypes.c_ulonglong), ("ullAvailPhys", ctypes.c_ulonglong),
+                                ("ullTotalPageFile", ctypes.c_ulonglong), ("ullAvailPageFile", ctypes.c_ulonglong),
+                                ("ullTotalVirtual", ctypes.c_ulonglong), ("ullAvailVirtual", ctypes.c_ulonglong),
+                                ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
+
+                status = _MemStatus()
+                status.dwLength = ctypes.sizeof(status)
+                if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+                    ram = round(status.ullTotalPhys / 1024 ** 3, 1)
+            except (AttributeError, OSError):
+                ram = None
     import saturncube
     return {"platform": platform.platform(), "cpu": cpu or "unknown", "cpu_count": os.cpu_count(), "ram_gb": ram,
             "device": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu", "torch_threads": torch.get_num_threads(),

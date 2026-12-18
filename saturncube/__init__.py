@@ -1,5 +1,6 @@
 """saturncube: one fit/predict/evaluate interface across many model families."""
-from .base import BaseModel, REGISTRY, TrainingDivergedError, TrainingReport, available, create, register, warmup
+from .base import (BaseModel, REGISTRY, TIERS, TrainingDivergedError, TrainingReport, available, create, register,
+                   tier_of, warmup)
 from .vector import (MLP, DeepFeedforward, ResNet, DenseNet, Highway, SqueezeExcitation,
                      MixtureOfExperts, GatedMixtureOfExperts, Hypernetwork, ImplicitNetwork,
                      DeepEquilibrium, KAN, RBF, ExtremeLearningMachine, RandomNeuralNetwork)
@@ -26,7 +27,7 @@ from .attention import (MultiHeadAttention, LinearAttention, TransformerLayer, T
                         TransformerDecoder, LinearAttentionTransformer, LocalAttentionTransformer,
                         SparseAttentionTransformer, MultiQueryTransformer, GroupedQueryTransformer,
                         UniversalTransformer, MemoryAugmentedTransformer, Perceiver, SSMAttentionHybrid,
-                        RecurrentAttention, RetrievalAugmented, EncoderDecoderTransformer)
+                        RecurrentAttention, RetrievalAugmented, EncoderDecoderTransformer, make_mask)
 
 from .memory import (HopfieldNetwork, ModernHopfield, AssociativeMemory, ContentAddressableMemory,
                      ProductKeyMemory, ProductKeyMemoryNet, MemoryNetwork, KeyValueMemoryNetwork,
@@ -68,6 +69,7 @@ from .text import TextVectorizer, TokenEncoder, TextModel
 from .calibration import (log_loss, brier_score, expected_calibration_error, reliability_table, format_reliability,
                           PriorShift, TemperatureScaler, Calibrated)
 from .ensemble import SeedEnsemble
+from .lm import evaluate_lm, pack_tokens
 from .architecture import Architecture, StackCore, available_blocks, describe_block, register_block
 
-__version__ = "0.8.0"
+__version__ = "0.8.2"

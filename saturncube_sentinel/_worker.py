@@ -37,6 +37,9 @@ def main(argv=None):
         except BaseException as e:  # a broken library is a finding, not a crash
             emit(fh, {"event": "registry_error", "error": "%s: %s" % (type(e).__name__, e), "trace": traceback.format_exc()[-1500:]})
             return 0
+        # Importing torch and the library can take longer than a short --stall on a slow machine. This event resets
+        # the parent's stall timer, so it measures a stalled model, not start-up time.
+        emit(fh, {"event": "ready"})
         if a.list:
             names = sc.available(include_hidden=True)
             emit(fh, {"event": "registry", "version": getattr(sc, "__version__", None),

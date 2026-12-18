@@ -81,6 +81,9 @@ Each tutorial's code is run by the project's tests, and the printed results come
 3. [Build your own architecture](https://github.com/ChristopherDarien-3/SaturnCube/blob/main/docs/tutorials/03-build-your-own-architecture.md)
 4. [Reproducible experiments](https://github.com/ChristopherDarien-3/SaturnCube/blob/main/docs/tutorials/04-reproducible-experiments.md)
 5. [Verify your models with Sentinel](https://github.com/ChristopherDarien-3/SaturnCube/blob/main/docs/tutorials/05-verify-your-models.md)
+6. [Training diagnostics](https://github.com/ChristopherDarien-3/SaturnCube/blob/main/docs/tutorials/06-training-diagnostics.md)
+7. [A model of your own](https://github.com/ChristopherDarien-3/SaturnCube/blob/main/docs/tutorials/07-custom-model.md)
+8. [A complete experiment on a real dataset](https://github.com/ChristopherDarien-3/SaturnCube/blob/main/docs/tutorials/08-real-dataset-experiment.md)
 
 ## Documentation
 
@@ -92,6 +95,7 @@ Each tutorial's code is run by the project's tests, and the printed results come
 [Text](https://github.com/ChristopherDarien-3/SaturnCube/blob/main/docs/guide/text.md) ·
 [Model families](https://github.com/ChristopherDarien-3/SaturnCube/blob/main/docs/guide/families.md) ·
 [Architecture builder](https://github.com/ChristopherDarien-3/SaturnCube/blob/main/docs/ARCHITECTURE.md) ·
+[Language models](https://github.com/ChristopherDarien-3/SaturnCube/blob/main/docs/LANGUAGE_MODELS.md) ·
 [Training diagnostics](https://github.com/ChristopherDarien-3/SaturnCube/blob/main/docs/TRAINING_DIAGNOSTICS.md) ·
 [Sentinel](https://github.com/ChristopherDarien-3/SaturnCube/blob/main/docs/SENTINEL.md) ·
 [Benchmarks](https://github.com/ChristopherDarien-3/SaturnCube/blob/main/docs/BENCHMARKS.md) ·

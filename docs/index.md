@@ -59,8 +59,8 @@ SaturnCube's own experiments showed no gain (for example, stacking blocks), the 
 - **Start:** [Install](INSTALL.md) · [Tutorials](tutorials/01-first-network.md) · [Troubleshooting](TROUBLESHOOTING.md)
 - **Guides:** [Usage](guide/usage.md) · [Data](guide/data.md) · [Benchmarking, calibration and validation](guide/benchmarking.md) ·
   [Text](guide/text.md) · [Model families](guide/families.md)
-- **Reference:** [Model catalog](MODEL_CATALOG.md) · [Architecture builder](ARCHITECTURE.md) ·
-  [Training diagnostics](TRAINING_DIAGNOSTICS.md) · [Sentinel](SENTINEL.md) ·
+- **Reference:** [Model catalog](MODEL_CATALOG.md) · [API reference](API.md) · [Architecture builder](ARCHITECTURE.md) ·
+  [Language models](LANGUAGE_MODELS.md) · [Training diagnostics](TRAINING_DIAGNOSTICS.md) · [Sentinel](SENTINEL.md) ·
   [Tuning notes](TUNING.md) · [Convolutional sequence models](CONV_SEQUENCE.md)
 - **Project:** [Benchmarks](BENCHMARKS.md) · [Compatibility](COMPATIBILITY.md) · [Roadmap](ROADMAP.md) ·
   [Contributing](CONTRIBUTING.md)

@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 
-from .base import REGISTRY, BaseModel, available
+from .base import REGISTRY, BaseModel, available, tier_of
 
 START = "<!-- registry-table:start -->"
 END = "<!-- registry-table:end -->"
@@ -66,7 +66,10 @@ def registry_markdown():
            "`.module`. `classical` entries have `fit` / `predict` only. `wrapper` entries wrap another "
            "model and add calibration or averaging. `agent` entries learn from an environment or bandit instead of a "
            "dataset. `tool` entries are plain Python classes with their "
-           "own methods. Build any of them with `sc.create(name, **kwargs)`.", ""]
+           "own methods. Build any of them with `sc.create(name, **kwargs)`.", "",
+           "The tier (`sc.tier_of`) says what to expect: core entries are documented, tested and supported; "
+           "research entries are experiments whose results need tuning; extensions are standalone toolboxes "
+           "around the models.", ""]
     families = [f for f in FAMILY_ORDER if any(REGISTRY[n].family == f for n in names)]
     families += sorted({REGISTRY[n].family for n in names} - set(families))  # a new family still shows up
     for fam in families:
@@ -75,16 +78,51 @@ def registry_markdown():
         out.append("")
         if fam in FAMILY_NOTES:
             out += [FAMILY_NOTES[fam], ""]
-        out += ["| Registry name | Class | Kind | Description |", "|---|---|---|---|"]
+        out += ["| Registry name | Class | Kind | Tier | Description |", "|---|---|---|---|---|"]
         for n in members:
             cls = REGISTRY[n]
-            out.append("| `%s` | `%s` | %s | %s |" % (n, cls.__name__, kind_of(cls), summary_of(cls)))
+            out.append("| `%s` | `%s` | %s | %s | %s |" % (n, cls.__name__, kind_of(cls), tier_of(cls), summary_of(cls)))
         out.append("")
     return "\n".join(out).rstrip() + "\n"
 
 
 def render_block():
     return START + "\n" + registry_markdown() + END
+
+
+def api_markdown():
+    """The API reference page: every public name exported by saturncube, its signature and its docstring.
+    Written by ``python scripts/make_api_docs.py``; a test fails if docs/API.md drifts from this."""
+    import inspect
+
+    import saturncube as sc
+
+    def signature(obj):
+        try:
+            text = str(inspect.signature(obj))
+        except (TypeError, ValueError):
+            return ""
+        # a default that is a function renders with its memory address, which changes every process
+        return re.sub(r" at 0x[0-9A-Fa-f]+", "", text)
+
+    groups = {"Classes": [], "Functions": [], "Other": []}
+    for name in sorted(n for n in vars(sc) if not n.startswith("_")):
+        obj = getattr(sc, name)
+        key = "Classes" if inspect.isclass(obj) else "Functions" if callable(obj) else "Other"
+        groups[key].append(name)
+    out = ["# API reference", "",
+           "Every public name exported by `saturncube`, with its signature and its own docstring. Generated from the "
+           "source by `python scripts/make_api_docs.py`; do not edit it by hand.", ""]
+    for title in ("Classes", "Functions", "Other"):
+        if not groups[title]:
+            continue
+        out += ["## " + title, ""]
+        for name in groups[title]:
+            obj = getattr(sc, name)
+            sig = signature(obj)
+            out += ["### `%s`" % (name + sig if sig else name), ""]
+            out += (inspect.getdoc(obj) or "(no docstring)").splitlines() + [""]
+    return "\n".join(out).rstrip() + "\n"
 
 
 def splice(readme_text):

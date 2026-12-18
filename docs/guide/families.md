@@ -2,6 +2,18 @@
 
 Narrative notes for the model families, added in successive versions, and the optimizers. The complete generated list of every registered entry is the [model catalog](../MODEL_CATALOG.md).
 
+## Support tiers
+
+Every registered entry has one support tier: `sc.tier_of("mamba")` asks for it and `sc.available(tier="research")` lists a tier.
+
+| Tier | What it means | Which entries |
+|---|---|---|
+| `core` | Documented, tested and supported; the API may still change between 0.x releases, but a change is announced in the changelog. | the model families (vector, sequence, attention, memory, metric, graph, unsupervised, vision), wrappers, classical learners, and the data, benchmark, calibration, text, architecture and language-model code |
+| `research` | Experiments: they learn and are tested, but their results come from small problems and they usually need tuning. | the alternative learning rules (`fa`, `dfa`, `forward_gradient`, `local_error`, `synthetic_gradients`, `equilibrium_propagation`, `contrastive_hebbian`, `predictive_coding`), the spiking / Hebbian bio models, and the deep-RL agents and bandits |
+| `extensions` | Standalone toolboxes around the models, not part of training a network. | search, symbolic, codegen, cognition, verification and experiment-design tools |
+
+The split is about what you can expect, not about quality: a research entry is not worse, it is just not a promise. The [model catalog](../MODEL_CATALOG.md) shows the tier of every entry.
+
 ## More families (v0.3)
 
 ### Unsupervised and self-supervised

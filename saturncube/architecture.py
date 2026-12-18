@@ -25,7 +25,7 @@ from .sequence import Core, _CoreModel
 
 _PROBE_B, _PROBE_T, _PROBE_SPLIT = 3, 16, 8  # batch, steps, first perturbed step of the probe
 _RESERVED = set(inspect.signature(BaseModel.__init__).parameters) - {"self"}
-_RESERVED |= {"hidden", "readout", "vocab_size", "tbptt"}
+_RESERVED |= {"hidden", "readout", "vocab_size", "tbptt", "tie_embeddings"}
 
 
 _CUSTOM = {}  # name -> factory(hidden, **options) -> nn.Module, filled by register_block
@@ -314,9 +314,9 @@ class Architecture(_CoreModel):
             self._require_causal("next-token prediction")
         return super().fit(X, y, epochs=epochs, val_data=val_data)
 
-    def generate(self, prompt, n_new=10):
+    def generate(self, prompt, n_new=10, **options):
         self._require_causal("generate")
-        return super().generate(prompt, n_new=n_new)
+        return super().generate(prompt, n_new=n_new, **options)
 
     # ---- configuration -----------------------------------------------------------
     CONFIG_FORMAT = "saturncube.architecture/1"

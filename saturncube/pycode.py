@@ -179,7 +179,9 @@ class PythonSandbox:
                 options["start_new_session"] = True
             if resource is not None:
                 options["preexec_fn"] = self._limits()
-            proc = subprocess.Popen([sys.executable, "-I", path], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            # -X utf8: the parent reads UTF-8, so the child must write it too even under a narrow locale
+            # (PYTHONIOENCODING cannot do this under -I, which ignores the environment).
+            proc = subprocess.Popen([sys.executable, "-I", "-X", "utf8", path], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                     stderr=subprocess.PIPE, text=True, encoding="utf-8", cwd=tmp, env=env, **options)
             try:
                 out, err = proc.communicate(stdin, timeout=self.timeout)

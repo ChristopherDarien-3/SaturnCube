@@ -117,11 +117,35 @@ def resolve_model(model):
                     % type(model).__name__)
 
 
-def available(family=None, include_hidden=False):
-    """Names of registered entries, optionally filtered by family. Hidden helpers (for example the
-    `unit_tests` runner, which is not a model) are left out unless include_hidden=True."""
+# Support tiers: what a user can expect from an entry. Core is documented, tested and supported; research
+# entries are experiments whose results need tuning; extensions are standalone toolboxes around the models.
+TIERS = ("core", "research", "extensions")
+_FAMILY_TIER = {"agent": "research", "bandit": "research", "bio": "research",
+                "search": "extensions", "symbolic": "extensions", "cognition": "extensions", "codegen": "extensions",
+                "experiment": "extensions", "verification": "extensions"}
+_RESEARCH_NAMES = {"fa", "dfa", "forward_gradient", "local_error", "synthetic_gradients", "equilibrium_propagation",
+                   "contrastive_hebbian", "predictive_coding"}  # experimental learning rules
+
+
+def tier_of(model):
+    """The support tier of a registry name or class: 'core' (documented, tested, supported), 'research'
+    (experimental models and learning methods whose results need tuning) or 'extensions' (standalone tools)."""
+    cls = resolve_model(model)
+    if getattr(cls, "tier", None):
+        return cls.tier
+    if getattr(cls, "name", None) in _RESEARCH_NAMES:
+        return "research"
+    return _FAMILY_TIER.get(getattr(cls, "family", None), "core")
+
+
+def available(family=None, include_hidden=False, tier=None):
+    """Names of registered entries, optionally filtered by family or support tier (see tier_of). Hidden
+    helpers (for example the `unit_tests` runner, which is not a model) are left out unless include_hidden=True."""
+    if tier is not None and tier not in TIERS:
+        raise ValueError("tier must be one of %s, got %r" % (", ".join(map(repr, TIERS)), tier))
     return sorted(n for n, c in REGISTRY.items()
-                  if family in (None, c.family) and (include_hidden or not getattr(c, "hidden", False)))
+                  if family in (None, c.family) and (include_hidden or not getattr(c, "hidden", False))
+                  and (tier is None or tier_of(c) == tier))
 
 
 # Names other libraries use, mapped to the name(s) SaturnCube uses; only ever a suggestion, never applied silently.
@@ -256,6 +280,7 @@ class BaseModel:
         if seed is not None:
             torch.manual_seed(seed)
             np.random.seed(seed)
+        self.seed = seed
         self._declared_classes = None if classes is None else np.unique(classes)
         self.strategies = list(strategies or [])  # continual-learning / distillation plug-ins
         self._module = None
