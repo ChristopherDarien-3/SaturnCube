@@ -45,19 +45,28 @@ nav:
       - 3. Build your own architecture: tutorials/03-build-your-own-architecture.md
       - 4. Reproducible experiments: tutorials/04-reproducible-experiments.md
       - 5. Verify your models: tutorials/05-verify-your-models.md
+      - 6. Training diagnostics: tutorials/06-training-diagnostics.md
+      - 7. A model of your own: tutorials/07-custom-model.md
+      - 8. A complete experiment on a real dataset: tutorials/08-real-dataset-experiment.md
   - Guides:
       - Usage: guide/usage.md
       - Your own data: guide/data.md
       - Benchmarking, calibration and validation: guide/benchmarking.md
       - Text: guide/text.md
       - Model families: guide/families.md
+  - Integrations:
+      - Hugging Face Transformers: integrations/huggingface.md
+      - MLflow: integrations/mlflow.md
+      - OpenCV: integrations/opencv.md
   - Reference:
       - Model catalog: MODEL_CATALOG.md
       - Architecture builder: ARCHITECTURE.md
+      - Language models: LANGUAGE_MODELS.md
       - Training diagnostics: TRAINING_DIAGNOSTICS.md
       - Sentinel: SENTINEL.md
       - Tuning notes: TUNING.md
       - Convolutional sequence models: CONV_SEQUENCE.md
+      - API reference: API.md
   - Project:
       - Benchmarks: BENCHMARKS.md
       - Compatibility: COMPATIBILITY.md

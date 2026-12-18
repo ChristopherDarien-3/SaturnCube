@@ -1,6 +1,34 @@
 # Changelog
 
+## 0.8.5
+- **Version 0.8.5** (given by the user): the integration milestone that follows the 0.8.2 work below.
+- **Optional integrations (first stage of the 0.8.5 roadmap):** a new `saturncube/integrations/` package where every third-party package is imported lazily, with extras `huggingface`, `mlflow`, `opencv` and `integrations`; `import saturncube` still needs only numpy and torch, and a missing package raises an ImportError that names the extra. `sc.hf.from_pretrained` (`HFModel`: fit through transformers' own Trainer, predict, predict_proba, evaluate, generate, save/load, `module` / `tokenizer` / `config`); `sc.TrainingCallback` hooks in `fit(callbacks=)` and `fit_lm(callbacks=)`, `sc.MLflowCallback` and `sc.mlflow.log_benchmark` (verified with a local SQLite store); `sc.vision_io.load_image/load_images/resize/to_float` and `ImageFolder` for OpenCV (opencv-python-headless). See docs/integrations/.
+- **Verified:** the full suite (fast and slow) passed on the 0.8.5 tree on 2026-12-18: 883 passed, 6 skipped in 41:08 (Windows, Python 3.14, torch 2.15 CPU, MLflow 3.18). Python 3.9 to 3.11, GPU, a remote MLflow server and the mkdocs site build were not run.
+
+## 0.8.2
+- **Linear attention memory fixed:** causal linear attention is now computed in chunks with a running state instead of materialising a
+  (batch, heads, steps, head, head) tensor. Measured here (batch 2, width 256, 4 heads, T=2048): memory 1,090 MB to 111 MB, time 3.0 s to 0.2 s; outputs and
+  gradients match the old implementation to about 1e-7. `LinearAttention(..., chunk=64)` has `init_state`, `step` and `forward(x, state=, return_state=True)`;
+  `TransformerCore.stream` and `SeqNet.forward_stream` carry the state across calls.
+- **Generation:** `generate(prompt, n_new, temperature=, top_k=, top_p=, stop_ids=, pad_id=, seed=, use_cache=)`. The default is still greedy. `use_cache=True`
+  carries state for recurrent models and causal linear-attention transformers (same tokens as recomputing the prefix); other models refuse it with a clear error.
+- **Language-model training:** `model.fit_lm(tokens, ...)` with token-weighted gradient accumulation (exactly equal to one big batch), warmup plus cosine/linear/constant
+  schedule, bf16/fp16 mixed precision, gradient clipping, validation loss and perplexity, exact checkpoint resume (tensor-only checkpoints) and `stop_at_step`;
+  `sc.pack_tokens` builds training rows from token streams.
+- **Tokenizer and indexes:** `BPETokenizer` gains special tokens, `vocab_size`, `pad_id`/`bos_id`/`eos_id`, `encode(bos=, eos=)`, `encode_batch`, `decode_batch`, `pad`, and
+  JSON `save`/`load`; `BM25Index` and `VectorStore` gain `save`/`load` (JSON and NumPy's non-pickle format).
+- **Masks:** `sc.make_mask` is public (True = may attend) and cached; full causal attention uses PyTorch's `is_causal` instead of a dense mask. `BaseModel.seed` is stored.
+- **KV cache for softmax attention:** `use_cache=True` in `generate` now also works for causal Transformer decoders and for local/sparse attention: `TransformerCore.stream` caches keys and values (`make_cached_mask` builds the mask for new rows against the cache) and MQA/GQA caches stay compact. Cached and uncached generation give the same tokens (tested).
+- **Modern components as options:** transformer models and Architecture blocks accept `pos` ('sinusoid' default, 'rope', 'alibi', 'none'), `norm` ('layernorm' default, 'rmsnorm'), `ff` ('gelu' default, 'swiglu') and `flex` (PyTorch FlexAttention block masks for full/local/sparse attention; the cached path and CPU training fall back); token models accept `tie_embeddings`. Defaults are unchanged. `scripts/bench_modern_components.py` measured no reliable gain for any component on its small task, so none is recommended.
+- **Benchmarking language models:** `sc.benchmark(models, token_rows, task="lm", lm_kwargs={...})` trains each model with `fit_lm` and reports next-token log loss and perplexity against unigram and bigram prior baselines, with the usual seeds, splits, paired differences and walk-forward support. `sc.evaluate_lm(model, tokens)` is the shared evaluation helper.
+- **Persistent memory and trainable retrieval:** `memory_transformer` slots can be carried between calls (`forward(..., memory=, return_memory=)`, `write_memory(X)`, `reset_memory()`; the written memory is session-only, not saved). `retrieval_augmented` accepts `trainable_keys=`, `trainable_values=`, `soft_topk=` and `temperature=`, so the knowledge base can be learned and retrieval is differentiable.
+- **Support tiers:** every registry entry is `core`, `research` or `extensions` (`sc.tier_of`, `sc.available(tier=...)`), shown as a column in the model catalog. It describes support expectations, not quality.
+- **Docs and tooling:** `docs/API.md` (generated from the public docstrings by `scripts/make_api_docs.py`), `docs/LANGUAGE_MODELS.md`, tutorials 6-8 (training diagnostics, a custom model, a real-dataset experiment), notebooks generated from the tutorials (`scripts/make_notebooks.py`, drift-tested), and `benchmarks/attention_cost.py` (5 seeds, hardware recorded).
+- **Windows fixes, found by the first full Windows run:** the benchmark runner reports memory on Windows (psapi), the Python sandbox child runs with `-X utf8` so non-ASCII output survives a narrow locale, the Sentinel worker emits a ready event so a slow start is not mistaken for a stall, and `fit_lm` now names the core that cannot give per-position outputs.
+- **Verified:** the full suite (fast and slow) passed on 2026-12-18 on Windows (Python 3.14, torch 2.15 CPU): 865 passed, 5 skipped in 20:44. Python 3.9 to 3.11, GPU and the mkdocs site build were not run.
+
 ## 0.8.0
+- (changes made after the first 0.8.0 build, including the Windows import fix, block options, training diagnostics, the documentation restructure and the benchmarks, are listed here; they are not on GitHub `main` yet)
 - **Windows:** `import saturncube` no longer fails on Windows (the code sandbox imported the POSIX-only `resource` module at module level). The
   sandbox enforces only the wall-clock limit where CPU/memory/file-size limits are unavailable, warns about it, and refuses with `strict=True`;
   processes are killed with `taskkill /T`; source is written as UTF-8. Checked by emulation on Linux and by a new Sentinel portability check; no run

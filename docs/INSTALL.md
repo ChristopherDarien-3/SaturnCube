@@ -52,6 +52,17 @@ pip install "git+https://github.com/ChristopherDarien-3/SaturnCube.git"
 
 Both installed version 0.8.0 with 144 registered entries and the `saturncube-sentinel` command when tested.
 
+### Pin an exact state
+
+`main` moves. To install one commit or tag, put it after `@` (use the hash from the repository's history page):
+
+```bash no-run
+pip install "git+https://github.com/ChristopherDarien-3/SaturnCube.git@<commit>"
+```
+
+The archive form works the same way: `pip install "https://github.com/ChristopherDarien-3/SaturnCube/archive/<commit>.zip"`.
+A pinned install does not change under you, which matters when you want to reproduce a number later.
+
 ## 4. Check that it works
 
 ```bash no-run
