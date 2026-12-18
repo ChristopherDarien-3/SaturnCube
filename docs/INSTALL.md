@@ -1,6 +1,6 @@
 # Install
 
-SaturnCube needs Python 3.9 or newer, `numpy` and `torch`. It is **not on PyPI yet**, so for now you install it from
+SaturnCube needs Python 3.11 or newer, `numpy` and `torch`. It is **not on PyPI yet**, so for now you install it from
 GitHub (the commands below were run against the repository's `main` branch). Once a release is published,
 `pip install saturncube` will work and this page will say so.
 
@@ -103,7 +103,7 @@ pytest -m "not slow"
 ## What has been tested
 
 - Linux, Python 3.12, CPU: the full test suite and the tutorials (the maintainers' environment).
-- Ubuntu, Python 3.9 to 3.12, CPU: the project's continuous-integration job runs the fast tests on every push.
+- Ubuntu, Python 3.11 to 3.14, CPU: the project's continuous-integration job runs the fast tests on every push.
 - Windows, macOS and GPUs: **not tested yet.** See the [compatibility matrix](COMPATIBILITY.md).
 
 If something does not work, see [Troubleshooting](TROUBLESHOOTING.md).

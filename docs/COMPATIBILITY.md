@@ -6,7 +6,7 @@ mean every model was exercised on that platform.
 | Environment | Fast tests | Slow tests | Tutorials | Sentinel | Status |
 |---|---|---|---|---|---|
 | Linux, Python 3.12, CPU (maintainers' sandbox) | passed | passed | passed | passed | tested by the maintainers |
-| Ubuntu, Python 3.9, 3.10, 3.11, 3.12, CPU (GitHub Actions) | run on every push | weekly, Python 3.12 only | not run in CI yet | not run in CI yet | CI job exists (`ci.yml`) |
+| Ubuntu, Python 3.11, 3.12, 3.13, 3.14, CPU (GitHub Actions) | run on every push | weekly, Python 3.12 only | not run in CI yet | not run in CI yet | CI job exists (`ci.yml`) |
 | Windows | - | - | - | - | **not run yet.** An `import` failure was found by a reviewer and fixed (see below); no Windows run exists |
 | macOS | - | - | - | - | **not tested** |
 | NVIDIA GPU (CUDA) | - | - | - | - | **not tested**; models move to the GPU automatically when PyTorch sees one |

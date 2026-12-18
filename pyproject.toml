@@ -7,7 +7,7 @@ name = "saturncube"
 dynamic = ["version"]
 description = "One fit/predict/evaluate interface across many neural-network families, learning rules and training methods, built on PyTorch."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 dependencies = ["numpy>=1.22", "torch>=2.0"]
 keywords = ["machine learning", "deep learning", "pytorch", "neural networks", "spiking neural networks",
             "reinforcement learning", "continual learning", "meta-learning"]
@@ -17,10 +17,10 @@ classifiers = [
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 
