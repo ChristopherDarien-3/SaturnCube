@@ -34,4 +34,15 @@ jobs:
       - name: Static and simulation checks with Sentinel
         run: python -m saturncube_sentinel check --tier none
       - name: Fast tests
-        run: pytest -m "not slow" -q
+        shell: bash
+        run: |
+          set -o pipefail
+          pytest -m "not slow" -q --tb=line 2>&1 | tee pytest-output.txt
+      - name: List the failing tests as annotations
+        if: failure()
+        shell: bash
+        run: |
+          grep -E "^(FAILED|ERROR)" pytest-output.txt | head -40 | while IFS= read -r line; do
+            echo "::error title=pytest::${line}"
+          done
+          exit 0

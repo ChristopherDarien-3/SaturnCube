@@ -28,6 +28,8 @@ jobs:
       - run: pip install "mkdocs>=1.6,<2" "mkdocs-material>=9.5"
       - run: mkdocs build --strict
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true     # creates the Pages site with GitHub Actions as its source if it does not exist yet
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

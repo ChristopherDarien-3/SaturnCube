@@ -23,7 +23,19 @@ jobs:
       - name: Install package
         run: pip install -e ".[dev]"
       - name: Fast tests
-        run: pytest -m "not slow" -q
+        shell: bash
+        run: |
+          set -o pipefail
+          pytest -m "not slow" -q --tb=line 2>&1 | tee pytest-output.txt
+      - name: List the failing tests as annotations
+        # A failed step's log needs a login to read; annotations are public, so the next run names its failures.
+        if: failure()
+        shell: bash
+        run: |
+          grep -E "^(FAILED|ERROR)" pytest-output.txt | head -40 | while IFS= read -r line; do
+            echo "::error title=pytest::${line}"
+          done
+          exit 0
 
   slow:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
@@ -35,7 +47,19 @@ jobs:
           python-version: "3.12"
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -e ".[dev]"
-      - run: pytest -m slow -q
+      - name: Slow tests
+        shell: bash
+        run: |
+          set -o pipefail
+          pytest -m slow -q --tb=line 2>&1 | tee pytest-output.txt
+      - name: List the failing tests as annotations
+        if: failure()
+        shell: bash
+        run: |
+          grep -E "^(FAILED|ERROR)" pytest-output.txt | head -40 | while IFS= read -r line; do
+            echo "::error title=pytest::${line}"
+          done
+          exit 0
 
   build:
     runs-on: ubuntu-latest
