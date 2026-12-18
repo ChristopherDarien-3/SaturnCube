@@ -17,6 +17,9 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # The site is a nice-to-have: an unconfigured Pages site must not turn the workflow red.
+    # Remove this once Settings -> Pages -> Source: GitHub Actions has been set once.
+    continue-on-error: true
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
