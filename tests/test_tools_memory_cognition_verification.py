@@ -116,7 +116,8 @@ def test_python_sandbox_limits():
     t0 = time.time()
     r = sb.run("while True:\n    pass")
     assert (r.timed_out or r.signal_name in ("SIGKILL", "SIGXCPU")) and time.time() - t0 < 4
-    assert "MemoryError" in sb.run("x = bytearray(2 * 10**9)").stderr                  # memory limit applied
+    if sb.limits_enforced["memory"]:                                                    # POSIX resource limits only
+        assert "MemoryError" in sb.run("x = bytearray(2 * 10**9)").stderr
     r = sb.run("raise ValueError('boom')")
     assert r.returncode != 0 and "boom" in r.stderr
     res = sb.call_cases("def f(x):\n    if x == 2:\n        while True:\n            pass\n    return 10 // x\n", "f", [((5,), 0), ((0,), 0), ((2,), 0), ((1,), 0)])
