@@ -16,7 +16,7 @@ and the underlying PyTorch module is always reachable.
 pip install "https://github.com/ChristopherDarien-3/SaturnCube/archive/refs/heads/main.zip"
 ```
 
-Requires Python 3.9+, `numpy` and `torch`. Without an NVIDIA GPU, install the small CPU build of PyTorch first
+Requires Python 3.11+, `numpy` and `torch`. Without an NVIDIA GPU, install the small CPU build of PyTorch first
 (`pip install torch --index-url https://download.pytorch.org/whl/cpu`). Windows, Linux, CUDA and Colab notes are in the
 [install guide](https://github.com/ChristopherDarien-3/SaturnCube/blob/main/docs/INSTALL.md).
 
@@ -106,7 +106,7 @@ Each tutorial's code is run by the project's tests, and the printed results come
 
 - Alpha: the API may change, and the evidence so far comes from small synthetic and bundled datasets. See
   [results, design notes and known limitations](https://github.com/ChristopherDarien-3/SaturnCube/blob/main/docs/guide/limits.md).
-- Tested on Linux with Python 3.12 and, in continuous integration, on Ubuntu with Python 3.9 to 3.12 on CPU. A Windows import failure
+- Tested on Linux with Python 3.12 and, in continuous integration, on Ubuntu with Python 3.11 to 3.14 on CPU. A Windows import failure
   was found and fixed, but no run on Windows exists yet; macOS and GPUs are not tested either
   ([compatibility](https://github.com/ChristopherDarien-3/SaturnCube/blob/main/docs/COMPATIBILITY.md)).
 - Stacking blocks with `sc.Architecture` is not automatically better than a single block; in the project's own benchmark no
