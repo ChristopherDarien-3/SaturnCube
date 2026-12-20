@@ -8,10 +8,12 @@
 
 ``transformers`` is imported only when something here is used, so ``import saturncube`` never needs it.
 Training goes through transformers' own ``Trainer`` (which needs ``accelerate``); SaturnCube does not
-reimplement the fine-tuning engine.
+reimplement the fine-tuning engine. Parameter-efficient fine-tuning wraps the model with a LoRA adapter
+from ``peft`` (``apply_lora``, ``pip install "saturncube[peft]"``) instead of reimplementing PEFT either.
 """
 from __future__ import annotations
 
+import copy
 import json
 import os
 import tempfile
@@ -28,6 +30,14 @@ _MARKER = "saturncube_hf.json"
 
 def _transformers():
     return optional_import("transformers", "huggingface", "loading and training Hugging Face models")
+
+
+def _peft():
+    return optional_import("peft", "peft", "parameter-efficient fine-tuning (LoRA)")
+
+# The peft task type for each of our tasks: it tells peft which modules to adapt and which output the
+# wrapper model must return (a classification head, a causal LM output, ...).
+_PEFT_TASKS = {"sequence-classification": "SEQ_CLS", "causal-lm": "CAUSAL_LM", "masked-lm": "MASKED_LM"}
 
 
 def from_pretrained(name_or_path, task="sequence-classification", *, local_files_only=False, tokenizer=None, **kwargs):
@@ -84,12 +94,33 @@ class HFModel:
         return sum(p.numel() for p in self.model.parameters())
 
     @property
+    def n_trainable_params(self):
+        """How many parameters the optimizer will update: with a LoRA adapter, only the adapter and the head."""
+        return sum(p.numel() for p in self.model.parameters() if p.requires_grad)
+
+    @property
+    def peft_config(self):
+        """The active PEFT configuration(s), or None when no adapter is applied. ``peft_config["default"]`` is the LoRA one."""
+        return getattr(self.model, "peft_config", None)
+
+    def _peft_model(self):
+        """The PEFT adapter model wrapping the transformers model, or None. A plain model never imports peft."""
+        if not self.peft_config:
+            return None
+        try:
+            peft = _peft()
+        except ImportError:  # adapters loaded by transformers itself, without peft installed
+            return None
+        return self.model if isinstance(self.model, peft.PeftModel) else None
+
+    @property
     def classes_(self):
         labels = getattr(self.config, "id2label", None) or {}
         return np.array([labels.get(i, i) for i in range(getattr(self.config, "num_labels", 1))])
 
     def __repr__(self):
-        return "HFModel(%s, task=%r, params=%d)" % (type(self.model).__name__, self.task, self.n_params)
+        extra = ", trainable=%d" % self.n_trainable_params if self.peft_config else ""
+        return "HFModel(%s, task=%r, params=%d%s)" % (type(self.model).__name__, self.task, self.n_params, extra)
 
     # ------------------------------------------------------------------ data
     def _encode(self, texts, labels=None, max_length=256):
@@ -100,9 +131,9 @@ class HFModel:
             enc["labels"] = torch.as_tensor(np.asarray(labels).astype(np.int64))
         return enc
 
-    def _dataset(self, texts, labels):
+    def _dataset(self, texts, labels, max_length=256):
         import torch
-        enc = self._encode(texts, labels)
+        enc = self._encode(texts, labels, max_length=max_length)
 
         class _Rows(torch.utils.data.Dataset):
             def __len__(self):
@@ -114,9 +145,16 @@ class HFModel:
 
     # -------------------------------------------------------------- training
     def fit(self, texts, y, epochs=1, batch_size=8, lr=5e-5, val_data=None, seed=None, verbose=False, max_length=256):
-        """Fine-tune with transformers' Trainer. y is one label per text (integer class ids for classification).
-        val_data=(texts, labels) adds a validation pass after every epoch. Only sequence classification and
-        causal / masked LM (as the model's own loss) are supported; anything else raises."""
+        """Fine-tune a sequence-classification model with transformers' Trainer.
+
+        y is one label per text: integer class ids, or the class names in ``classes_``.
+        val_data=(texts, labels) adds a validation pass after every epoch, and max_length truncates every text
+        for training and validation. Causal-LM and masked-LM fine-tuning is refused: it needs token-level
+        labels and task-specific masking that are not implemented (use ``generate`` or the module's Trainer).
+        """
+        if self.task != "sequence-classification":
+            raise ValueError("fit() fine-tunes sequence-classification models; this is %r. For causal-lm use generate() "
+                             "or the model's own Trainer, and masked-lm fill-in is not covered yet." % self.task)
         tf = _transformers()
         import torch
         args = tf.TrainingArguments(
@@ -126,9 +164,10 @@ class HFModel:
             use_cpu=not torch.cuda.is_available(), disable_tqdm=not verbose, log_level="error")
         eval_ds = None
         if val_data is not None:
-            eval_ds = self._dataset(val_data[0], val_data[1])
+            eval_ds = self._dataset(val_data[0], self._label_indices(val_data[1]), max_length=max_length)
             args.eval_strategy = "epoch"
-        trainer = tf.Trainer(model=self.model, args=args, train_dataset=self._dataset(texts, y), eval_dataset=eval_ds)
+        trainer = tf.Trainer(model=self.model, args=args, eval_dataset=eval_ds,
+                             train_dataset=self._dataset(texts, self._label_indices(y), max_length=max_length))
         trainer.train()
         self.history_ = {"loss": [h["loss"] for h in trainer.state.log_history if "loss" in h]}
         if eval_ds is not None:
@@ -176,14 +215,19 @@ class HFModel:
         raise NotImplementedError("masked-lm fill-in is not covered yet; use the module directly")
 
     def _label_indices(self, y):
-        """Labels as class indices: integer ids in range pass through, anything else is looked up in classes_."""
+        """Labels as class indices: integer ids in range pass through, anything else is looked up in classes_.
+
+        The lookup is an explicit {label: index} map: classes_ follows id2label's order, which is arbitrary,
+        so a binary search over it would be wrong.
+        """
         y, classes = np.asarray(y), self.classes_
         if y.dtype.kind in "biu" and len(classes) and y.min(initial=0) >= 0 and y.max(initial=-1) < len(classes):
             return y.astype(int)
-        idx = np.clip(np.searchsorted(classes, y), 0, len(classes) - 1)
-        if not np.all(classes[idx] == y):
-            raise ValueError("y contains labels that are not in the model's classes %s" % classes.tolist())
-        return idx
+        lookup = {label: i for i, label in enumerate(classes.tolist())}
+        try:
+            return np.array([lookup[v] for v in y.tolist()], dtype=int)
+        except (KeyError, TypeError):
+            raise ValueError("y contains labels that are not in the model's classes %s" % classes.tolist()) from None
 
     def evaluate(self, texts, y):
         if self.task != "sequence-classification":
@@ -192,23 +236,74 @@ class HFModel:
         hits = proba[np.arange(len(idx)), idx]
         return {"accuracy": float((proba.argmax(1) == idx).mean()), "loss": float(-np.mean(np.log(np.clip(hits, 1e-12, 1.0))))}
 
+    # ------------------------------------------------ parameter-efficient fine-tuning
+    def apply_lora(self, r=8, alpha=16, dropout=0.0, target_modules=None, **options):
+        """Wrap the model with a LoRA adapter from peft, so ``fit`` updates only the adapter (and the head).
+
+        r, alpha, dropout   the LoRA rank, scaling and dropout.
+        target_modules      the module names to adapt; by default peft picks the standard ones for this
+                            architecture (for BERT: query and value). For sequence classification peft
+                            also trains the classifier head.
+        options             passed to ``peft.LoraConfig`` (for example bias=, use_rslora=, modules_to_save=).
+        Returns self. A second call raises; call merge_lora() first. Needs ``pip install "saturncube[peft]"``.
+        """
+        peft = _peft()
+        if self._peft_model() is not None:
+            raise ValueError("LoRA is already applied to this model: call merge_lora() before applying another adapter")
+        options.setdefault("task_type", _PEFT_TASKS[self.task])
+        config = peft.LoraConfig(r=r, lora_alpha=alpha, lora_dropout=dropout, target_modules=target_modules, **options)
+        self.model = peft.get_peft_model(self.model, config)
+        return self
+
+    def merge_lora(self):
+        """Merge the adapter into the base weights and drop it: the model becomes a plain transformers model again.
+
+        The merged weights give the same outputs as the adapter (up to float noise), and the result can be
+        saved and used like any other model. Returns self.
+        """
+        peft_model = self._peft_model()
+        if peft_model is None:
+            raise ValueError("merge_lora needs an adapter: call apply_lora() first")
+        self.model = peft_model.merge_and_unload()
+        return self
+
     # -------------------------------------------------------------- persistence
     def save(self, path):
-        """Write the model, the tokenizer and the task into a directory (three Hugging Face files plus a small marker)."""
+        """Write the model, the tokenizer and the task into a directory (Hugging Face files plus a small marker).
+
+        A LoRA model is written as its adapter (an ``adapter`` subdirectory) plus the base weights it adapts,
+        so load() restores the adapter exactly.
+        """
         os.makedirs(path, exist_ok=True)
-        self.model.save_pretrained(path)
+        marker, model = {"task": self.task}, self.model
+        peft_model = self._peft_model()
+        if peft_model is not None:
+            peft_model.save_pretrained(os.path.join(path, "adapter"))
+            model = copy.deepcopy(peft_model).unload()  # the adapter is saved: write the base weights without it
+            marker["peft"] = {"adapter": "adapter"}
+        model.save_pretrained(path)
         self.tokenizer.save_pretrained(path)
         with open(os.path.join(path, _MARKER), "w", encoding="utf-8") as fh:
-            json.dump({"task": self.task}, fh)
+            json.dump(marker, fh)
 
     @classmethod
-    def load(cls, path, task=None, **kwargs):
-        """Reload a directory written by save() (offline: local_files_only is on)."""
+    def load(cls, path, task=None, trainable=False, **kwargs):
+        """Reload a directory written by save() (offline: local_files_only is on).
+
+        trainable=True keeps a saved LoRA adapter trainable; by default it is loaded for inference only.
+        """
+        marker = {}
+        marker_path = os.path.join(str(path), _MARKER)
+        if os.path.isfile(marker_path):
+            marker = json.load(open(marker_path, encoding="utf-8"))
         if task is None:
-            marker = os.path.join(str(path), _MARKER)
-            if os.path.isfile(marker):
-                task = json.load(open(marker, encoding="utf-8")).get("task")
-            else:
+            task = marker.get("task")
+            if task is None:
                 arch = " ".join(getattr(cls, "architectures", None) or getattr(getattr(cls, "config", None), "architectures", []) or [])
                 task = ("causal-lm" if "CausalLM" in arch else "masked-lm" if "MaskedLM" in arch else "sequence-classification")
-        return from_pretrained(path, task=task, local_files_only=True, **kwargs)
+        model = from_pretrained(path, task=task, local_files_only=True, **kwargs)
+        adapter = (marker.get("peft") or {}).get("adapter")
+        if adapter:
+            peft = _peft()
+            model.model = peft.PeftModel.from_pretrained(model.model, os.path.join(str(path), adapter), is_trainable=trainable)
+        return model

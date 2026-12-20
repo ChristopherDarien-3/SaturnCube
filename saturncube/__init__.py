@@ -72,7 +72,7 @@ from .ensemble import SeedEnsemble
 from .lm import evaluate_lm, pack_tokens
 from .architecture import Architecture, StackCore, available_blocks, describe_block, register_block
 
-__version__ = "0.8.6"
+__version__ = "0.8.8"
 
 
 def __getattr__(name):
