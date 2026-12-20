@@ -15,27 +15,8 @@ TEXTS = ["good movie", "bad movie", "good book", "bad book"] * 8
 LABELS = [1, 0, 1, 0] * 8
 
 
-def tiny_model_dir(tmp_path):
-    """A random 2-label BERT classifier and a word-level tokenizer saved to a directory: no network, no download."""
-    from tokenizers import Tokenizer
-    from tokenizers.models import WordLevel
-    from tokenizers.pre_tokenizers import Whitespace
-    from transformers import BertConfig, BertForSequenceClassification, PreTrainedTokenizerFast
-
-    vocab = {"[UNK]": 0, "[PAD]": 1, "good": 2, "bad": 3, "movie": 4, "book": 5}
-    tk = Tokenizer(WordLevel(vocab=vocab, unk_token="[UNK]"))
-    tk.pre_tokenizer = Whitespace()
-    tok = PreTrainedTokenizerFast(tokenizer_object=tk, unk_token="[UNK]", pad_token="[PAD]")
-    path = str(tmp_path / "tiny")
-    cfg = BertConfig(vocab_size=len(vocab), hidden_size=16, num_hidden_layers=1, num_attention_heads=2, intermediate_size=32,
-                     num_labels=2, id2label={0: "neg", 1: "pos"})
-    BertForSequenceClassification(cfg).save_pretrained(path)
-    tok.save_pretrained(path)
-    return path
-
-
-def test_loading_from_a_local_directory_infers_and_predicts(tmp_path):
-    m = sc.hf.from_pretrained(tiny_model_dir(tmp_path), local_files_only=True)
+def test_loading_from_a_local_directory_infers_and_predicts(tiny_model_dir):
+    m = sc.hf.from_pretrained(tiny_model_dir, local_files_only=True)
     assert m.task == "sequence-classification" and m.module is not None and m.tokenizer is not None
     assert m.config.num_labels == 2 and list(m.classes_) == ["neg", "pos"] and m.n_params > 0
     p = m.predict_proba(["good movie", "bad movie"])
@@ -46,8 +27,8 @@ def test_loading_from_a_local_directory_infers_and_predicts(tmp_path):
     assert "sequence-classification" in repr(m)
 
 
-def test_fine_tuning_then_save_and_reload(tmp_path):
-    m = sc.hf.from_pretrained(tiny_model_dir(tmp_path), local_files_only=True)
+def test_fine_tuning_then_save_and_reload(tmp_path, tiny_model_dir):
+    m = sc.hf.from_pretrained(tiny_model_dir, local_files_only=True)
     before = m.evaluate(TEXTS, LABELS)["loss"]
     m.fit(TEXTS, LABELS, epochs=4, batch_size=8, lr=1e-3, seed=0, val_data=(TEXTS, LABELS))
     after = m.evaluate(TEXTS, LABELS)
@@ -59,6 +40,32 @@ def test_fine_tuning_then_save_and_reload(tmp_path):
     back = hfmod.HFModel.load(out)
     assert back.task == "sequence-classification"
     assert np.allclose(back.predict_proba(TEXTS), m.predict_proba(TEXTS), atol=1e-5)
+
+
+def test_fit_truncates_training_and_validation_texts_at_max_length(tiny_model_dir):
+    m = sc.hf.from_pretrained(tiny_model_dir, local_files_only=True)
+    m.fit(TEXTS, LABELS, epochs=1, batch_size=8, max_length=1, val_data=(TEXTS, LABELS))
+    assert [m.trainer_.train_dataset[i]["input_ids"].shape[0] for i in range(len(m.trainer_.train_dataset))] == [1] * len(TEXTS)
+    assert [m.trainer_.eval_dataset[i]["input_ids"].shape[0] for i in range(len(m.trainer_.eval_dataset))] == [1] * len(TEXTS)
+
+
+def test_labels_by_name_follow_id2label_and_also_work_in_fit(tiny_model_dir):
+    m = sc.hf.from_pretrained(tiny_model_dir, local_files_only=True)
+    m.model.config.id2label = {0: "pos", 1: "neg"}  # deliberately not sorted: a binary search would be wrong
+    names = ["neg", "pos", "neg", "pos"] * 8
+    assert (m._label_indices(names) == LABELS).all()
+    assert m.evaluate(TEXTS, names) == m.evaluate(TEXTS, LABELS)
+    m.fit(TEXTS, names, epochs=1, batch_size=8)     # fit maps names too
+    with pytest.raises(ValueError, match="not in the model's classes"):
+        m._label_indices(["neutral"] * 2)
+
+
+def test_fit_refuses_language_model_tasks(tiny_model_dir):
+    base = sc.hf.from_pretrained(tiny_model_dir, local_files_only=True)
+    for task in ("causal-lm", "masked-lm"):
+        lm = hfmod.HFModel(base.module, base.tokenizer, task=task)
+        with pytest.raises(ValueError, match="sequence-classification"):
+            lm.fit(TEXTS, LABELS)
 
 
 def test_a_missing_transformers_gives_an_install_hint(monkeypatch):
