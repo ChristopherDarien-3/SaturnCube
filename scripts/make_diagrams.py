@@ -728,7 +728,8 @@ def build_pages(mods):
 
 
 def read(path):
-    with open(path, encoding="utf-8", newline="") as fh:
+    # universal newlines: a checkout with core.autocrlf (CRLF) must compare equal to the LF we write
+    with open(path, encoding="utf-8") as fh:
         return fh.read()
 
 

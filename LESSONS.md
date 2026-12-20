@@ -54,6 +54,7 @@ state), `SATURNCUBE_MASTER_PROMPT.md` (the narrative brief).
 | `fit(max_length=...)` still truncated at 256 | the parameter reached the public method but never `_dataset` / `_encode` | passed it through and tested with `max_length=1` | A parameter is not implemented until it reaches the code that uses it |
 | Class names were looked up with `np.searchsorted` | `classes_` follows `id2label`'s arbitrary order, and a binary search needs sorted input | an explicit `{label: index}` map | Do not binary-search a sequence whose order you do not control |
 | Mermaid labels showed a literal `&lt;br/&gt;` | the label was escaped when building the diagram source and again when embedding it in HTML | build the source raw and escape once at insertion | Escape exactly once, at the boundary where text enters its format |
+| Windows CI reported every diagram page as stale | the checkout was CRLF (`core.autocrlf=true`) while the generator writes LF, and the check compared the bytes | read with universal newlines, and pin `eol=lf` for the generated pages in `.gitattributes` | A generated file's check must not depend on the checkout's line endings |
 
 ## 3. Project knowledge worth keeping
 
