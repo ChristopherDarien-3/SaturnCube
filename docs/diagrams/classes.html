@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classes - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html">SaturnCube code maps</a> <a href="index.html">All files</a> <a href="dfd.html">Data flow</a> <a href="activity.html">Activity</a> <a href="usecase.html">Use cases</a> <a href="classes.html">Classes</a></header>
+<main>
+<h1>Class diagrams</h1>
+<p>Inheritance only, one diagram per module. A class with a stereotype extends something outside its module (the stereotype names it). Methods are on each file's own page.</p>
+<p><a href="#architecture">architecture</a> · <a href="#attention">attention</a> · <a href="#base">base</a> · <a href="#calibration">calibration</a> · <a href="#classical">classical</a> · <a href="#codegen">codegen</a> · <a href="#cognition">cognition</a> · <a href="#data">data</a> · <a href="#deeprl">deeprl</a> · <a href="#ensemble">ensemble</a> · <a href="#evaluation">evaluation</a> · <a href="#experiment">experiment</a> · <a href="#graph">graph</a> · <a href="#integrations_huggingface">integrations.huggingface</a> · <a href="#integrations_mlflow">integrations.mlflow</a> · <a href="#integrations_opencv">integrations.opencv</a> · <a href="#layers">layers</a> · <a href="#memory">memory</a> · <a href="#meta">meta</a> · <a href="#metric">metric</a> · <a href="#optim">optim</a> · <a href="#pycode">pycode</a> · <a href="#retrieval">retrieval</a> · <a href="#rl">rl</a> · <a href="#rules">rules</a> · <a href="#search">search</a> · <a href="#sequence">sequence</a> · <a href="#spiking">spiking</a> · <a href="#strategies">strategies</a> · <a href="#symbolic">symbolic</a> · <a href="#text">text</a> · <a href="#unsupervised">unsupervised</a> · <a href="#vector">vector</a> · <a href="#verify">verify</a> · <a href="#vision">vision</a></p>
+<h2 id="architecture">architecture</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class StackCore
+  class Architecture
+  StackCore : &lt;&lt;Core&gt;&gt;
+  Architecture : &lt;&lt;_CoreModel&gt;&gt;
+</pre></div>
+
+<p class="meta">Bases outside this file: <span class="chip">Core</span> <span class="chip">_CoreModel</span></p>
+<h2 id="attention">attention</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class RMSNorm
+  class SwiGLU
+  class MultiHeadAttention
+  class LinearAttention
+  class TransformerLayer
+  class TransformerCore
+  class UniversalCore
+  class MemoryCore
+  class PerceiverCore
+  class HybridCore
+  class RecurrentAttentionCore
+  class _AttnModel
+  class TransformerEncoder
+  class TransformerDecoder
+  class LinearAttentionTransformer
+  class LocalAttentionTransformer
+  class SparseAttentionTransformer
+  class MultiQueryTransformer
+  class GroupedQueryTransformer
+  class _OwnCore
+  class UniversalTransformer
+  class MemoryAugmentedTransformer
+  class Perceiver
+  class SSMAttentionHybrid
+  class RecurrentAttention
+  class RetrievalNet
+  class RetrievalAugmented
+  class Seq2SeqNet
+  class EncoderDecoderTransformer
+  RMSNorm : &lt;&lt;nn.Module&gt;&gt;
+  SwiGLU : &lt;&lt;nn.Module&gt;&gt;
+  MultiHeadAttention : &lt;&lt;nn.Module&gt;&gt;
+  LinearAttention : &lt;&lt;nn.Module&gt;&gt;
+  TransformerLayer : &lt;&lt;nn.Module&gt;&gt;
+  TransformerCore : &lt;&lt;Core&gt;&gt;
+  UniversalCore : &lt;&lt;Core&gt;&gt;
+  MemoryCore : &lt;&lt;Core&gt;&gt;
+  PerceiverCore : &lt;&lt;Core&gt;&gt;
+  HybridCore : &lt;&lt;Core&gt;&gt;
+  RecurrentAttentionCore : &lt;&lt;Core&gt;&gt;
+  _AttnModel : &lt;&lt;_CoreModel&gt;&gt;
+  _AttnModel &lt;|-- TransformerEncoder
+  _AttnModel &lt;|-- TransformerDecoder
+  _AttnModel &lt;|-- LinearAttentionTransformer
+  _AttnModel &lt;|-- LocalAttentionTransformer
+  _AttnModel &lt;|-- SparseAttentionTransformer
+  _AttnModel &lt;|-- MultiQueryTransformer
+  _AttnModel &lt;|-- GroupedQueryTransformer
+  _OwnCore : &lt;&lt;_CoreModel&gt;&gt;
+  _OwnCore &lt;|-- UniversalTransformer
+  _OwnCore &lt;|-- MemoryAugmentedTransformer
+  _OwnCore &lt;|-- Perceiver
+  _OwnCore &lt;|-- SSMAttentionHybrid
+  _OwnCore &lt;|-- RecurrentAttention
+  RetrievalNet : &lt;&lt;nn.Module&gt;&gt;
+  RetrievalAugmented : &lt;&lt;SequenceModel&gt;&gt;
+  Seq2SeqNet : &lt;&lt;nn.Module&gt;&gt;
+  EncoderDecoderTransformer : &lt;&lt;SequenceModel&gt;&gt;
+</pre></div>
+
+<p class="meta">Bases outside this file: <span class="chip">Core</span> <span class="chip">SequenceModel</span> <span class="chip">_CoreModel</span> <span class="chip">nn.Module</span></p>
+<h2 id="base">base</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class TrainingDivergedError
+  class TrainingCallback
+  class TrainingReport
+  class BaseModel
+  TrainingDivergedError : &lt;&lt;RuntimeError&gt;&gt;
+</pre></div>
+
+<p class="meta">Bases outside this file: <span class="chip">RuntimeError</span></p>
+<h2 id="calibration">calibration</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class PriorShift
+  class TemperatureScaler
+  class Calibrated
+</pre></div>
+
+<h2 id="classical">classical</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class _Classical
+  class _Node
+  class DecisionTree
+  class RandomForest
+  class KMeans
+  class NaiveBayes
+  _Classical &lt;|-- DecisionTree
+  _Classical &lt;|-- RandomForest
+  _Classical &lt;|-- NaiveBayes
+</pre></div>
+
+<h2 id="codegen">codegen</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class GrammarGenerator
+  class TemplateFiller
+  class BPETokenizer
+</pre></div>
+
+<h2 id="cognition">cognition</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class SM2Scheduler
+  class InterleavedPractice
+  class Attempt
+  class RevisionLoop
+  class MetacognitiveMonitor
+</pre></div>
+
+<h2 id="data">data</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class ColumnProfile
+  class TabularPreprocessor
+  class Report
+  class Pipeline
+  class Prepared
+  class _Plan
+  class Dataset
+  class AutoResult
+</pre></div>
+
+<h2 id="deeprl">deeprl</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class ReplayBuffer
+  class DeepAgent
+  class QNet
+  class DQN
+  class DoubleDQN
+  class DuelingDQN
+  class PrioritizedDQN
+  class ActorNet
+  class _PolicyAgent
+  class REINFORCE
+  class ActorCritic
+  class A2C
+  class PPO
+  class TRPO
+  class SAC
+  class ModelBasedMPC
+  class PreferenceRewardModel
+  class LearnedRewardEnv
+  QNet : &lt;&lt;nn.Module&gt;&gt;
+  DeepAgent &lt;|-- DQN
+  DQN &lt;|-- DoubleDQN
+  DQN &lt;|-- DuelingDQN
+  DQN &lt;|-- PrioritizedDQN
+  ActorNet : &lt;&lt;nn.Module&gt;&gt;
+  DeepAgent &lt;|-- _PolicyAgent
+  _PolicyAgent &lt;|-- REINFORCE
+  _PolicyAgent &lt;|-- ActorCritic
+  _PolicyAgent &lt;|-- A2C
+  _PolicyAgent &lt;|-- PPO
+  _PolicyAgent &lt;|-- TRPO
+  DeepAgent &lt;|-- SAC
+  DeepAgent &lt;|-- ModelBasedMPC
+</pre></div>
+
+<p class="meta">Bases outside this file: <span class="chip">nn.Module</span></p>
+<h2 id="ensemble">ensemble</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class SeedEnsemble
+</pre></div>
+
+<h2 id="evaluation">evaluation</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class _Majority
+  class _Flat
+  class BenchmarkResult
+</pre></div>
+
+<h2 id="experiment">experiment</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class ArchitectureSpec
+  class RandomArchitectureGenerator
+</pre></div>
+
+<h2 id="graph">graph</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class Graph
+  class _Batch
+  class GCNLayer
+  class GATLayer
+  class SAGELayer
+  class GINLayer
+  class MPNNLayer
+  class RGCNLayer
+  class GraphTransformerLayer
+  class GatedGraphLayer
+  class RecurrentGNLayer
+  class HypergraphLayer
+  class GNNNet
+  class GraphModel
+  class GraphConvolutionalNetwork
+  class GraphAttentionNetwork
+  class GraphSAGE
+  class GraphIsomorphismNetwork
+  class MessagePassingNetwork
+  class RelationalGCN
+  class GraphTransformer
+  class GatedGraphNetwork
+  class RecurrentGraphNetwork
+  class HypergraphNeuralNetwork
+  class ProgramGraphNetwork
+  class Tree
+  class TreeLSTMCell
+  class RecursiveCell
+  class TreeNet
+  class _TreeModel
+  class TreeLSTM
+  class TreeStructuredNetwork
+  class PointerNet
+  class PointerNetwork
+  class PointerGenNet
+  class PointerGenerator
+  GCNLayer : &lt;&lt;nn.Module&gt;&gt;
+  GATLayer : &lt;&lt;nn.Module&gt;&gt;
+  SAGELayer : &lt;&lt;nn.Module&gt;&gt;
+  GINLayer : &lt;&lt;nn.Module&gt;&gt;
+  MPNNLayer : &lt;&lt;nn.Module&gt;&gt;
+  RGCNLayer : &lt;&lt;nn.Module&gt;&gt;
+  GraphTransformerLayer : &lt;&lt;nn.Module&gt;&gt;
+  GatedGraphLayer : &lt;&lt;nn.Module&gt;&gt;
+  RecurrentGNLayer : &lt;&lt;nn.Module&gt;&gt;
+  HypergraphLayer : &lt;&lt;nn.Module&gt;&gt;
+  GNNNet : &lt;&lt;nn.Module&gt;&gt;
+  GraphModel : &lt;&lt;BaseModel&gt;&gt;
+  GraphModel &lt;|-- GraphConvolutionalNetwork
+  GraphModel &lt;|-- GraphAttentionNetwork
+  GraphModel &lt;|-- GraphSAGE
+  GraphModel &lt;|-- GraphIsomorphismNetwork
+  GraphModel &lt;|-- MessagePassingNetwork
+  GraphModel &lt;|-- RelationalGCN
+  GraphModel &lt;|-- GraphTransformer
+  GraphModel &lt;|-- GatedGraphNetwork
+  GraphModel &lt;|-- RecurrentGraphNetwork
+  GraphModel &lt;|-- HypergraphNeuralNetwork
+  GraphModel &lt;|-- ProgramGraphNetwork
+  TreeLSTMCell : &lt;&lt;nn.Module&gt;&gt;
+  RecursiveCell : &lt;&lt;nn.Module&gt;&gt;
+  TreeNet : &lt;&lt;nn.Module&gt;&gt;
+  _TreeModel : &lt;&lt;BaseModel&gt;&gt;
+  _TreeModel &lt;|-- TreeLSTM
+  _TreeModel &lt;|-- TreeStructuredNetwork
+  PointerNet : &lt;&lt;nn.Module&gt;&gt;
+  PointerNetwork : &lt;&lt;BaseModel&gt;&gt;
+  PointerGenNet : &lt;&lt;nn.Module&gt;&gt;
+  PointerGenerator : &lt;&lt;BaseModel&gt;&gt;
+</pre></div>
+
+<p class="meta">Bases outside this file: <span class="chip">BaseModel</span> <span class="chip">nn.Module</span></p>
+<h2 id="integrations_huggingface">integrations.huggingface</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class HFModel
+</pre></div>
+
+<h2 id="integrations_mlflow">integrations.mlflow</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class MLflowCallback
+  MLflowCallback : &lt;&lt;TrainingCallback&gt;&gt;
+</pre></div>
+
+<p class="meta">Bases outside this file: <span class="chip">TrainingCallback</span></p>
+<h2 id="integrations_opencv">integrations.opencv</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class ImageFolder
+</pre></div>
+
+<h2 id="layers">layers</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class MLPNet
+  class ResBlock
+  class ResidualNet
+  class DenseNet
+  class HighwayLayer
+  class HighwayNet
+  class SEBlock
+  class SENet
+  class MoENet
+  class HyperNet
+  class ImplicitNet
+  class DEQNet
+  class KANLinear
+  class KANNet
+  class RBFNet
+  class ELMNet
+  class RNNLayer
+  class RandomNeuralNet
+  MLPNet : &lt;&lt;nn.Sequential&gt;&gt;
+  ResBlock : &lt;&lt;nn.Module&gt;&gt;
+  ResidualNet : &lt;&lt;nn.Module&gt;&gt;
+  DenseNet : &lt;&lt;nn.Module&gt;&gt;
+  HighwayLayer : &lt;&lt;nn.Module&gt;&gt;
+  HighwayNet : &lt;&lt;nn.Module&gt;&gt;
+  SEBlock : &lt;&lt;nn.Module&gt;&gt;
+  SENet : &lt;&lt;nn.Module&gt;&gt;
+  MoENet : &lt;&lt;nn.Module&gt;&gt;
+  HyperNet : &lt;&lt;nn.Module&gt;&gt;
+  ImplicitNet : &lt;&lt;nn.Module&gt;&gt;
+  DEQNet : &lt;&lt;nn.Module&gt;&gt;
+  KANLinear : &lt;&lt;nn.Module&gt;&gt;
+  KANNet : &lt;&lt;nn.Sequential&gt;&gt;
+  RBFNet : &lt;&lt;nn.Module&gt;&gt;
+  ELMNet : &lt;&lt;nn.Module&gt;&gt;
+  RNNLayer : &lt;&lt;nn.Module&gt;&gt;
+  RandomNeuralNet : &lt;&lt;nn.Module&gt;&gt;
+</pre></div>
+
+<p class="meta">Bases outside this file: <span class="chip">nn.Module</span> <span class="chip">nn.Sequential</span></p>
+<h2 id="memory">memory</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class HopfieldNetwork
+  class ModernHopfield
+  class AssociativeMemory
+  class ContentAddressableMemory
+  class ProductKeyMemory
+  class PKMNet
+  class ProductKeyMemoryNet
+  class MemN2N
+  class KVMemN
+  class MemoryNetwork
+  class KeyValueMemoryNetwork
+  class NTMNet
+  class DNCNet
+  class NeuralTuringMachine
+  class DifferentiableNeuralComputer
+  ProductKeyMemory : &lt;&lt;nn.Module&gt;&gt;
+  PKMNet : &lt;&lt;nn.Module&gt;&gt;
+  ProductKeyMemoryNet : &lt;&lt;BaseModel&gt;&gt;
+  MemN2N : &lt;&lt;nn.Module&gt;&gt;
+  KVMemN : &lt;&lt;nn.Module&gt;&gt;
+  MemoryNetwork : &lt;&lt;SequenceModel&gt;&gt;
+  KeyValueMemoryNetwork : &lt;&lt;SequenceModel&gt;&gt;
+  NTMNet : &lt;&lt;nn.Module&gt;&gt;
+  DNCNet : &lt;&lt;nn.Module&gt;&gt;
+  NeuralTuringMachine : &lt;&lt;SequenceModel&gt;&gt;
+  DifferentiableNeuralComputer : &lt;&lt;SequenceModel&gt;&gt;
+</pre></div>
+
+<p class="meta">Bases outside this file: <span class="chip">BaseModel</span> <span class="chip">SequenceModel</span> <span class="chip">nn.Module</span></p>
+<h2 id="meta">meta</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class Task
+  class SineTasks
+  class GaussianTasks
+  class _MetaBase
+  class MAML
+  class Reptile
+  class GenerativeReplay
+  _MetaBase &lt;|-- MAML
+  _MetaBase &lt;|-- Reptile
+  GenerativeReplay : &lt;&lt;Strategy&gt;&gt;
+</pre></div>
+
+<p class="meta">Bases outside this file: <span class="chip">Strategy</span></p>
+<h2 id="metric">metric</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class _Embedder
+  class Siamese
+  class TripletNetwork
+  class TwinTowerNet
+  class TwinTower
+  class ContrastiveEmbedding
+  class EpisodicNet
+  class _Episodic
+  class PrototypicalNetwork
+  class RelationNetwork
+  class MatchingNetwork
+  _Embedder : &lt;&lt;BaseModel&gt;&gt;
+  _Embedder &lt;|-- Siamese
+  _Embedder &lt;|-- TripletNetwork
+  TwinTowerNet : &lt;&lt;nn.Module&gt;&gt;
+  _Embedder &lt;|-- TwinTower
+  _Embedder &lt;|-- ContrastiveEmbedding
+  EpisodicNet : &lt;&lt;nn.Module&gt;&gt;
+  _Episodic : &lt;&lt;BaseModel&gt;&gt;
+  _Episodic &lt;|-- PrototypicalNetwork
+  _Episodic &lt;|-- RelationNetwork
+  _Episodic &lt;|-- MatchingNetwork
+</pre></div>
+
+<p class="meta">Bases outside this file: <span class="chip">BaseModel</span> <span class="chip">nn.Module</span></p>
+<h2 id="optim">optim</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class Lion
+  class LAMB
+  class ConjugateGradient
+  class CoordinateDescent
+  class Shampoo
+  class KFAC
+  class NaturalGradient
+  Lion : &lt;&lt;Optimizer&gt;&gt;
+  LAMB : &lt;&lt;Optimizer&gt;&gt;
+  ConjugateGradient : &lt;&lt;Optimizer&gt;&gt;
+  CoordinateDescent : &lt;&lt;Optimizer&gt;&gt;
+  Shampoo : &lt;&lt;Optimizer&gt;&gt;
+  KFAC : &lt;&lt;Optimizer&gt;&gt;
+  NaturalGradient : &lt;&lt;Optimizer&gt;&gt;
+</pre></div>
+
+<p class="meta">Bases outside this file: <span class="chip">Optimizer</span></p>
+<h2 id="pycode">pycode</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class ExecutionError
+  class PyRunResult
+  class PythonSandbox
+  ExecutionError : &lt;&lt;Exception&gt;&gt;
+</pre></div>
+
+<p class="meta">Bases outside this file: <span class="chip">Exception</span></p>
+<h2 id="retrieval">retrieval</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class BM25Index
+  class HashingEmbedder
+  class VectorStore
+  class Case
+  class CaseLibrary
+</pre></div>
+
+<h2 id="rl">rl</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class GridWorld
+  class PotentialShaping
+  class TabularAgent
+  class _TDAgent
+  class QLearning
+  class SARSA
+  class ExpectedSARSA
+  class MonteCarloControl
+  class BernoulliBandit
+  class _Bandit
+  class EpsilonGreedyBandit
+  class UCB1
+  class ThompsonBandit
+  class LinUCB
+  class OneHotObs
+  class PointMass
+  class SARSALambda
+  class DynaQ
+  class MaxEntIRL
+  TabularAgent &lt;|-- _TDAgent
+  _TDAgent &lt;|-- QLearning
+  _TDAgent &lt;|-- SARSA
+  _TDAgent &lt;|-- ExpectedSARSA
+  TabularAgent &lt;|-- MonteCarloControl
+  _Bandit &lt;|-- EpsilonGreedyBandit
+  _Bandit &lt;|-- UCB1
+  _Bandit &lt;|-- ThompsonBandit
+  _Bandit &lt;|-- LinUCB
+  TabularAgent &lt;|-- SARSALambda
+  TabularAgent &lt;|-- DynaQ
+</pre></div>
+
+<h2 id="rules">rules</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class _LinearFAFn
+  class FALinear
+  class FANet
+  class DFANet
+  class FeedbackAlignment
+  class DirectFeedbackAlignment
+  class ForwardGradient
+  class LocalNet
+  class LocalErrorLearning
+  class SGNet
+  class SyntheticGradients
+  class EnergyNet
+  class EquilibriumPropagation
+  class ContrastiveHebbian
+  class PCNet
+  class PredictiveCoding
+  _LinearFAFn : &lt;&lt;torch.autograd.Function&gt;&gt;
+  FALinear : &lt;&lt;nn.Linear&gt;&gt;
+  FANet : &lt;&lt;nn.Sequential&gt;&gt;
+  DFANet : &lt;&lt;nn.Module&gt;&gt;
+  FeedbackAlignment : &lt;&lt;BaseModel&gt;&gt;
+  DirectFeedbackAlignment : &lt;&lt;BaseModel&gt;&gt;
+  ForwardGradient : &lt;&lt;BaseModel&gt;&gt;
+  LocalNet : &lt;&lt;nn.Module&gt;&gt;
+  LocalErrorLearning : &lt;&lt;BaseModel&gt;&gt;
+  SGNet : &lt;&lt;nn.Module&gt;&gt;
+  SyntheticGradients : &lt;&lt;BaseModel&gt;&gt;
+  EnergyNet : &lt;&lt;nn.Module&gt;&gt;
+  EquilibriumPropagation : &lt;&lt;BaseModel&gt;&gt;
+  EquilibriumPropagation &lt;|-- ContrastiveHebbian
+  PCNet : &lt;&lt;nn.Module&gt;&gt;
+  PredictiveCoding : &lt;&lt;BaseModel&gt;&gt;
+</pre></div>
+
+<p class="meta">Bases outside this file: <span class="chip">BaseModel</span> <span class="chip">nn.Linear</span> <span class="chip">nn.Module</span> <span class="chip">nn.Sequential</span> <span class="chip">torch.autograd.Function</span></p>
+<h2 id="search">search</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class GeneticAlgorithm
+  class SuccessiveHalving
+  class RandomSearch
+  class SimulatedAnnealing
+</pre></div>
+
+<h2 id="sequence">sequence</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class SequenceModel
+  class Core
+  class SeqNet
+  class RNNCore
+  class CTRNNCore
+  class NeuralSSMCore
+  class S4DLayer
+  class S4Core
+  class MambaBlock
+  class MambaCore
+  class ConvBlock
+  class ConvCore
+  class PlasticCore
+  class _CoreModel
+  class _Recurrent
+  class SimpleRNN
+  class ElmanNetwork
+  class LSTM
+  class GRU
+  class BidirectionalRNN
+  class BidirectionalLSTM
+  class BidirectionalGRU
+  class ContinuousTimeRNN
+  class NeuralStateSpace
+  class S4
+  class Mamba
+  class CNN1D
+  class TCN
+  class PlasticRNN
+  class JordanNet
+  class JordanNetwork
+  class ESNNet
+  class LSMNet
+  class EchoStateNetwork
+  class LiquidStateMachine
+  class RTRLNet
+  class RTRLRNN
+  SequenceModel : &lt;&lt;BaseModel&gt;&gt;
+  Core : &lt;&lt;nn.Module&gt;&gt;
+  SeqNet : &lt;&lt;nn.Module&gt;&gt;
+  Core &lt;|-- RNNCore
+  Core &lt;|-- CTRNNCore
+  Core &lt;|-- NeuralSSMCore
+  S4DLayer : &lt;&lt;nn.Module&gt;&gt;
+  Core &lt;|-- S4Core
+  MambaBlock : &lt;&lt;nn.Module&gt;&gt;
+  Core &lt;|-- MambaCore
+  ConvBlock : &lt;&lt;nn.Module&gt;&gt;
+  Core &lt;|-- ConvCore
+  Core &lt;|-- PlasticCore
+  SequenceModel &lt;|-- _CoreModel
+  _CoreModel &lt;|-- _Recurrent
+  _Recurrent &lt;|-- SimpleRNN
+  _Recurrent &lt;|-- ElmanNetwork
+  _Recurrent &lt;|-- LSTM
+  _Recurrent &lt;|-- GRU
+  _Recurrent &lt;|-- BidirectionalRNN
+  _Recurrent &lt;|-- BidirectionalLSTM
+  _Recurrent &lt;|-- BidirectionalGRU
+  _CoreModel &lt;|-- ContinuousTimeRNN
+  _CoreModel &lt;|-- NeuralStateSpace
+  _CoreModel &lt;|-- S4
+  _CoreModel &lt;|-- Mamba
+  _CoreModel &lt;|-- CNN1D
+  _CoreModel &lt;|-- TCN
+  _CoreModel &lt;|-- PlasticRNN
+  JordanNet : &lt;&lt;nn.Module&gt;&gt;
+  SequenceModel &lt;|-- JordanNetwork
+  ESNNet : &lt;&lt;nn.Module&gt;&gt;
+  ESNNet &lt;|-- LSMNet
+  SequenceModel &lt;|-- EchoStateNetwork
+  EchoStateNetwork &lt;|-- LiquidStateMachine
+  RTRLNet : &lt;&lt;nn.Module&gt;&gt;
+  SequenceModel &lt;|-- RTRLRNN
+</pre></div>
+
+<p class="meta">Bases outside this file: <span class="chip">BaseModel</span> <span class="chip">nn.Module</span></p>
+<h2 id="spiking">spiking</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class _Spike
+  class LIFLayer
+  class SNNNet
+  class SpikingNetwork
+  class SOMNet
+  class SelfOrganizingMap
+  _Spike : &lt;&lt;torch.autograd.Function&gt;&gt;
+  LIFLayer : &lt;&lt;nn.Module&gt;&gt;
+  SNNNet : &lt;&lt;nn.Module&gt;&gt;
+  SpikingNetwork : &lt;&lt;BaseModel&gt;&gt;
+  SOMNet : &lt;&lt;nn.Module&gt;&gt;
+  SelfOrganizingMap : &lt;&lt;Unsupervised&gt;&gt;
+</pre></div>
+
+<p class="meta">Bases outside this file: <span class="chip">BaseModel</span> <span class="chip">Unsupervised</span> <span class="chip">nn.Module</span> <span class="chip">torch.autograd.Function</span></p>
+<h2 id="strategies">strategies</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class Strategy
+  class EWC
+  class LwF
+  class Replay
+  class Distillation
+  Strategy &lt;|-- EWC
+  Strategy &lt;|-- LwF
+  Strategy &lt;|-- Replay
+  Strategy &lt;|-- Distillation
+</pre></div>
+
+<h2 id="symbolic">symbolic</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class Num
+  class Var
+  class BinOp
+  class UnOp
+  class Cond
+  class ParseError
+  class StepLimitExceeded
+  class EnumerativeSynthesizer
+  class Datalog
+  ParseError : &lt;&lt;Exception&gt;&gt;
+  StepLimitExceeded : &lt;&lt;Exception&gt;&gt;
+</pre></div>
+
+<p class="meta">Bases outside this file: <span class="chip">Exception</span></p>
+<h2 id="text">text</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class TextVectorizer
+  class TokenEncoder
+  class TextModel
+</pre></div>
+
+<h2 id="unsupervised">unsupervised</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class Unsupervised
+  class AENet
+  class VAENet
+  class MaskedNet
+  class ContrastiveNet
+  class BYOLNet
+  class DECNet
+  class DeepClustering
+  class Autoencoder
+  class DenoisingAutoencoder
+  class VAE
+  class MaskedPrediction
+  class Contrastive
+  class BYOL
+  class HebbNet
+  class HebbianLearner
+  class TemporalNet
+  class TemporalContrastive
+  class JEPANet
+  class LatentPrediction
+  class EBMNet
+  class EnergyBasedModel
+  Unsupervised : &lt;&lt;BaseModel&gt;&gt;
+  AENet : &lt;&lt;nn.Module&gt;&gt;
+  VAENet : &lt;&lt;nn.Module&gt;&gt;
+  MaskedNet : &lt;&lt;nn.Module&gt;&gt;
+  ContrastiveNet : &lt;&lt;nn.Module&gt;&gt;
+  BYOLNet : &lt;&lt;nn.Module&gt;&gt;
+  AENet &lt;|-- DECNet
+  Unsupervised &lt;|-- DeepClustering
+  Unsupervised &lt;|-- Autoencoder
+  Autoencoder &lt;|-- DenoisingAutoencoder
+  Autoencoder &lt;|-- VAE
+  Autoencoder &lt;|-- MaskedPrediction
+  Unsupervised &lt;|-- Contrastive
+  Unsupervised &lt;|-- BYOL
+  HebbNet : &lt;&lt;nn.Module&gt;&gt;
+  Unsupervised &lt;|-- HebbianLearner
+  TemporalNet : &lt;&lt;nn.Module&gt;&gt;
+  Unsupervised &lt;|-- TemporalContrastive
+  JEPANet : &lt;&lt;nn.Module&gt;&gt;
+  Unsupervised &lt;|-- LatentPrediction
+  EBMNet : &lt;&lt;nn.Module&gt;&gt;
+  Unsupervised &lt;|-- EnergyBasedModel
+</pre></div>
+
+<p class="meta">Bases outside this file: <span class="chip">BaseModel</span> <span class="chip">nn.Module</span></p>
+<h2 id="vector">vector</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class MLP
+  class DeepFeedforward
+  class ResNet
+  class DenseNet
+  class Highway
+  class SqueezeExcitation
+  class MixtureOfExperts
+  class GatedMixtureOfExperts
+  class Hypernetwork
+  class ImplicitNetwork
+  class DeepEquilibrium
+  class KAN
+  class RBF
+  class ExtremeLearningMachine
+  class RandomNeuralNetwork
+  MLP : &lt;&lt;BaseModel&gt;&gt;
+  MLP &lt;|-- DeepFeedforward
+  ResNet : &lt;&lt;BaseModel&gt;&gt;
+  DenseNet : &lt;&lt;BaseModel&gt;&gt;
+  Highway : &lt;&lt;BaseModel&gt;&gt;
+  SqueezeExcitation : &lt;&lt;BaseModel&gt;&gt;
+  MixtureOfExperts : &lt;&lt;BaseModel&gt;&gt;
+  GatedMixtureOfExperts : &lt;&lt;BaseModel&gt;&gt;
+  Hypernetwork : &lt;&lt;BaseModel&gt;&gt;
+  ImplicitNetwork : &lt;&lt;BaseModel&gt;&gt;
+  DeepEquilibrium : &lt;&lt;BaseModel&gt;&gt;
+  KAN : &lt;&lt;BaseModel&gt;&gt;
+  RBF : &lt;&lt;BaseModel&gt;&gt;
+  ExtremeLearningMachine : &lt;&lt;BaseModel&gt;&gt;
+  RandomNeuralNetwork : &lt;&lt;BaseModel&gt;&gt;
+</pre></div>
+
+<p class="meta">Bases outside this file: <span class="chip">BaseModel</span></p>
+<h2 id="verify">verify</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class TestReport
+  class UnitTests
+  class IntGen
+  class ListGen
+  class PropertyResult
+</pre></div>
+
+<h2 id="vision">vision</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class _ResBlock
+  class CNNNet
+  class CNN
+  _ResBlock : &lt;&lt;nn.Module&gt;&gt;
+  CNNNet : &lt;&lt;nn.Module&gt;&gt;
+  CNN : &lt;&lt;BaseModel&gt;&gt;
+</pre></div>
+
+<p class="meta">Bases outside this file: <span class="chip">BaseModel</span> <span class="chip">nn.Module</span></p></main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/verify.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/verify.py</h1>
+<p class="meta">143 lines · 5 classes · 4 functions · 9 methods</p>
+<div class="card doc"><pre>Verification: unit testing of generated functions (restricted in-process evaluator or a resource-limited
+child process) and property-based testing with shrinking (test-case minimization).
+
+SECURITY NOTE: the Python backends limit steps, CPU, memory and time but are NOT a security boundary (no network or
+filesystem isolation). Run untrusted code in a container or VM.</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.verify&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    I_saturncube_base[&quot;base&quot;]:::imported
+    I_saturncube_pycode[&quot;pycode&quot;]:::imported
+    I_saturncube_symbolic[&quot;symbolic&quot;]:::imported
+    X_ast[&quot;ast&quot;]:::ext
+    X_dataclasses[&quot;dataclasses&quot;]:::ext
+    X_numpy[&quot;numpy&quot;]:::ext
+    X_typing[&quot;typing&quot;]:::ext
+  end
+  M ==&gt; I_saturncube_base
+  M ==&gt; I_saturncube_pycode
+  M ==&gt; I_saturncube_symbolic
+  M -.-&gt; X_ast
+  M -.-&gt; X_dataclasses
+  M -.-&gt; X_numpy
+  M -.-&gt; X_typing
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    C_TestReport[&quot;TestReport&lt;br/&gt;1 methods&quot;]:::cls
+    C_UnitTests[&quot;UnitTests&lt;br/&gt;unit_tests · verification&lt;br/&gt;2 methods&quot;]:::cls
+    C_IntGen[&quot;IntGen&lt;br/&gt;3 methods&quot;]:::cls
+    C_ListGen[&quot;ListGen&lt;br/&gt;3 methods&quot;]:::cls
+    C_PropertyResult[&quot;PropertyResult&quot;]:::cls
+    F_ints[&quot;ints()&quot;]:::fn
+    F_lists[&quot;lists()&quot;]:::fn
+    F_check_property[&quot;check_property()&quot;]:::fn
+    F_differential_test[&quot;differential_test()&quot;]:::fn
+  end
+  C_UnitTests -.-&gt;|&quot;uses&quot;| C_TestReport
+  F_ints -.-&gt;|&quot;uses&quot;| C_IntGen
+  F_lists -.-&gt;|&quot;uses&quot;| C_ListGen
+  F_check_property -.-&gt;|&quot;uses&quot;| C_PropertyResult
+  F_differential_test -.-&gt;|&quot;uses&quot;| F_check_property
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td>ast</td><td>-</td></tr><tr><td>dataclasses</td><td>-</td></tr><tr><td>numpy</td><td>-</td></tr><tr><td><a href="../modules/base.html">saturncube.base</a></td><td><code>register</code></td></tr><tr><td><a href="../modules/pycode.html">saturncube.pycode</a></td><td><code>ExecutionError</code>, <code>PythonSandbox</code>, <code>check_python</code>, <code>run_py</code></td></tr><tr><td><a href="../modules/symbolic.html">saturncube.symbolic</a></td><td><code>ParseError</code>, <code>StepLimitExceeded</code></td></tr><tr><td>typing</td><td>-</td></tr></table>
+
+<h2>Classes</h2>
+<h3 id="TestReport">TestReport</h3>
+<p><span class="chip">line 20</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>ok()</code></td><td class="num">28</td><td></td></tr></table>
+<h3 id="UnitTests">UnitTests</h3>
+<p><span class="chip">registry: unit_tests · verification</span> <span class="chip">line 33</span></p>
+<p>Unit tests for one function. cases: [(args_tuple, expected)]. Backends: &#x27;python&#x27; (default) restricted
+in-process evaluator for small generated functions; &#x27;python-subprocess&#x27; runs the source in a
+resource-limited child process (any Python is allowed there).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(function, cases, backend, sandbox)</code></td><td class="num">38</td><td></td></tr><tr><td><code>run(source)</code></td><td class="num">44</td><td></td></tr></table>
+<h3 id="IntGen">IntGen</h3>
+<p><span class="chip">line 71</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(lo, hi)</code></td><td class="num">72</td><td></td></tr><tr><td><code>sample(rng)</code></td><td class="num">75</td><td></td></tr><tr><td><code>shrink(v)</code></td><td class="num">78</td><td></td></tr></table>
+<h3 id="ListGen">ListGen</h3>
+<p><span class="chip">line 83</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(elem, max_len)</code></td><td class="num">84</td><td></td></tr><tr><td><code>sample(rng)</code></td><td class="num">87</td><td></td></tr><tr><td><code>shrink(v)</code></td><td class="num">90</td><td></td></tr></table>
+<h3 id="PropertyResult">PropertyResult</h3>
+<p><span class="chip">line 105</span></p>
+<h2>Functions</h2>
+<table><tr><th>Function</th><th>Line</th><th>What it does</th></tr><tr><td><code>ints(lo, hi)</code></td><td class="num">96</td><td></td></tr><tr><td><code>lists(elem, max_len)</code></td><td class="num">100</td><td></td></tr><tr><td><code>check_property(prop, gens, n, seed, max_shrinks)</code></td><td class="num">112</td><td>Run prop(*args) on n random inputs. On failure, shrink the counterexample to a minimal one.</td></tr><tr><td><code>differential_test(candidate, reference, gens, n, seed)</code></td><td class="num">141</td><td>Property: the candidate agrees with a trusted reference on random inputs.</td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

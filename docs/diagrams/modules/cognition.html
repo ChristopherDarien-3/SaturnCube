@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/cognition.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/cognition.py</h1>
+<p class="meta">124 lines · 5 classes · 0 functions · 13 methods</p>
+<div class="card doc"><pre>Problem-solving strategies inspired by human learning. Spaced repetition (SM-2),
+interleaved practice, and a predict-act-observe-revise loop with confidence monitoring.</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.cognition&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    I_saturncube_base[&quot;base&quot;]:::imported
+    X_dataclasses[&quot;dataclasses&quot;]:::ext
+    X_numpy[&quot;numpy&quot;]:::ext
+    X_typing[&quot;typing&quot;]:::ext
+  end
+  M ==&gt; I_saturncube_base
+  M -.-&gt; X_dataclasses
+  M -.-&gt; X_numpy
+  M -.-&gt; X_typing
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    C_SM2Scheduler[&quot;SM2Scheduler&lt;br/&gt;spaced_repetition · cognition&lt;br/&gt;4 methods&quot;]:::cls
+    C_InterleavedPractice[&quot;InterleavedPractice&lt;br/&gt;interleaved_practice · cognition&lt;br/&gt;2 methods&quot;]:::cls
+    C_Attempt[&quot;Attempt&quot;]:::cls
+    C_RevisionLoop[&quot;RevisionLoop&lt;br/&gt;revision_loop · cognition&lt;br/&gt;2 methods&quot;]:::cls
+    C_MetacognitiveMonitor[&quot;MetacognitiveMonitor&lt;br/&gt;metacognitive_monitor · cognition&lt;br/&gt;5 methods&quot;]:::cls
+  end
+  C_RevisionLoop -.-&gt;|&quot;uses&quot;| C_Attempt
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td>dataclasses</td><td>-</td></tr><tr><td>numpy</td><td>-</td></tr><tr><td><a href="../modules/base.html">saturncube.base</a></td><td><code>register</code></td></tr><tr><td>typing</td><td>-</td></tr></table>
+
+<h2>Classes</h2>
+<h3 id="SM2Scheduler">SM2Scheduler</h3>
+<p><span class="chip">registry: spaced_repetition · cognition</span> <span class="chip">line 14</span></p>
+<p>SuperMemo-2 spaced repetition. review(item, quality 0-5, day) schedules the next review;
+quality &lt; 3 resets the item. due(day) lists items to practise.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__()</code></td><td class="num">18</td><td></td></tr><tr><td><code>add(item, day)</code></td><td class="num">21</td><td></td></tr><tr><td><code>review(item, quality, day)</code></td><td class="num">24</td><td></td></tr><tr><td><code>due(day)</code></td><td class="num">35</td><td></td></tr></table>
+<h3 id="InterleavedPractice">InterleavedPractice</h3>
+<p><span class="chip">registry: interleaved_practice · cognition</span> <span class="chip">line 40</span></p>
+<p>Orders practice items from several topics. &#x27;blocked&#x27; finishes one topic at a time; &#x27;interleaved&#x27;
+mixes topics at random while avoiding runs longer than max_run (when other topics remain).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(mode, max_run, seed)</code></td><td class="num">44</td><td></td></tr><tr><td><code>schedule(items_by_topic)</code></td><td class="num">49</td><td></td></tr></table>
+<h3 id="Attempt">Attempt</h3>
+<p><span class="chip">line 65</span></p>
+<h3 id="RevisionLoop">RevisionLoop</h3>
+<p><span class="chip">registry: revision_loop · cognition</span> <span class="chip">line 73</span></p>
+<p>Predict -&gt; act -&gt; observe -&gt; revise. propose(task, attempts) returns a candidate given the earlier
+attempts and their feedback (so it can re-plan instead of repeating itself); verify(candidate) returns
+(ok, feedback). Stops at the first verified candidate or after max_rounds.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(propose, verify, max_rounds)</code></td><td class="num">78</td><td></td></tr><tr><td><code>run(task)</code></td><td class="num">81</td><td></td></tr></table>
+<h3 id="MetacognitiveMonitor">MetacognitiveMonitor</h3>
+<p><span class="chip">registry: metacognitive_monitor · cognition</span> <span class="chip">line 94</span></p>
+<p>Tracks (confidence, correct) pairs to measure calibration and to choose an abstention threshold
+(selective prediction): answer only when confidence is high enough to reach a target accuracy.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__()</code></td><td class="num">98</td><td></td></tr><tr><td><code>record(confidence, correct)</code></td><td class="num">101</td><td></td></tr><tr><td><code>expected_calibration_error(bins)</code></td><td class="num">104</td><td></td></tr><tr><td><code>threshold_for_accuracy(target)</code></td><td class="num">113</td><td>Smallest confidence threshold whose answered subset reaches `target` accuracy (None if impossible).</td></tr><tr><td><code>coverage_and_accuracy(threshold)</code></td><td class="num">121</td><td></td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data flow - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html">SaturnCube code maps</a> <a href="index.html">All files</a> <a href="dfd.html">Data flow</a> <a href="activity.html">Activity</a> <a href="usecase.html">Use cases</a> <a href="classes.html">Classes</a></header>
+<main>
+<h1>Data flow</h1>
+<p>Two views of the same system. Level 0 is the conceptual data flow: the people, the processes and the stores. Level 1 is generated from the source: every module is a process, and an arrow means that one file imports (uses the data or code of) another.</p>
+<h2>Level 0: what moves through SaturnCube</h2>
+<p class="meta">Entities are stadiums, processes rectangles, data stores cylinders.</p><div class="diagram"><pre class="mermaid">
+flowchart LR
+  R([&quot;Researcher / developer&quot;])
+  S([&quot;Sentinel in CI or by a maintainer&quot;])
+  P1[&quot;Prepare data&lt;br/&gt;load_dataset, Dataset.prepare&quot;]
+  P2[&quot;Choose or compose a model&lt;br/&gt;sc.create, sc.Architecture&quot;]
+  P3[&quot;Train&lt;br/&gt;fit, fit_lm, partial_fit&quot;]
+  P4[&quot;Evaluate and compare&lt;br/&gt;evaluate, benchmark&quot;]
+  P5[&quot;Persist&lt;br/&gt;save, load&quot;]
+  P6[&quot;Verify&lt;br/&gt;saturncube-sentinel&quot;]
+  D1[(&quot;Model registry&lt;br/&gt;REGISTRY, model catalog&quot;)]
+  D2[(&quot;Trained weights&lt;br/&gt;checkpoints&quot;)]
+  D3[(&quot;Reports&lt;br/&gt;TrainingReport, BenchmarkResult&quot;)]
+  D4[(&quot;Sentinel report&quot;)]
+  R --&gt;|&quot;tables, text, images&quot;| P1
+  P1 --&gt;|&quot;prepared arrays&quot;| P2
+  D1 --&gt;|&quot;model classes and options&quot;| P2
+  P2 --&gt;|&quot;configured model&quot;| P3
+  P3 --&gt;|&quot;weights&quot;| P5
+  P3 --&gt;|&quot;loss history, gradient norms&quot;| D3
+  P5 --&gt; D2
+  D2 --&gt;|&quot;reloaded model&quot;| P4
+  P3 --&gt;|&quot;trained model&quot;| P4
+  P4 --&gt;|&quot;metrics, paired differences&quot;| D3
+  D3 --&gt; R
+  R --&gt;|&quot;repository&quot;| P6
+  P6 --&gt; D4
+  D4 --&gt; S
+  S --&gt;|&quot;fixes&quot;| R
+</pre></div>
+
+<h2>Level 1: the module graph of all 39 files</h2>
+<p class="meta">One node per source file, grouped as in the documentation; an arrow is an import.</p><div class="diagram"><pre class="mermaid">
+flowchart LR
+  subgraph L_Core_interface[&quot;Core interface&quot;]
+    direction TB
+    G_saturncube[&quot;saturncube&quot;]
+    G_saturncube_base[&quot;base&quot;]
+    G_saturncube_layers[&quot;layers&quot;]
+    G_saturncube__docs[&quot;_docs&quot;]
+    G_saturncube_architecture[&quot;architecture&quot;]
+  end
+  subgraph L_Model_families[&quot;Model families&quot;]
+    direction TB
+    G_saturncube_vector[&quot;vector&quot;]
+    G_saturncube_sequence[&quot;sequence&quot;]
+    G_saturncube_attention[&quot;attention&quot;]
+    G_saturncube_memory[&quot;memory&quot;]
+    G_saturncube_metric[&quot;metric&quot;]
+    G_saturncube_meta[&quot;meta&quot;]
+    G_saturncube_graph[&quot;graph&quot;]
+    G_saturncube_classical[&quot;classical&quot;]
+    G_saturncube_spiking[&quot;spiking&quot;]
+    G_saturncube_vision[&quot;vision&quot;]
+  end
+  subgraph L_Training_and_evaluation[&quot;Training and evaluation&quot;]
+    direction TB
+    G_saturncube_optim[&quot;optim&quot;]
+    G_saturncube_rules[&quot;rules&quot;]
+    G_saturncube_strategies[&quot;strategies&quot;]
+    G_saturncube_unsupervised[&quot;unsupervised&quot;]
+    G_saturncube_deeprl[&quot;deeprl&quot;]
+    G_saturncube_rl[&quot;rl&quot;]
+    G_saturncube_ensemble[&quot;ensemble&quot;]
+    G_saturncube_calibration[&quot;calibration&quot;]
+    G_saturncube_evaluation[&quot;evaluation&quot;]
+    G_saturncube_lm[&quot;lm&quot;]
+    G_saturncube_data[&quot;data&quot;]
+    G_saturncube_text[&quot;text&quot;]
+  end
+  subgraph L_Research_tools[&quot;Research tools&quot;]
+    direction TB
+    G_saturncube_pycode[&quot;pycode&quot;]
+    G_saturncube_search[&quot;search&quot;]
+    G_saturncube_symbolic[&quot;symbolic&quot;]
+    G_saturncube_retrieval[&quot;retrieval&quot;]
+    G_saturncube_cognition[&quot;cognition&quot;]
+    G_saturncube_verify[&quot;verify&quot;]
+    G_saturncube_codegen[&quot;codegen&quot;]
+    G_saturncube_experiment[&quot;experiment&quot;]
+  end
+  subgraph L_Optional_integrations[&quot;Optional integrations&quot;]
+    direction TB
+    G_saturncube_integrations[&quot;integrations&quot;]
+    G_saturncube_integrations_huggingface[&quot;integrations.huggingface&quot;]
+    G_saturncube_integrations_mlflow[&quot;integrations.mlflow&quot;]
+    G_saturncube_integrations_opencv[&quot;integrations.opencv&quot;]
+  end
+  G_saturncube__docs --&gt; G_saturncube_base
+  G_saturncube_architecture --&gt; G_saturncube__docs
+  G_saturncube_architecture --&gt; G_saturncube_base
+  G_saturncube_architecture --&gt; G_saturncube_sequence
+  G_saturncube_attention --&gt; G_saturncube_base
+  G_saturncube_attention --&gt; G_saturncube_sequence
+  G_saturncube_base --&gt; G_saturncube_optim
+  G_saturncube_calibration --&gt; G_saturncube_base
+  G_saturncube_classical --&gt; G_saturncube_base
+  G_saturncube_codegen --&gt; G_saturncube_base
+  G_saturncube_codegen --&gt; G_saturncube_pycode
+  G_saturncube_codegen --&gt; G_saturncube_symbolic
+  G_saturncube_cognition --&gt; G_saturncube_base
+  G_saturncube_data --&gt; G_saturncube_base
+  G_saturncube_deeprl --&gt; G_saturncube_base
+  G_saturncube_deeprl --&gt; G_saturncube_layers
+  G_saturncube_ensemble --&gt; G_saturncube_base
+  G_saturncube_ensemble --&gt; G_saturncube_calibration
+  G_saturncube_evaluation --&gt; G_saturncube_base
+  G_saturncube_evaluation --&gt; G_saturncube_calibration
+  G_saturncube_evaluation --&gt; G_saturncube_data
+  G_saturncube_experiment --&gt; G_saturncube_base
+  G_saturncube_graph --&gt; G_saturncube_base
+  G_saturncube_graph --&gt; G_saturncube_layers
+  G_saturncube_graph --&gt; G_saturncube_optim
+  G_saturncube_integrations_huggingface --&gt; G_saturncube_integrations
+  G_saturncube_integrations_mlflow --&gt; G_saturncube_base
+  G_saturncube_integrations_mlflow --&gt; G_saturncube_integrations
+  G_saturncube_integrations_opencv --&gt; G_saturncube_integrations
+  G_saturncube_memory --&gt; G_saturncube_base
+  G_saturncube_memory --&gt; G_saturncube_layers
+  G_saturncube_memory --&gt; G_saturncube_sequence
+  G_saturncube_meta --&gt; G_saturncube_strategies
+  G_saturncube_metric --&gt; G_saturncube_base
+  G_saturncube_metric --&gt; G_saturncube_layers
+  G_saturncube_metric --&gt; G_saturncube_optim
+  G_saturncube_pycode --&gt; G_saturncube_symbolic
+  G_saturncube_retrieval --&gt; G_saturncube_base
+  G_saturncube_rl --&gt; G_saturncube_base
+  G_saturncube_rules --&gt; G_saturncube_base
+  G_saturncube_rules --&gt; G_saturncube_layers
+  G_saturncube_search --&gt; G_saturncube_base
+  G_saturncube_sequence --&gt; G_saturncube_base
+  G_saturncube_spiking --&gt; G_saturncube_base
+  G_saturncube_spiking --&gt; G_saturncube_unsupervised
+  G_saturncube_symbolic --&gt; G_saturncube_base
+  G_saturncube_text --&gt; G_saturncube_base
+  G_saturncube_text --&gt; G_saturncube_sequence
+  G_saturncube_unsupervised --&gt; G_saturncube_base
+  G_saturncube_unsupervised --&gt; G_saturncube_layers
+  G_saturncube_unsupervised --&gt; G_saturncube_optim
+  G_saturncube_vector --&gt; G_saturncube_base
+  G_saturncube_vector --&gt; G_saturncube_layers
+  G_saturncube_verify --&gt; G_saturncube_base
+  G_saturncube_verify --&gt; G_saturncube_pycode
+  G_saturncube_verify --&gt; G_saturncube_symbolic
+  G_saturncube_vision --&gt; G_saturncube_base
+</pre></div>
+
+<h2>Imports, file by file</h2>
+<table><tr><th>From</th><th>To</th><th>Names</th></tr><tr><td>base</td><td>optim</td><td><code>make_optimizer</code></td></tr><tr><td>_docs</td><td>base</td><td><code>BaseModel</code>, <code>REGISTRY</code>, <code>available</code>, <code>tier_of</code></td></tr><tr><td>architecture</td><td>_docs</td><td><code>summary_of</code></td></tr><tr><td>architecture</td><td>base</td><td><code>BaseModel</code>, <code>HIDDEN_ALIASES</code>, <code>REGISTRY</code>, <code>model_options</code>, <code>option_hint</code>, <code>register</code>, <code>resolve_model</code></td></tr><tr><td>architecture</td><td>sequence</td><td><code>Core</code>, <code>_CoreModel</code></td></tr><tr><td>vector</td><td>base</td><td><code>BaseModel</code>, <code>register</code></td></tr><tr><td>vector</td><td>layers</td><td>-</td></tr><tr><td>sequence</td><td>base</td><td><code>BaseModel</code>, <code>register</code>, <code>to_float_array</code></td></tr><tr><td>attention</td><td>base</td><td><code>register</code></td></tr><tr><td>attention</td><td>sequence</td><td><code>Core</code>, <code>MambaBlock</code>, <code>SeqNet</code>, <code>SequenceModel</code>, <code>_CoreModel</code></td></tr><tr><td>memory</td><td>base</td><td><code>BaseModel</code>, <code>register</code></td></tr><tr><td>memory</td><td>layers</td><td>-</td></tr><tr><td>memory</td><td>sequence</td><td><code>SequenceModel</code></td></tr><tr><td>metric</td><td>base</td><td><code>BaseModel</code>, <code>register</code></td></tr><tr><td>metric</td><td>layers</td><td>-</td></tr><tr><td>metric</td><td>optim</td><td><code>make_optimizer</code></td></tr><tr><td>meta</td><td>strategies</td><td><code>Strategy</code>, <code>per_sample_loss</code></td></tr><tr><td>graph</td><td>base</td><td><code>BaseModel</code>, <code>register</code></td></tr><tr><td>graph</td><td>layers</td><td>-</td></tr><tr><td>graph</td><td>optim</td><td><code>make_optimizer</code></td></tr><tr><td>classical</td><td>base</td><td><code>register</code></td></tr><tr><td>spiking</td><td>base</td><td><code>BaseModel</code>, <code>register</code></td></tr><tr><td>spiking</td><td>unsupervised</td><td><code>Unsupervised</code></td></tr><tr><td>vision</td><td>base</td><td><code>BaseModel</code>, <code>register</code>, <code>to_float_array</code></td></tr><tr><td>rules</td><td>base</td><td><code>BaseModel</code>, <code>register</code></td></tr><tr><td>rules</td><td>layers</td><td>-</td></tr><tr><td>unsupervised</td><td>base</td><td><code>BaseModel</code>, <code>register</code></td></tr><tr><td>unsupervised</td><td>layers</td><td>-</td></tr><tr><td>unsupervised</td><td>optim</td><td><code>make_optimizer</code></td></tr><tr><td>deeprl</td><td>base</td><td><code>register</code></td></tr><tr><td>deeprl</td><td>layers</td><td>-</td></tr><tr><td>rl</td><td>base</td><td><code>register</code></td></tr><tr><td>ensemble</td><td>base</td><td><code>register</code>, <code>resolve_model</code></td></tr><tr><td>ensemble</td><td>calibration</td><td><code>brier_score</code>, <code>expected_calibration_error</code>, <code>log_loss</code></td></tr><tr><td>calibration</td><td>base</td><td><code>register</code>, <code>resolve_model</code></td></tr><tr><td>evaluation</td><td>base</td><td><code>BaseModel</code>, <code>REGISTRY</code>, <code>construct</code>, <code>unknown_model_error</code>, <code>warmup</code></td></tr><tr><td>evaluation</td><td>calibration</td><td><code>_reliability_rows</code>, <code>brier_score</code>, <code>expected_calibration_error</code>, <code>format_reliability</code>, <code>log_loss</code>, <code>reliability_table</code></td></tr><tr><td>evaluation</td><td>data</td><td><code>split_indices</code></td></tr><tr><td>data</td><td>base</td><td><code>REGISTRY</code>, <code>unknown_model_error</code></td></tr><tr><td>text</td><td>base</td><td><code>REGISTRY</code>, <code>unknown_model_error</code></td></tr><tr><td>text</td><td>sequence</td><td><code>SequenceModel</code></td></tr><tr><td>pycode</td><td>symbolic</td><td><code>ParseError</code>, <code>StepLimitExceeded</code></td></tr><tr><td>search</td><td>base</td><td><code>register</code></td></tr><tr><td>symbolic</td><td>base</td><td><code>register</code></td></tr><tr><td>retrieval</td><td>base</td><td><code>register</code></td></tr><tr><td>cognition</td><td>base</td><td><code>register</code></td></tr><tr><td>verify</td><td>base</td><td><code>register</code></td></tr><tr><td>verify</td><td>pycode</td><td><code>ExecutionError</code>, <code>PythonSandbox</code>, <code>check_python</code>, <code>run_py</code></td></tr><tr><td>verify</td><td>symbolic</td><td><code>ParseError</code>, <code>StepLimitExceeded</code></td></tr><tr><td>codegen</td><td>base</td><td><code>register</code></td></tr><tr><td>codegen</td><td>pycode</td><td><code>ExecutionError</code>, <code>check_python</code>, <code>run_py</code></td></tr><tr><td>codegen</td><td>symbolic</td><td><code>ParseError</code>, <code>StepLimitExceeded</code></td></tr><tr><td>experiment</td><td>base</td><td><code>register</code></td></tr><tr><td>integrations.huggingface</td><td>integrations</td><td><code>optional_import</code></td></tr><tr><td>integrations.mlflow</td><td>base</td><td><code>TrainingCallback</code></td></tr><tr><td>integrations.mlflow</td><td>integrations</td><td><code>optional_import</code></td></tr><tr><td>integrations.opencv</td><td>integrations</td><td><code>optional_import</code></td></tr></table></main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

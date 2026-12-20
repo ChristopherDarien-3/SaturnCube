@@ -56,6 +56,7 @@ nav:
       - Model families: guide/families.md
   - Integrations:
       - Hugging Face Transformers: integrations/huggingface.md
+      - PEFT / LoRA: integrations/peft.md
       - MLflow: integrations/mlflow.md
       - OpenCV: integrations/opencv.md
   - Reference:

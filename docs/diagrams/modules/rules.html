@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/rules.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/rules.py</h1>
+<p class="meta">376 lines · 16 classes · 0 functions · 43 methods</p>
+<div class="card doc"><pre>Learning rules that replace ordinary backpropagation (vector family).</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.rules&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    I_saturncube_base[&quot;base&quot;]:::imported
+    I_saturncube_layers[&quot;layers&quot;]:::imported
+    X_math[&quot;math&quot;]:::ext
+    X_torch[&quot;torch&quot;]:::ext
+  end
+  M ==&gt; I_saturncube_base
+  M ==&gt; I_saturncube_layers
+  M -.-&gt; X_math
+  M -.-&gt; X_torch
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    C__LinearFAFn[&quot;_LinearFAFn&lt;br/&gt;2 methods&quot;]:::cls
+    C_FALinear[&quot;FALinear&lt;br/&gt;2 methods&quot;]:::cls
+    C_FANet[&quot;FANet&lt;br/&gt;1 methods&quot;]:::cls
+    C_DFANet[&quot;DFANet&lt;br/&gt;4 methods&quot;]:::cls
+    C_FeedbackAlignment[&quot;FeedbackAlignment&lt;br/&gt;fa&lt;br/&gt;2 methods&quot;]:::cls
+    C_DirectFeedbackAlignment[&quot;DirectFeedbackAlignment&lt;br/&gt;dfa&lt;br/&gt;3 methods&quot;]:::cls
+    C_ForwardGradient[&quot;ForwardGradient&lt;br/&gt;forward_gradient&lt;br/&gt;3 methods&quot;]:::cls
+    C_LocalNet[&quot;LocalNet&lt;br/&gt;3 methods&quot;]:::cls
+    C_LocalErrorLearning[&quot;LocalErrorLearning&lt;br/&gt;local_error&lt;br/&gt;3 methods&quot;]:::cls
+    C_SGNet[&quot;SGNet&lt;br/&gt;2 methods&quot;]:::cls
+    C_SyntheticGradients[&quot;SyntheticGradients&lt;br/&gt;synthetic_gradients&lt;br/&gt;3 methods&quot;]:::cls
+    C_EnergyNet[&quot;EnergyNet&lt;br/&gt;4 methods&quot;]:::cls
+    C_EquilibriumPropagation[&quot;EquilibriumPropagation&lt;br/&gt;equilibrium_propagation&lt;br/&gt;5 methods&quot;]:::cls
+    C_ContrastiveHebbian[&quot;ContrastiveHebbian&lt;br/&gt;contrastive_hebbian&lt;br/&gt;1 methods&quot;]:::cls
+    C_PCNet[&quot;PCNet&lt;br/&gt;2 methods&quot;]:::cls
+    C_PredictiveCoding[&quot;PredictiveCoding&lt;br/&gt;predictive_coding&lt;br/&gt;3 methods&quot;]:::cls
+  end
+  C__LinearFAFn --&gt;|extends| E_torch_autograd_Function
+  C_FALinear --&gt;|extends| E_nn_Linear
+  C_FANet --&gt;|extends| E_nn_Sequential
+  C_DFANet --&gt;|extends| E_nn_Module
+  I_saturncube_base --&gt;|&quot;provides BaseModel&quot;| C_FeedbackAlignment
+  I_saturncube_base --&gt;|&quot;provides BaseModel&quot;| C_DirectFeedbackAlignment
+  I_saturncube_base --&gt;|&quot;provides BaseModel&quot;| C_ForwardGradient
+  C_LocalNet --&gt;|extends| E_nn_Module
+  I_saturncube_base --&gt;|&quot;provides BaseModel&quot;| C_LocalErrorLearning
+  C_SGNet --&gt;|extends| E_nn_Module
+  I_saturncube_base --&gt;|&quot;provides BaseModel&quot;| C_SyntheticGradients
+  C_EnergyNet --&gt;|extends| E_nn_Module
+  I_saturncube_base --&gt;|&quot;provides BaseModel&quot;| C_EquilibriumPropagation
+  C_EquilibriumPropagation --&gt;|extends| C_ContrastiveHebbian
+  C_PCNet --&gt;|extends| E_nn_Module
+  I_saturncube_base --&gt;|&quot;provides BaseModel&quot;| C_PredictiveCoding
+  E_nn_Linear[&quot;nn.Linear&quot;]:::ext
+  E_nn_Module[&quot;nn.Module&quot;]:::ext
+  E_nn_Sequential[&quot;nn.Sequential&quot;]:::ext
+  E_torch_autograd_Function[&quot;torch.autograd.Function&quot;]:::ext
+  C_FALinear -.-&gt;|&quot;uses&quot;| C__LinearFAFn
+  C_FANet -.-&gt;|&quot;uses&quot;| C_FALinear
+  C_FeedbackAlignment -.-&gt;|&quot;uses&quot;| C_FANet
+  C_DirectFeedbackAlignment -.-&gt;|&quot;uses&quot;| C_DFANet
+  C_LocalErrorLearning -.-&gt;|&quot;uses&quot;| C_LocalNet
+  C_SyntheticGradients -.-&gt;|&quot;uses&quot;| C_SGNet
+  C_EquilibriumPropagation -.-&gt;|&quot;uses&quot;| C_EnergyNet
+  C_PredictiveCoding -.-&gt;|&quot;uses&quot;| C_PCNet
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td>math</td><td>-</td></tr><tr><td><a href="../modules/base.html">saturncube.base</a></td><td><code>BaseModel</code>, <code>register</code></td></tr><tr><td><a href="../modules/layers.html">saturncube.layers</a></td><td>-</td></tr><tr><td>torch</td><td>-</td></tr></table>
+
+<h2>Classes</h2>
+<h3 id="_LinearFAFn">_LinearFAFn</h3>
+<p><span class="chip">line 14</span> <span class="chip">extends torch.autograd.Function</span></p>
+<p>Linear layer whose backward pass sends the error through a fixed random matrix B
+instead of W^T (Lillicrap et al., 2016).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>forward(x, W, b, B)</code></td><td class="num">19</td><td></td></tr><tr><td><code>backward(g)</code></td><td class="num">24</td><td></td></tr></table>
+<h3 id="FALinear">FALinear</h3>
+<p><span class="chip">line 29</span> <span class="chip">extends nn.Linear</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, d_out)</code></td><td class="num">30</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">34</td><td></td></tr></table>
+<h3 id="FANet">FANet</h3>
+<p><span class="chip">line 38</span> <span class="chip">extends nn.Sequential</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, d_out, hidden, activation)</code></td><td class="num">39</td><td></td></tr></table>
+<h3 id="DFANet">DFANet</h3>
+<p><span class="chip">line 48</span> <span class="chip">extends nn.Module</span></p>
+<p>Hidden layers learn from the output error projected straight to each layer by a
+fixed random matrix (Nokland, 2016); no error flows layer to layer.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, d_out, hidden, activation)</code></td><td class="num">52</td><td></td></tr><tr><td><code>feedback()</code></td><td class="num">61</td><td></td></tr><tr><td><code>forward_with_hidden(x)</code></td><td class="num">64</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">72</td><td></td></tr></table>
+<h3 id="FeedbackAlignment">FeedbackAlignment</h3>
+<p><span class="chip">registry: fa</span> <span class="chip">line 77</span> <span class="chip">extends BaseModel</span></p>
+<p>MLP trained with Feedback Alignment (random fixed backward weights).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, activation, **kw)</code></td><td class="num">79</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">83</td><td></td></tr></table>
+<h3 id="DirectFeedbackAlignment">DirectFeedbackAlignment</h3>
+<p><span class="chip">registry: dfa</span> <span class="chip">line 88</span> <span class="chip">extends BaseModel</span></p>
+<p>MLP trained with Direct Feedback Alignment (output error sent to every hidden layer).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, activation, **kw)</code></td><td class="num">90</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">94</td><td></td></tr><tr><td><code>_train_batch(m, opt, xb, yb)</code></td><td class="num">97</td><td></td></tr></table>
+<h3 id="ForwardGradient">ForwardGradient</h3>
+<p><span class="chip">registry: forward_gradient</span> <span class="chip">line 114</span> <span class="chip">extends BaseModel</span></p>
+<p>Forward-mode differentiation: the gradient is estimated from a single forward pass
+with a random tangent, g = (dL . v) v (Baydin et al., 2022). No backward pass at all.
+The estimate is unbiased but noisy, so small networks and several tangents work best.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, activation, n_tangents, **kw)</code></td><td class="num">118</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">122</td><td></td></tr><tr><td><code>_train_batch(m, opt, xb, yb)</code></td><td class="num">125</td><td></td></tr></table>
+<h3 id="LocalNet">LocalNet</h3>
+<p><span class="chip">line 144</span> <span class="chip">extends nn.Module</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, d_out, hidden, activation)</code></td><td class="num">145</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">152</td><td></td></tr><tr><td><code>forward_all(x)</code></td><td class="num">157</td><td></td></tr></table>
+<h3 id="LocalErrorLearning">LocalErrorLearning</h3>
+<p><span class="chip">registry: local_error</span> <span class="chip">line 166</span> <span class="chip">extends BaseModel</span></p>
+<p>Local-gradient learning: every hidden layer has its own small classifier and is
+trained on its own loss only; nothing is backpropagated between layers.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, activation, **kw)</code></td><td class="num">169</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">173</td><td></td></tr><tr><td><code>_train_batch(m, opt, xb, yb)</code></td><td class="num">176</td><td></td></tr></table>
+<h3 id="SGNet">SGNet</h3>
+<p><span class="chip">line 184</span> <span class="chip">extends nn.Module</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, d_out, hidden, activation)</code></td><td class="num">185</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">198</td><td></td></tr></table>
+<h3 id="SyntheticGradients">SyntheticGradients</h3>
+<p><span class="chip">registry: synthetic_gradients</span> <span class="chip">line 205</span> <span class="chip">extends BaseModel</span></p>
+<p>Decoupled training (Jaderberg et al., 2017): each layer is updated immediately using a
+gradient *predicted* from its activations; predictors learn from the true gradients
+that arrive from the layer above.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, activation, **kw)</code></td><td class="num">209</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">213</td><td></td></tr><tr><td><code>_train_batch(m, opt, xb, yb)</code></td><td class="num">216</td><td></td></tr></table>
+<h3 id="EnergyNet">EnergyNet</h3>
+<p><span class="chip">line 236</span> <span class="chip">extends nn.Module</span></p>
+<p>Layered Hopfield-style energy network. Hidden/output states relax to a minimum of
+E = sum 1/2|s|^2 - sum rho(s_l)^T (W_l rho(s_{l-1}) + b_l), with rho = clamp(., 0, 1).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, d_out, hidden, T_free, T_nudge, dt)</code></td><td class="num">240</td><td></td></tr><tr><td><code>energy(states, x)</code></td><td class="num">246</td><td></td></tr><tr><td><code>relax(x, steps, target, beta, states, clamp_output)</code></td><td class="num">253</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">274</td><td></td></tr></table>
+<h3 id="EquilibriumPropagation">EquilibriumPropagation</h3>
+<p><span class="chip">registry: equilibrium_propagation</span> <span class="chip">line 279</span> <span class="chip">extends BaseModel</span></p>
+<p>Equilibrium Propagation (Scellier &amp; Bengio, 2017): a free phase, then a weakly
+nudged phase; the weight update is the contrast of the two equilibria divided by beta.
+Set mode=&#x27;chl&#x27; for Contrastive Hebbian Learning (output fully clamped, no division).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, beta, mode, T_free, T_nudge, **kw)</code></td><td class="num">283</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">289</td><td></td></tr><tr><td><code>_target(yb, d_out)</code></td><td class="num">292</td><td></td></tr><tr><td><code>_loss(out, y)</code></td><td class="num">295</td><td></td></tr><tr><td><code>_train_batch(m, opt, xb, yb)</code></td><td class="num">299</td><td></td></tr></table>
+<h3 id="ContrastiveHebbian">ContrastiveHebbian</h3>
+<p><span class="chip">registry: contrastive_hebbian</span> <span class="chip">line 318</span> <span class="chip">extends EquilibriumPropagation</span></p>
+<p>Contrastive Hebbian Learning: clamped-phase minus free-phase Hebbian statistics.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(**kw)</code></td><td class="num">320</td><td></td></tr></table>
+<h3 id="PCNet">PCNet</h3>
+<p><span class="chip">line 324</span> <span class="chip">extends nn.Module</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, d_out, hidden, activation)</code></td><td class="num">325</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">331</td><td></td></tr></table>
+<h3 id="PredictiveCoding">PredictiveCoding</h3>
+<p><span class="chip">registry: predictive_coding</span> <span class="chip">line 338</span> <span class="chip">extends BaseModel</span></p>
+<p>Predictive-coding network (hierarchical when it has several hidden layers). Each layer
+predicts the one below it; the output is clamped to the target, hidden states relax to
+reduce local prediction errors, and weights update from local error x activity products.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, activation, inference_steps, inference_lr, **kw)</code></td><td class="num">342</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">347</td><td></td></tr><tr><td><code>_train_batch(m, opt, xb, yb)</code></td><td class="num">350</td><td></td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

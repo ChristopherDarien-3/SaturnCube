@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/optim.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/optim.py</h1>
+<p class="meta">314 lines · 7 classes · 1 functions · 18 methods</p>
+<div class="card doc"><pre>Optimizer factory: torch.optim plus Lion and LAMB.</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.optim&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    X_torch[&quot;torch&quot;]:::ext
+  end
+  M -.-&gt; X_torch
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    C_Lion[&quot;Lion&lt;br/&gt;2 methods&quot;]:::cls
+    C_LAMB[&quot;LAMB&lt;br/&gt;2 methods&quot;]:::cls
+    C_ConjugateGradient[&quot;ConjugateGradient&lt;br/&gt;2 methods&quot;]:::cls
+    C_CoordinateDescent[&quot;CoordinateDescent&lt;br/&gt;2 methods&quot;]:::cls
+    C_Shampoo[&quot;Shampoo&lt;br/&gt;3 methods&quot;]:::cls
+    C_KFAC[&quot;KFAC&lt;br/&gt;5 methods&quot;]:::cls
+    C_NaturalGradient[&quot;NaturalGradient&lt;br/&gt;2 methods&quot;]:::cls
+    F_make_optimizer[&quot;make_optimizer()&quot;]:::fn
+  end
+  C_Lion --&gt;|extends| E_Optimizer
+  C_LAMB --&gt;|extends| E_Optimizer
+  C_ConjugateGradient --&gt;|extends| E_Optimizer
+  C_CoordinateDescent --&gt;|extends| E_Optimizer
+  C_Shampoo --&gt;|extends| E_Optimizer
+  C_KFAC --&gt;|extends| E_Optimizer
+  C_NaturalGradient --&gt;|extends| E_Optimizer
+  E_Optimizer[&quot;Optimizer&quot;]:::ext
+  F_make_optimizer -.-&gt;|&quot;uses&quot;| C_ConjugateGradient
+  F_make_optimizer -.-&gt;|&quot;uses&quot;| C_CoordinateDescent
+  F_make_optimizer -.-&gt;|&quot;uses&quot;| C_LAMB
+  F_make_optimizer -.-&gt;|&quot;uses&quot;| C_Lion
+  F_make_optimizer -.-&gt;|&quot;uses&quot;| C_Shampoo
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td>torch</td><td>-</td></tr></table>
+
+<h2>Classes</h2>
+<h3 id="Lion">Lion</h3>
+<p><span class="chip">line 8</span> <span class="chip">extends Optimizer</span></p>
+<p>Lion (Chen et al., 2023): sign of an interpolated momentum, decoupled weight decay.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(params, lr, betas, weight_decay)</code></td><td class="num">11</td><td></td></tr><tr><td><code>step(closure)</code></td><td class="num">15</td><td></td></tr></table>
+<h3 id="LAMB">LAMB</h3>
+<p><span class="chip">line 32</span> <span class="chip">extends Optimizer</span></p>
+<p>LAMB (You et al., 2020): Adam update rescaled per tensor by ||w|| / ||update||.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(params, lr, betas, eps, weight_decay)</code></td><td class="num">35</td><td></td></tr><tr><td><code>step(closure)</code></td><td class="num">39</td><td></td></tr></table>
+<h3 id="ConjugateGradient">ConjugateGradient</h3>
+<p><span class="chip">line 64</span> <span class="chip">extends Optimizer</span></p>
+<p>Nonlinear conjugate gradient (Polak-Ribiere+) with backtracking line search.
+Full-batch method: use batch_size=len(X).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(params, lr, c1, shrink, max_ls)</code></td><td class="num">69</td><td></td></tr><tr><td><code>step(closure)</code></td><td class="num">72</td><td></td></tr></table>
+<h3 id="CoordinateDescent">CoordinateDescent</h3>
+<p><span class="chip">line 103</span> <span class="chip">extends Optimizer</span></p>
+<p>Block coordinate descent: each step moves only a subset of the coordinates
+(rule: &#x27;random&#x27;, &#x27;cyclic&#x27; or &#x27;greedy&#x27; = largest gradients, Gauss-Southwell).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(params, lr, block_frac, rule)</code></td><td class="num">107</td><td></td></tr><tr><td><code>step(closure)</code></td><td class="num">114</td><td></td></tr></table>
+<h3 id="Shampoo">Shampoo</h3>
+<p><span class="chip">line 137</span> <span class="chip">extends Optimizer</span></p>
+<p>Shampoo: Kronecker-factored preconditioning L^{-1/4} G R^{-1/4} of each matrix
+gradient, grafted onto the SGD step norm. Vectors use an Adagrad-style update.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(params, lr, eps, update_freq)</code></td><td class="num">141</td><td></td></tr><tr><td><code>_inv_root(eps, power)</code></td><td class="num">145</td><td></td></tr><tr><td><code>step(closure)</code></td><td class="num">150</td><td></td></tr></table>
+<h3 id="KFAC">KFAC</h3>
+<p><span class="chip">line 179</span> <span class="chip">extends Optimizer</span></p>
+<p>K-FAC for nn.Linear layers: gradient preconditioned by G^-1 (grad) A^-1, with
+A = E[a a^T] (layer inputs) and G = E[g g^T] (output-gradients); other params use SGD.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(params, module, lr, damping, stat_decay, update_freq)</code></td><td class="num">183</td><td></td></tr><tr><td><code>_ema(st, key, new)</code></td><td class="num">192</td><td></td></tr><tr><td><code>_save_input(m, inp)</code></td><td class="num">195</td><td></td></tr><tr><td><code>_save_grad(m, grad_in, grad_out)</code></td><td class="num">201</td><td></td></tr><tr><td><code>step(closure)</code></td><td class="num">206</td><td></td></tr></table>
+<h3 id="NaturalGradient">NaturalGradient</h3>
+<p><span class="chip">line 234</span> <span class="chip">extends Optimizer</span></p>
+<p>Natural gradient with a damped empirical Fisher matrix, solved exactly in the
+batch-sized dual space (Woodbury). Needs per-sample gradients, so it is a good fit for
+small networks without batch norm or dropout.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(params, module, lr, damping)</code></td><td class="num">240</td><td></td></tr><tr><td><code>step_per_sample(model, m, xb, yb)</code></td><td class="num">243</td><td></td></tr></table>
+<h2>Functions</h2>
+<table><tr><th>Function</th><th>Line</th><th>What it does</th></tr><tr><td><code>make_optimizer(name, params, lr, weight_decay, module, **kw)</code></td><td class="num">272</td><td></td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

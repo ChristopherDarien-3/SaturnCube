@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/graph.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/graph.py</h1>
+<p class="meta">694 lines · 36 classes · 0 functions · 72 methods</p>
+<div class="card doc"><pre>Graph, tree and pointer networks (A5).
+
+Node-level tasks: fit(Graph, y, train_mask=...). Graph-level tasks: fit([Graph, ...], y).
+Graphs use dense adjacency (A[i, j] = 1 means an edge j -&gt; i, i.e. j sends to i), which suits
+graphs up to a few thousand nodes in total.</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.graph&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    I_saturncube_base[&quot;base&quot;]:::imported
+    I_saturncube_layers[&quot;layers&quot;]:::imported
+    I_saturncube_optim[&quot;optim&quot;]:::imported
+    X_dataclasses[&quot;dataclasses&quot;]:::ext
+    X_math[&quot;math&quot;]:::ext
+    X_numpy[&quot;numpy&quot;]:::ext
+    X_torch[&quot;torch&quot;]:::ext
+    X_typing[&quot;typing&quot;]:::ext
+  end
+  M ==&gt; I_saturncube_base
+  M ==&gt; I_saturncube_layers
+  M ==&gt; I_saturncube_optim
+  M -.-&gt; X_dataclasses
+  M -.-&gt; X_math
+  M -.-&gt; X_numpy
+  M -.-&gt; X_torch
+  M -.-&gt; X_typing
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    C_Graph[&quot;Graph&lt;br/&gt;1 methods&quot;]:::cls
+    C__Batch[&quot;_Batch&lt;br/&gt;3 methods&quot;]:::cls
+    C_GCNLayer[&quot;GCNLayer&lt;br/&gt;2 methods&quot;]:::cls
+    C_GATLayer[&quot;GATLayer&lt;br/&gt;2 methods&quot;]:::cls
+    C_SAGELayer[&quot;SAGELayer&lt;br/&gt;2 methods&quot;]:::cls
+    C_GINLayer[&quot;GINLayer&lt;br/&gt;2 methods&quot;]:::cls
+    C_MPNNLayer[&quot;MPNNLayer&lt;br/&gt;2 methods&quot;]:::cls
+    C_RGCNLayer[&quot;RGCNLayer&lt;br/&gt;2 methods&quot;]:::cls
+    C_GraphTransformerLayer[&quot;GraphTransformerLayer&lt;br/&gt;2 methods&quot;]:::cls
+    C_GatedGraphLayer[&quot;GatedGraphLayer&lt;br/&gt;2 methods&quot;]:::cls
+    C_RecurrentGNLayer[&quot;RecurrentGNLayer&lt;br/&gt;2 methods&quot;]:::cls
+    C_HypergraphLayer[&quot;HypergraphLayer&lt;br/&gt;2 methods&quot;]:::cls
+    C_GNNNet[&quot;GNNNet&lt;br/&gt;2 methods&quot;]:::cls
+    C_GraphModel[&quot;GraphModel&lt;br/&gt;10 methods&quot;]:::cls
+    C_GraphConvolutionalNetwork[&quot;GraphConvolutionalNetwork&lt;br/&gt;gcn · graph&quot;]:::cls
+    C_GraphAttentionNetwork[&quot;GraphAttentionNetwork&lt;br/&gt;gat · graph&quot;]:::cls
+    C_GraphSAGE[&quot;GraphSAGE&lt;br/&gt;graphsage · graph&quot;]:::cls
+    C_GraphIsomorphismNetwork[&quot;GraphIsomorphismNetwork&lt;br/&gt;gin · graph&quot;]:::cls
+    C_MessagePassingNetwork[&quot;MessagePassingNetwork&lt;br/&gt;mpnn · graph&quot;]:::cls
+    C_RelationalGCN[&quot;RelationalGCN&lt;br/&gt;rgcn · graph&quot;]:::cls
+    C_GraphTransformer[&quot;GraphTransformer&lt;br/&gt;graph_transformer · graph&quot;]:::cls
+    C_GatedGraphNetwork[&quot;GatedGraphNetwork&lt;br/&gt;ggnn · graph&lt;br/&gt;1 methods&quot;]:::cls
+    C_RecurrentGraphNetwork[&quot;RecurrentGraphNetwork&lt;br/&gt;graph_net_recurrent · graph&lt;br/&gt;1 methods&quot;]:::cls
+    C_HypergraphNeuralNetwork[&quot;HypergraphNeuralNetwork&lt;br/&gt;hypergraph · graph&quot;]:::cls
+    C_ProgramGraphNetwork[&quot;ProgramGraphNetwork&lt;br/&gt;program_graph · graph&lt;br/&gt;1 methods&quot;]:::cls
+    C_Tree[&quot;Tree&lt;br/&gt;1 methods&quot;]:::cls
+    C_TreeLSTMCell[&quot;TreeLSTMCell&lt;br/&gt;2 methods&quot;]:::cls
+    C_RecursiveCell[&quot;RecursiveCell&lt;br/&gt;2 methods&quot;]:::cls
+    C_TreeNet[&quot;TreeNet&lt;br/&gt;2 methods&quot;]:::cls
+    C__TreeModel[&quot;_TreeModel&lt;br/&gt;7 methods&quot;]:::cls
+    C_TreeLSTM[&quot;TreeLSTM&lt;br/&gt;tree_lstm · graph&quot;]:::cls
+    C_TreeStructuredNetwork[&quot;TreeStructuredNetwork&lt;br/&gt;tree_nn · graph&quot;]:::cls
+    C_PointerNet[&quot;PointerNet&lt;br/&gt;2 methods&quot;]:::cls
+    C_PointerNetwork[&quot;PointerNetwork&lt;br/&gt;pointer_network · graph&lt;br/&gt;7 methods&quot;]:::cls
+    C_PointerGenNet[&quot;PointerGenNet&lt;br/&gt;2 methods&quot;]:::cls
+    C_PointerGenerator[&quot;PointerGenerator&lt;br/&gt;pointer_generator · graph&lt;br/&gt;8 methods&quot;]:::cls
+  end
+  C_GCNLayer --&gt;|extends| E_nn_Module
+  C_GATLayer --&gt;|extends| E_nn_Module
+  C_SAGELayer --&gt;|extends| E_nn_Module
+  C_GINLayer --&gt;|extends| E_nn_Module
+  C_MPNNLayer --&gt;|extends| E_nn_Module
+  C_RGCNLayer --&gt;|extends| E_nn_Module
+  C_GraphTransformerLayer --&gt;|extends| E_nn_Module
+  C_GatedGraphLayer --&gt;|extends| E_nn_Module
+  C_RecurrentGNLayer --&gt;|extends| E_nn_Module
+  C_HypergraphLayer --&gt;|extends| E_nn_Module
+  C_GNNNet --&gt;|extends| E_nn_Module
+  I_saturncube_base --&gt;|&quot;provides BaseModel&quot;| C_GraphModel
+  C_GraphModel --&gt;|extends| C_GraphConvolutionalNetwork
+  C_GraphModel --&gt;|extends| C_GraphAttentionNetwork
+  C_GraphModel --&gt;|extends| C_GraphSAGE
+  C_GraphModel --&gt;|extends| C_GraphIsomorphismNetwork
+  C_GraphModel --&gt;|extends| C_MessagePassingNetwork
+  C_GraphModel --&gt;|extends| C_RelationalGCN
+  C_GraphModel --&gt;|extends| C_GraphTransformer
+  C_GraphModel --&gt;|extends| C_GatedGraphNetwork
+  C_GraphModel --&gt;|extends| C_RecurrentGraphNetwork
+  C_GraphModel --&gt;|extends| C_HypergraphNeuralNetwork
+  C_GraphModel --&gt;|extends| C_ProgramGraphNetwork
+  C_TreeLSTMCell --&gt;|extends| E_nn_Module
+  C_RecursiveCell --&gt;|extends| E_nn_Module
+  C_TreeNet --&gt;|extends| E_nn_Module
+  I_saturncube_base --&gt;|&quot;provides BaseModel&quot;| C__TreeModel
+  C__TreeModel --&gt;|extends| C_TreeLSTM
+  C__TreeModel --&gt;|extends| C_TreeStructuredNetwork
+  C_PointerNet --&gt;|extends| E_nn_Module
+  I_saturncube_base --&gt;|&quot;provides BaseModel&quot;| C_PointerNetwork
+  C_PointerGenNet --&gt;|extends| E_nn_Module
+  I_saturncube_base --&gt;|&quot;provides BaseModel&quot;| C_PointerGenerator
+  E_nn_Module[&quot;nn.Module&quot;]:::ext
+  C_GraphModel -.-&gt;|&quot;uses&quot;| C_GNNNet
+  C_GraphModel -.-&gt;|&quot;uses&quot;| C__Batch
+  C__TreeModel -.-&gt;|&quot;uses&quot;| C_TreeNet
+  C_PointerNetwork -.-&gt;|&quot;uses&quot;| C_PointerNet
+  C_PointerGenerator -.-&gt;|&quot;uses&quot;| C_PointerGenNet
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td>dataclasses</td><td>-</td></tr><tr><td>math</td><td>-</td></tr><tr><td>numpy</td><td>-</td></tr><tr><td><a href="../modules/base.html">saturncube.base</a></td><td><code>BaseModel</code>, <code>register</code></td></tr><tr><td><a href="../modules/layers.html">saturncube.layers</a></td><td>-</td></tr><tr><td><a href="../modules/optim.html">saturncube.optim</a></td><td><code>make_optimizer</code></td></tr><tr><td>torch</td><td>-</td></tr><tr><td>typing</td><td>-</td></tr></table>
+
+<h2>Classes</h2>
+<h3 id="Graph">Graph</h3>
+<p><span class="chip">line 24</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>from_edges(edges, undirected, edge_types, n_relations)</code></td><td class="num">31</td><td>edges: (E, 2) pairs (source, target). edge_types: optional (E,) integer types.</td></tr></table>
+<h3 id="_Batch">_Batch</h3>
+<p><span class="chip">line 49</span></p>
+<p>Block-diagonal batch of graphs as tensors.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(graphs, device)</code></td><td class="num">52</td><td></td></tr><tr><td><code>with_x(x)</code></td><td class="num">84</td><td></td></tr><tr><td><code>gcn_adj()</code></td><td class="num">89</td><td></td></tr></table>
+<h3 id="GCNLayer">GCNLayer</h3>
+<p><span class="chip">line 98</span> <span class="chip">extends nn.Module</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(h, **kw)</code></td><td class="num">99</td><td></td></tr><tr><td><code>forward(h, b)</code></td><td class="num">103</td><td></td></tr></table>
+<h3 id="GATLayer">GATLayer</h3>
+<p><span class="chip">line 107</span> <span class="chip">extends nn.Module</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(h, heads, **kw)</code></td><td class="num">108</td><td></td></tr><tr><td><code>forward(h, b)</code></td><td class="num">114</td><td></td></tr></table>
+<h3 id="SAGELayer">SAGELayer</h3>
+<p><span class="chip">line 122</span> <span class="chip">extends nn.Module</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(h, **kw)</code></td><td class="num">123</td><td></td></tr><tr><td><code>forward(h, b)</code></td><td class="num">127</td><td></td></tr></table>
+<h3 id="GINLayer">GINLayer</h3>
+<p><span class="chip">line 132</span> <span class="chip">extends nn.Module</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(h, **kw)</code></td><td class="num">133</td><td></td></tr><tr><td><code>forward(h, b)</code></td><td class="num">138</td><td></td></tr></table>
+<h3 id="MPNNLayer">MPNNLayer</h3>
+<p><span class="chip">line 142</span> <span class="chip">extends nn.Module</span></p>
+<p>Message passing with learned edge messages m_ij = MLP([h_i, h_j]) and a GRU update.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(h, **kw)</code></td><td class="num">145</td><td></td></tr><tr><td><code>forward(h, b)</code></td><td class="num">150</td><td></td></tr></table>
+<h3 id="RGCNLayer">RGCNLayer</h3>
+<p><span class="chip">line 156</span> <span class="chip">extends nn.Module</span></p>
+<p>Relational GCN: one weight matrix per edge type (mean-normalised) plus a self-loop.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(h, n_relations, **kw)</code></td><td class="num">159</td><td></td></tr><tr><td><code>forward(h, b)</code></td><td class="num">164</td><td></td></tr></table>
+<h3 id="GraphTransformerLayer">GraphTransformerLayer</h3>
+<p><span class="chip">line 173</span> <span class="chip">extends nn.Module</span></p>
+<p>Attention among all nodes of the same graph; edges add a learned bias to the scores.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(h, heads, **kw)</code></td><td class="num">176</td><td></td></tr><tr><td><code>forward(h, b)</code></td><td class="num">184</td><td></td></tr></table>
+<h3 id="GatedGraphLayer">GatedGraphLayer</h3>
+<p><span class="chip">line 193</span> <span class="chip">extends nn.Module</span></p>
+<p>Gated graph neural network: `steps` rounds of (message = A W h, h = GRU(message, h))
+with weights shared across rounds. With edge types, each type has its own message matrix.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(h, steps, n_relations, **kw)</code></td><td class="num">197</td><td></td></tr><tr><td><code>forward(h, b)</code></td><td class="num">203</td><td></td></tr></table>
+<h3 id="RecurrentGNLayer">RecurrentGNLayer</h3>
+<p><span class="chip">line 211</span> <span class="chip">extends nn.Module</span></p>
+<p>Graph-network block with a global state (Battaglia et al., 2018), applied recurrently
+with shared weights: edge update -&gt; aggregate -&gt; node GRU update -&gt; global update.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(h, steps, **kw)</code></td><td class="num">215</td><td></td></tr><tr><td><code>forward(h, b)</code></td><td class="num">222</td><td></td></tr></table>
+<h3 id="HypergraphLayer">HypergraphLayer</h3>
+<p><span class="chip">line 232</span> <span class="chip">extends nn.Module</span></p>
+<p>Hypergraph convolution: X&#x27; = Dv^-1/2 H De^-1 H^T Dv^-1/2 X Theta. Without explicit
+hyperedges, every node&#x27;s closed neighbourhood is used as a hyperedge.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(h, **kw)</code></td><td class="num">236</td><td></td></tr><tr><td><code>forward(h, b)</code></td><td class="num">240</td><td></td></tr></table>
+<h3 id="GNNNet">GNNNet</h3>
+<p><span class="chip">line 247</span> <span class="chip">extends nn.Module</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, hidden, d_out, layers, level, pool)</code></td><td class="num">248</td><td></td></tr><tr><td><code>forward(b)</code></td><td class="num">254</td><td></td></tr></table>
+<h3 id="GraphModel">GraphModel</h3>
+<p><span class="chip">line 264</span> <span class="chip">extends BaseModel</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, n_layers, pool, heads, steps, **kw)</code></td><td class="num">268</td><td></td></tr><tr><td><code>make_layer()</code></td><td class="num">273</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">276</td><td></td></tr><tr><td><code>_graphs(graphs)</code></td><td class="num">279</td><td></td></tr><tr><td><code>_prep(graphs)</code></td><td class="num">282</td><td></td></tr><tr><td><code>fit(graphs, y, train_mask, epochs, val_data)</code></td><td class="num">289</td><td></td></tr><tr><td><code>_out(graphs)</code></td><td class="num">318</td><td></td></tr><tr><td><code>predict_proba(graphs)</code></td><td class="num">324</td><td></td></tr><tr><td><code>predict(graphs)</code></td><td class="num">327</td><td></td></tr><tr><td><code>evaluate(graphs, y, mask)</code></td><td class="num">333</td><td></td></tr></table>
+<h3 id="GraphConvolutionalNetwork">GraphConvolutionalNetwork</h3>
+<p><span class="chip">registry: gcn · graph</span> <span class="chip">line 345</span> <span class="chip">extends GraphModel</span></p>
+<p>Graph Convolutional Network (Kipf &amp; Welling): symmetric-normalised neighbourhood averaging.</p>
+<h3 id="GraphAttentionNetwork">GraphAttentionNetwork</h3>
+<p><span class="chip">registry: gat · graph</span> <span class="chip">line 351</span> <span class="chip">extends GraphModel</span></p>
+<p>Graph Attention Network: learned attention weights over each node&#x27;s neighbours.</p>
+<h3 id="GraphSAGE">GraphSAGE</h3>
+<p><span class="chip">registry: graphsage · graph</span> <span class="chip">line 357</span> <span class="chip">extends GraphModel</span></p>
+<p>GraphSAGE with mean aggregation (separate self and neighbour weights).</p>
+<h3 id="GraphIsomorphismNetwork">GraphIsomorphismNetwork</h3>
+<p><span class="chip">registry: gin · graph</span> <span class="chip">line 363</span> <span class="chip">extends GraphModel</span></p>
+<p>Graph Isomorphism Network: sum aggregation + MLP, as expressive as 1-WL.</p>
+<h3 id="MessagePassingNetwork">MessagePassingNetwork</h3>
+<p><span class="chip">registry: mpnn · graph</span> <span class="chip">line 369</span> <span class="chip">extends GraphModel</span></p>
+<p>Message-passing neural network with learned edge messages and a GRU node update.</p>
+<h3 id="RelationalGCN">RelationalGCN</h3>
+<p><span class="chip">registry: rgcn · graph</span> <span class="chip">line 375</span> <span class="chip">extends GraphModel</span></p>
+<p>Relational GCN: separate weights per edge type (Graph.rel_adj).</p>
+<h3 id="GraphTransformer">GraphTransformer</h3>
+<p><span class="chip">registry: graph_transformer · graph</span> <span class="chip">line 381</span> <span class="chip">extends GraphModel</span></p>
+<p>Graph Transformer: attention among all nodes of a graph, with edges adding a learned bias to the scores.</p>
+<h3 id="GatedGraphNetwork">GatedGraphNetwork</h3>
+<p><span class="chip">registry: ggnn · graph</span> <span class="chip">line 387</span> <span class="chip">extends GraphModel</span></p>
+<p>Gated graph neural network (GRU updates, weights shared over propagation steps).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(n_layers, **kw)</code></td><td class="num">391</td><td></td></tr></table>
+<h3 id="RecurrentGraphNetwork">RecurrentGraphNetwork</h3>
+<p><span class="chip">registry: graph_net_recurrent · graph</span> <span class="chip">line 396</span> <span class="chip">extends GraphModel</span></p>
+<p>Graph network with global state and recurrent (weight-shared) updates.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(n_layers, **kw)</code></td><td class="num">400</td><td></td></tr></table>
+<h3 id="HypergraphNeuralNetwork">HypergraphNeuralNetwork</h3>
+<p><span class="chip">registry: hypergraph · graph</span> <span class="chip">line 405</span> <span class="chip">extends GraphModel</span></p>
+<p>Hypergraph convolution; pass Graph(..., incidence=H) or use neighbourhoods as hyperedges.</p>
+<h3 id="ProgramGraphNetwork">ProgramGraphNetwork</h3>
+<p><span class="chip">registry: program_graph · graph</span> <span class="chip">line 411</span> <span class="chip">extends GraphModel</span></p>
+<p>Neural program-graph network: a gated GNN with a separate message matrix per edge type
+(syntax child, next-token, data flow, control flow, ... and their reverses) for graphs
+built from source code. Give node types as features and typed edges via Graph.rel_adj.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(n_layers, steps, **kw)</code></td><td class="num">417</td><td></td></tr></table>
+<h3 id="Tree">Tree</h3>
+<p><span class="chip">line 423</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>order()</code></td><td class="num">428</td><td></td></tr></table>
+<h3 id="TreeLSTMCell">TreeLSTMCell</h3>
+<p><span class="chip">line 440</span> <span class="chip">extends nn.Module</span></p>
+<p>Child-sum Tree-LSTM (Tai et al., 2015): one forget gate per child.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d, h)</code></td><td class="num">443</td><td></td></tr><tr><td><code>forward(x, hs, cs)</code></td><td class="num">448</td><td></td></tr></table>
+<h3 id="RecursiveCell">RecursiveCell</h3>
+<p><span class="chip">line 457</span> <span class="chip">extends nn.Module</span></p>
+<p>Plain recursive neural network node: h = tanh(W x + U sum(children) + b).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d, h)</code></td><td class="num">460</td><td></td></tr><tr><td><code>forward(x, hs, cs)</code></td><td class="num">464</td><td></td></tr></table>
+<h3 id="TreeNet">TreeNet</h3>
+<p><span class="chip">line 470</span> <span class="chip">extends nn.Module</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, hidden, d_out, kind)</code></td><td class="num">471</td><td></td></tr><tr><td><code>forward(trees)</code></td><td class="num">476</td><td></td></tr></table>
+<h3 id="_TreeModel">_TreeModel</h3>
+<p><span class="chip">line 489</span> <span class="chip">extends BaseModel</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, **kw)</code></td><td class="num">492</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">496</td><td></td></tr><tr><td><code>_prep(trees)</code></td><td class="num">499</td><td></td></tr><tr><td><code>fit(trees, y, epochs, val_data)</code></td><td class="num">504</td><td></td></tr><tr><td><code>_out(trees)</code></td><td class="num">529</td><td></td></tr><tr><td><code>predict(trees)</code></td><td class="num">534</td><td></td></tr><tr><td><code>evaluate(trees, y)</code></td><td class="num">538</td><td></td></tr></table>
+<h3 id="TreeLSTM">TreeLSTM</h3>
+<p><span class="chip">registry: tree_lstm · graph</span> <span class="chip">line 547</span> <span class="chip">extends _TreeModel</span></p>
+<p>Tree-LSTM over tree-structured inputs.</p>
+<h3 id="TreeStructuredNetwork">TreeStructuredNetwork</h3>
+<p><span class="chip">registry: tree_nn · graph</span> <span class="chip">line 553</span> <span class="chip">extends _TreeModel</span></p>
+<p>Recursive (tree-structured) neural network.</p>
+<h3 id="PointerNet">PointerNet</h3>
+<p><span class="chip">line 559</span> <span class="chip">extends nn.Module</span></p>
+<p>Encoder-decoder whose &#x27;output vocabulary&#x27; is the set of input positions: each decoding
+step points at one input element (Vinyals et al., 2015).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, hidden)</code></td><td class="num">563</td><td></td></tr><tr><td><code>forward(x, tgt)</code></td><td class="num">570</td><td></td></tr></table>
+<h3 id="PointerNetwork">PointerNetwork</h3>
+<p><span class="chip">registry: pointer_network · graph</span> <span class="chip">line 587</span> <span class="chip">extends BaseModel</span></p>
+<p>fit(X, y): X is (n, T, d) set/sequence elements, y is (n, T) the order to point at
+(e.g. argsort for sorting). predict returns pointer indices decoded without repeats.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, **kw)</code></td><td class="num">592</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">596</td><td></td></tr><tr><td><code>fit(X, y, epochs, val_data)</code></td><td class="num">599</td><td></td></tr><tr><td><code>_as_x(X)</code></td><td class="num">603</td><td></td></tr><tr><td><code>_train_batch(m, opt, xb, yb)</code></td><td class="num">606</td><td></td></tr><tr><td><code>predict(X)</code></td><td class="num">612</td><td></td></tr><tr><td><code>evaluate(X, y)</code></td><td class="num">617</td><td></td></tr></table>
+<h3 id="PointerGenNet">PointerGenNet</h3>
+<p><span class="chip">line 622</span> <span class="chip">extends nn.Module</span></p>
+<p>Pointer-generator (See et al., 2017): each output token mixes a generation
+distribution over the vocabulary with a copy distribution over the source tokens.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(vocab, hidden)</code></td><td class="num">626</td><td></td></tr><tr><td><code>forward(src, length, tgt)</code></td><td class="num">637</td><td></td></tr></table>
+<h3 id="PointerGenerator">PointerGenerator</h3>
+<p><span class="chip">registry: pointer_generator · graph</span> <span class="chip">line 657</span> <span class="chip">extends BaseModel</span></p>
+<p>Sequence-to-sequence over integer tokens with copying: fit(src, tgt), predict(src).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(vocab_size, hidden, **kw)</code></td><td class="num">661</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">666</td><td></td></tr><tr><td><code>_as_x(X)</code></td><td class="num">669</td><td></td></tr><tr><td><code>_norm(X)</code></td><td class="num">672</td><td></td></tr><tr><td><code>fit(X, y, epochs, val_data)</code></td><td class="num">675</td><td></td></tr><tr><td><code>_train_batch(m, opt, xb, yb)</code></td><td class="num">680</td><td></td></tr><tr><td><code>predict(X)</code></td><td class="num">687</td><td></td></tr><tr><td><code>evaluate(X, y)</code></td><td class="num">692</td><td></td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

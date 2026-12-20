@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/meta.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/meta.py</h1>
+<p class="meta">237 lines · 7 classes · 3 functions · 15 methods</p>
+<div class="card doc"><pre>Meta-learning, transfer, curriculum / self-paced learning and generative replay (B6).</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.meta&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    I_saturncube_strategies[&quot;strategies&quot;]:::imported
+    X_copy[&quot;copy&quot;]:::ext
+    X_dataclasses[&quot;dataclasses&quot;]:::ext
+    X_numpy[&quot;numpy&quot;]:::ext
+    X_torch[&quot;torch&quot;]:::ext
+  end
+  M ==&gt; I_saturncube_strategies
+  M -.-&gt; X_copy
+  M -.-&gt; X_dataclasses
+  M -.-&gt; X_numpy
+  M -.-&gt; X_torch
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    C_Task[&quot;Task&quot;]:::cls
+    C_SineTasks[&quot;SineTasks&lt;br/&gt;2 methods&quot;]:::cls
+    C_GaussianTasks[&quot;GaussianTasks&lt;br/&gt;2 methods&quot;]:::cls
+    C__MetaBase[&quot;_MetaBase&lt;br/&gt;4 methods&quot;]:::cls
+    C_MAML[&quot;MAML&lt;br/&gt;2 methods&quot;]:::cls
+    C_Reptile[&quot;Reptile&lt;br/&gt;2 methods&quot;]:::cls
+    C_GenerativeReplay[&quot;GenerativeReplay&lt;br/&gt;3 methods&quot;]:::cls
+    F_transfer[&quot;transfer()&quot;]:::fn
+    F_fit_curriculum[&quot;fit_curriculum()&quot;]:::fn
+    F_fit_self_paced[&quot;fit_self_paced()&quot;]:::fn
+  end
+  C__MetaBase --&gt;|extends| C_MAML
+  C__MetaBase --&gt;|extends| C_Reptile
+  I_saturncube_strategies --&gt;|&quot;provides Strategy&quot;| C_GenerativeReplay
+  C_SineTasks -.-&gt;|&quot;uses&quot;| C_Task
+  C_GaussianTasks -.-&gt;|&quot;uses&quot;| C_Task
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td>copy</td><td>-</td></tr><tr><td>dataclasses</td><td>-</td></tr><tr><td>numpy</td><td>-</td></tr><tr><td><a href="../modules/strategies.html">saturncube.strategies</a></td><td><code>Strategy</code>, <code>per_sample_loss</code></td></tr><tr><td>torch</td><td>-</td></tr></table>
+
+<h2>Classes</h2>
+<h3 id="Task">Task</h3>
+<p><span class="chip">line 16</span></p>
+<h3 id="SineTasks">SineTasks</h3>
+<p><span class="chip">line 23</span></p>
+<p>Regression tasks y = A sin(x + phase) with random amplitude and phase.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(seed)</code></td><td class="num">27</td><td></td></tr><tr><td><code>sample(k_support, k_query)</code></td><td class="num">30</td><td></td></tr></table>
+<h3 id="GaussianTasks">GaussianTasks</h3>
+<p><span class="chip">line 37</span></p>
+<p>n_way classification tasks: random class centres, labels shuffled per task.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d, n_way, spread, seed)</code></td><td class="num">41</td><td></td></tr><tr><td><code>sample(k_support, k_query)</code></td><td class="num">45</td><td></td></tr></table>
+<h3 id="_MetaBase">_MetaBase</h3>
+<p><span class="chip">line 56</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(model)</code></td><td class="num">57</td><td></td></tr><tr><td><code>_xy(X, y)</code></td><td class="num">62</td><td></td></tr><tr><td><code>adapt(X, y, steps, lr)</code></td><td class="num">69</td><td>Return a copy of the model fine-tuned on a handful of examples.</td></tr><tr><td><code>evaluate_tasks(tasks, k_support, k_query, steps, n)</code></td><td class="num">78</td><td>Mean query loss after adapting to each task&#x27;s support set.</td></tr></table>
+<h3 id="MAML">MAML</h3>
+<p><span class="chip">line 90</span> <span class="chip">extends _MetaBase</span></p>
+<p>Model-Agnostic Meta-Learning (Finn et al., 2017). first_order=True drops the
+second-order terms (FOMAML).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(model, inner_lr, inner_steps, meta_lr, first_order)</code></td><td class="num">94</td><td></td></tr><tr><td><code>meta_train(tasks, iterations, meta_batch, k_support, k_query, verbose)</code></td><td class="num">98</td><td></td></tr></table>
+<h3 id="Reptile">Reptile</h3>
+<p><span class="chip">line 122</span> <span class="chip">extends _MetaBase</span></p>
+<p>Reptile (Nichol et al., 2018): run SGD on a task, then move the initial weights a
+fraction of the way toward the adapted weights.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(model, inner_lr, inner_steps, meta_lr)</code></td><td class="num">126</td><td></td></tr><tr><td><code>meta_train(tasks, iterations, k_support, k_query, verbose)</code></td><td class="num">130</td><td></td></tr></table>
+<h3 id="GenerativeReplay">GenerativeReplay</h3>
+<p><span class="chip">line 213</span> <span class="chip">extends Strategy</span></p>
+<p>After each task a small VAE learns that task&#x27;s inputs. Later tasks mix in generated
+samples, labelled by the model snapshot taken right after the VAE&#x27;s own task, so no old
+data needs to be stored.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(latent_dim, hidden, epochs, n_replay)</code></td><td class="num">218</td><td></td></tr><tr><td><code>after_task(model, Xt, yt)</code></td><td class="num">222</td><td></td></tr><tr><td><code>before_batch(xb, yb)</code></td><td class="num">229</td><td></td></tr></table>
+<h2>Functions</h2>
+<table><tr><th>Function</th><th>Line</th><th>What it does</th></tr><tr><td><code>transfer(source, target, input_dim, output_dim, task, classes, freeze)</code></td><td class="num">150</td><td>Initialise `target` from a fitted `source` model: every parameter with the same name
+and shape is copied (typically everything except a new output head) and, if freeze=True,
+frozen. Then call target.fit(X, y) on the small new dataset.</td></tr><tr><td><code>fit_curriculum(model, X, y, difficulty, stages, epochs_per_stage)</code></td><td class="num">172</td><td>Train on progressively larger, easiest-first subsets. `difficulty` is an array or a
+callable (X, y) -&gt; array; the default scores samples by the loss of a briefly trained
+pilot copy of the model.</td></tr><tr><td><code>fit_self_paced(model, X, y, rounds, growth, warmup_epochs, epochs_per_round, start_quantile)</code></td><td class="num">193</td><td>Self-paced learning (Kumar et al., 2010): each round trains only on samples whose
+current loss is below a threshold lambda, which grows so harder samples join later.</td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

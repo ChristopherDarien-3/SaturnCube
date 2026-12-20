@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Use cases - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html">SaturnCube code maps</a> <a href="index.html">All files</a> <a href="dfd.html">Data flow</a> <a href="activity.html">Activity</a> <a href="usecase.html">Use cases</a> <a href="classes.html">Classes</a></header>
+<main>
+<h1>Use cases</h1>
+<p>Who uses SaturnCube for what. The actors are outside the system; the use cases are what they can do with it. Include means the base use case always runs it, extend means it runs only in some situations.</p>
+<p class="meta">Actors are stadiums on the left, use cases inside the system boundary.</p><div class="diagram"><pre class="mermaid">
+flowchart LR
+  classDef actor fill:#f4f4f5,stroke:#6b7280,color:#111;
+  classDef uc fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  RES([&quot;Researcher&quot;]):::actor
+  DEV([&quot;Developer&quot;]):::actor
+  MAI([&quot;Maintainer&quot;]):::actor
+  CI([&quot;CI&quot;]):::actor
+  subgraph SYS[&quot;SaturnCube&quot;]
+    direction TB
+    uc_try([&quot;Try an architecture on data&quot;]):::uc
+    uc_compare([&quot;Compare architectures fairly&quot;]):::uc
+    uc_compose([&quot;Compose a custom architecture&quot;]):::uc
+    uc_repeat([&quot;Make an experiment repeatable&quot;]):::uc
+    uc_diagnose([&quot;Diagnose a training run&quot;]):::uc
+    uc_finetune([&quot;Fine-tune a pretrained model&quot;]):::uc
+    uc_track([&quot;Track runs and benchmarks&quot;]):::uc
+    uc_text([&quot;Work with text and images&quot;]):::uc
+    uc_verify([&quot;Verify models and the repository&quot;]):::uc
+    uc_package([&quot;Package and install&quot;]):::uc
+  end
+  RES --&gt; uc_try
+  RES --&gt; uc_compare
+  RES --&gt; uc_compose
+  RES --&gt; uc_repeat
+  RES --&gt; uc_diagnose
+  RES --&gt; uc_finetune
+  RES --&gt; uc_track
+  DEV --&gt; uc_compose
+  DEV --&gt; uc_finetune
+  DEV --&gt; uc_text
+  DEV --&gt; uc_package
+  DEV --&gt; uc_track
+  MAI --&gt; uc_verify
+  MAI --&gt; uc_package
+  MAI --&gt; uc_track
+  CI --&gt; uc_verify
+  uc_compare -.-&gt;|&quot;«include»&quot;| uc_try
+  uc_diagnose -.-&gt;|&quot;«extend»&quot;| uc_try
+  uc_finetune -.-&gt;|&quot;«include»&quot;| uc_text
+  uc_compare -.-&gt;|&quot;«include»&quot;| uc_repeat
+  uc_verify -.-&gt;|&quot;«include»&quot;| uc_repeat
+</pre></div>
+
+<h2>Where each use case lives</h2>
+<table><tr><th>Use case</th><th>Implemented by</th></tr><tr><td>Try an architecture on data</td><td>every model family; see the model catalog</td></tr><tr><td>Compare architectures fairly</td><td>evaluation.benchmark</td></tr><tr><td>Compose a custom architecture</td><td>architecture.Architecture, register_block</td></tr><tr><td>Make an experiment repeatable</td><td>base.seed, data.split_indices, evaluation.walk_forward_splits</td></tr><tr><td>Diagnose a training run</td><td>base.TrainingReport, TrainingDivergedError, clip_grad_norm</td></tr><tr><td>Fine-tune a pretrained model</td><td>integrations.huggingface, integrations.peft (LoRA)</td></tr><tr><td>Track runs and benchmarks</td><td>integrations.mlflow</td></tr><tr><td>Work with text and images</td><td>text.TextModel, integrations.opencv</td></tr><tr><td>Verify models and the repository</td><td>saturncube_sentinel</td></tr><tr><td>Package and install</td><td>pyproject.toml, RELEASING.md</td></tr></table></main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

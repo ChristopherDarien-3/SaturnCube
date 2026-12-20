@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/deeprl.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/deeprl.py</h1>
+<p class="meta">629 lines · 18 classes · 1 functions · 58 methods</p>
+<div class="card doc"><pre>Deep reinforcement learning (B5): value-based, policy-gradient, actor-critic, trust-region,
+maximum-entropy, model-based and preference-based methods.
+
+Environment protocol: reset() -&gt; obs (float vector); step(a) -&gt; (obs, reward, done).
+Discrete envs expose n_actions and obs_dim; continuous envs expose action_dim, action_high and
+obs_dim. Wrap integer-state envs with saturncube.OneHotObs.</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.deeprl&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    I_saturncube_base[&quot;base&quot;]:::imported
+    I_saturncube_layers[&quot;layers&quot;]:::imported
+    X_copy[&quot;copy&quot;]:::ext
+    X_numpy[&quot;numpy&quot;]:::ext
+    X_torch[&quot;torch&quot;]:::ext
+  end
+  M ==&gt; I_saturncube_base
+  M ==&gt; I_saturncube_layers
+  M -.-&gt; X_copy
+  M -.-&gt; X_numpy
+  M -.-&gt; X_torch
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    C_ReplayBuffer[&quot;ReplayBuffer&lt;br/&gt;4 methods&quot;]:::cls
+    C_DeepAgent[&quot;DeepAgent&lt;br/&gt;4 methods&quot;]:::cls
+    C_QNet[&quot;QNet&lt;br/&gt;2 methods&quot;]:::cls
+    C_DQN[&quot;DQN&lt;br/&gt;dqn · agent&lt;br/&gt;5 methods&quot;]:::cls
+    C_DoubleDQN[&quot;DoubleDQN&lt;br/&gt;double_dqn · agent&quot;]:::cls
+    C_DuelingDQN[&quot;DuelingDQN&lt;br/&gt;dueling_dqn · agent&quot;]:::cls
+    C_PrioritizedDQN[&quot;PrioritizedDQN&lt;br/&gt;prioritized_dqn · agent&quot;]:::cls
+    C_ActorNet[&quot;ActorNet&lt;br/&gt;4 methods&quot;]:::cls
+    C__PolicyAgent[&quot;_PolicyAgent&lt;br/&gt;7 methods&quot;]:::cls
+    C_REINFORCE[&quot;REINFORCE&lt;br/&gt;reinforce · agent&lt;br/&gt;2 methods&quot;]:::cls
+    C_ActorCritic[&quot;ActorCritic&lt;br/&gt;actor_critic · agent&lt;br/&gt;2 methods&quot;]:::cls
+    C_A2C[&quot;A2C&lt;br/&gt;a2c · agent&lt;br/&gt;2 methods&quot;]:::cls
+    C_PPO[&quot;PPO&lt;br/&gt;ppo · agent&lt;br/&gt;2 methods&quot;]:::cls
+    C_TRPO[&quot;TRPO&lt;br/&gt;trpo · agent&lt;br/&gt;3 methods&quot;]:::cls
+    C_SAC[&quot;SAC&lt;br/&gt;sac · agent&lt;br/&gt;5 methods&quot;]:::cls
+    C_ModelBasedMPC[&quot;ModelBasedMPC&lt;br/&gt;model_based_mpc · agent&lt;br/&gt;7 methods&quot;]:::cls
+    C_PreferenceRewardModel[&quot;PreferenceRewardModel&lt;br/&gt;5 methods&quot;]:::cls
+    C_LearnedRewardEnv[&quot;LearnedRewardEnv&lt;br/&gt;4 methods&quot;]:::cls
+    F_gae[&quot;gae()&quot;]:::fn
+  end
+  C_QNet --&gt;|extends| E_nn_Module
+  C_DeepAgent --&gt;|extends| C_DQN
+  C_DQN --&gt;|extends| C_DoubleDQN
+  C_DQN --&gt;|extends| C_DuelingDQN
+  C_DQN --&gt;|extends| C_PrioritizedDQN
+  C_ActorNet --&gt;|extends| E_nn_Module
+  C_DeepAgent --&gt;|extends| C__PolicyAgent
+  C__PolicyAgent --&gt;|extends| C_REINFORCE
+  C__PolicyAgent --&gt;|extends| C_ActorCritic
+  C__PolicyAgent --&gt;|extends| C_A2C
+  C__PolicyAgent --&gt;|extends| C_PPO
+  C__PolicyAgent --&gt;|extends| C_TRPO
+  C_DeepAgent --&gt;|extends| C_SAC
+  C_DeepAgent --&gt;|extends| C_ModelBasedMPC
+  E_nn_Module[&quot;nn.Module&quot;]:::ext
+  C_DQN -.-&gt;|&quot;uses&quot;| C_QNet
+  C_DQN -.-&gt;|&quot;uses&quot;| C_ReplayBuffer
+  C__PolicyAgent -.-&gt;|&quot;uses&quot;| C_ActorNet
+  C__PolicyAgent -.-&gt;|&quot;uses&quot;| F_gae
+  C_SAC -.-&gt;|&quot;uses&quot;| C_ReplayBuffer
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td>copy</td><td>-</td></tr><tr><td>numpy</td><td>-</td></tr><tr><td><a href="../modules/base.html">saturncube.base</a></td><td><code>register</code></td></tr><tr><td><a href="../modules/layers.html">saturncube.layers</a></td><td>-</td></tr><tr><td>torch</td><td>-</td></tr></table>
+
+<h2>Classes</h2>
+<h3 id="ReplayBuffer">ReplayBuffer</h3>
+<p><span class="chip">line 23</span></p>
+<p>Ring buffer; prioritized=True samples proportionally to |TD error|^alpha with
+importance-sampling weights.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(capacity, obs_dim, act_dim, prioritized, alpha)</code></td><td class="num">27</td><td></td></tr><tr><td><code>add(o, a, r, o2, d)</code></td><td class="num">33</td><td></td></tr><tr><td><code>sample(bs, rng, beta)</code></td><td class="num">39</td><td></td></tr><tr><td><code>update(idx, td)</code></td><td class="num">50</td><td></td></tr></table>
+<h3 id="DeepAgent">DeepAgent</h3>
+<p><span class="chip">line 64</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, gamma, lr, seed, device)</code></td><td class="num">67</td><td></td></tr><tr><td><code>_spec(env)</code></td><td class="num">75</td><td></td></tr><tr><td><code>_t(x, dtype)</code></td><td class="num">82</td><td></td></tr><tr><td><code>evaluate(env, episodes)</code></td><td class="num">85</td><td></td></tr></table>
+<h3 id="QNet">QNet</h3>
+<p><span class="chip">line 96</span> <span class="chip">extends nn.Module</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(obs_dim, n_actions, hidden, dueling)</code></td><td class="num">97</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">106</td><td></td></tr></table>
+<h3 id="DQN">DQN</h3>
+<p><span class="chip">registry: dqn · agent</span> <span class="chip">line 115</span> <span class="chip">extends DeepAgent</span></p>
+<p>Deep Q-Network (replay + target network). Flags: double=True (Double DQN: online net
+selects, target net evaluates), dueling=True (Dueling DQN), prioritized=True (PER).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(double, dueling, prioritized, buffer_size, batch_size, eps_start, eps_end, eps_decay_steps, target_update, learning_starts, lr, **kw)</code></td><td class="num">120</td><td></td></tr><tr><td><code>_eps()</code></td><td class="num">130</td><td></td></tr><tr><td><code>act(obs, greedy)</code></td><td class="num">133</td><td></td></tr><tr><td><code>_learn()</code></td><td class="num">139</td><td></td></tr><tr><td><code>train(env, episodes)</code></td><td class="num">152</td><td></td></tr></table>
+<h3 id="DoubleDQN">DoubleDQN</h3>
+<p><span class="chip">registry: double_dqn · agent</span> <span class="chip">line 175</span> <span class="chip">extends DQN</span></p>
+<p>DQN with double Q-learning targets.</p>
+<h3 id="DuelingDQN">DuelingDQN</h3>
+<p><span class="chip">registry: dueling_dqn · agent</span> <span class="chip">line 181</span> <span class="chip">extends DQN</span></p>
+<p>DQN with a dueling value/advantage head.</p>
+<h3 id="PrioritizedDQN">PrioritizedDQN</h3>
+<p><span class="chip">registry: prioritized_dqn · agent</span> <span class="chip">line 187</span> <span class="chip">extends DQN</span></p>
+<p>DQN with prioritized experience replay.</p>
+<h3 id="ActorNet">ActorNet</h3>
+<p><span class="chip">line 193</span> <span class="chip">extends nn.Module</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(obs_dim, hidden, discrete, n_out)</code></td><td class="num">194</td><td></td></tr><tr><td><code>dist(obs)</code></td><td class="num">200</td><td></td></tr><tr><td><code>logp(obs, act)</code></td><td class="num">204</td><td></td></tr><tr><td><code>entropy(obs)</code></td><td class="num">209</td><td></td></tr></table>
+<h3 id="_PolicyAgent">_PolicyAgent</h3>
+<p><span class="chip">line 214</span> <span class="chip">extends DeepAgent</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>_build(env)</code></td><td class="num">215</td><td></td></tr><tr><td><code>_sample(obs)</code></td><td class="num">221</td><td></td></tr><tr><td><code>_env_action(a)</code></td><td class="num">227</td><td></td></tr><tr><td><code>act(obs, greedy)</code></td><td class="num">231</td><td></td></tr><tr><td><code>_value(obs)</code></td><td class="num">237</td><td></td></tr><tr><td><code>_reset(env)</code></td><td class="num">241</td><td></td></tr><tr><td><code>_rollout(env, n)</code></td><td class="num">245</td><td></td></tr></table>
+<h3 id="REINFORCE">REINFORCE</h3>
+<p><span class="chip">registry: reinforce · agent</span> <span class="chip">line 265</span> <span class="chip">extends _PolicyAgent</span></p>
+<p>Monte Carlo policy gradient with a mean-return baseline (discrete or continuous actions).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(lr, **kw)</code></td><td class="num">268</td><td></td></tr><tr><td><code>train(env, episodes)</code></td><td class="num">271</td><td></td></tr></table>
+<h3 id="ActorCritic">ActorCritic</h3>
+<p><span class="chip">registry: actor_critic · agent</span> <span class="chip">line 295</span> <span class="chip">extends _PolicyAgent</span></p>
+<p>One-step online actor-critic: the critic&#x27;s TD error is the actor&#x27;s learning signal.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(lr, **kw)</code></td><td class="num">299</td><td></td></tr><tr><td><code>train(env, episodes)</code></td><td class="num">302</td><td></td></tr></table>
+<h3 id="A2C">A2C</h3>
+<p><span class="chip">registry: a2c · agent</span> <span class="chip">line 324</span> <span class="chip">extends _PolicyAgent</span></p>
+<p>Advantage actor-critic: n-step rollouts, GAE advantages, entropy bonus.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(n_steps, lam, entropy_coef, value_coef, lr, **kw)</code></td><td class="num">327</td><td></td></tr><tr><td><code>train(env, total_steps)</code></td><td class="num">331</td><td></td></tr></table>
+<h3 id="PPO">PPO</h3>
+<p><span class="chip">registry: ppo · agent</span> <span class="chip">line 344</span> <span class="chip">extends _PolicyAgent</span></p>
+<p>Proximal Policy Optimization with the clipped surrogate objective.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(n_steps, epochs, minibatch, clip, lam, entropy_coef, lr, **kw)</code></td><td class="num">347</td><td></td></tr><tr><td><code>train(env, total_steps)</code></td><td class="num">351</td><td></td></tr></table>
+<h3 id="TRPO">TRPO</h3>
+<p><span class="chip">registry: trpo · agent</span> <span class="chip">line 369</span> <span class="chip">extends _PolicyAgent</span></p>
+<p>Trust Region Policy Optimization: natural-gradient step (conjugate gradient with
+Fisher-vector products) sized to a KL limit, followed by a backtracking line search.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(n_steps, max_kl, damping, cg_iters, lam, lr, vf_epochs, **kw)</code></td><td class="num">373</td><td></td></tr><tr><td><code>_kl(O, old)</code></td><td class="num">377</td><td></td></tr><tr><td><code>train(env, total_steps)</code></td><td class="num">382</td><td></td></tr></table>
+<h3 id="SAC">SAC</h3>
+<p><span class="chip">registry: sac · agent</span> <span class="chip">line 424</span> <span class="chip">extends DeepAgent</span></p>
+<p>Soft Actor-Critic for continuous actions: squashed-Gaussian policy, twin critics,
+target networks and an automatically tuned entropy temperature.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(tau, batch_size, buffer_size, learning_starts, lr, **kw)</code></td><td class="num">428</td><td></td></tr><tr><td><code>_pi(obs, deterministic)</code></td><td class="num">432</td><td></td></tr><tr><td><code>act(obs, greedy)</code></td><td class="num">440</td><td></td></tr><tr><td><code>train(env, total_steps)</code></td><td class="num">445</td><td></td></tr><tr><td><code>_update()</code></td><td class="num">472</td><td></td></tr></table>
+<h3 id="ModelBasedMPC">ModelBasedMPC</h3>
+<p><span class="chip">registry: model_based_mpc · agent</span> <span class="chip">line 497</span> <span class="chip">extends DeepAgent</span></p>
+<p>Learns a neural dynamics + reward model from experience and plans with random-shooting
+model-predictive control (re-planning at every step). Works for discrete and continuous
+actions.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(horizon, n_candidates, model_epochs, random_episodes, iterations, episodes_per_iter, lr, project, **kw)</code></td><td class="num">502</td><td></td></tr><tr><td><code>_enc_a(a)</code></td><td class="num">510</td><td></td></tr><tr><td><code>_fit_model()</code></td><td class="num">513</td><td></td></tr><tr><td><code>_predict(o, a)</code></td><td class="num">525</td><td></td></tr><tr><td><code>act(obs, greedy)</code></td><td class="num">531</td><td></td></tr><tr><td><code>_collect(env, episodes, random)</code></td><td class="num">548</td><td></td></tr><tr><td><code>train(env)</code></td><td class="num">561</td><td></td></tr></table>
+<h3 id="PreferenceRewardModel">PreferenceRewardModel</h3>
+<p><span class="chip">line 575</span></p>
+<p>Learn a reward function from pairwise comparisons of trajectory segments (Bradley-Terry
+model, as in RLHF): P(A preferred over B) = sigmoid(R(A) - R(B)), R(segment) = sum of
+per-step rewards. Segments are arrays of shape (n, T, feature_dim).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, lr, epochs, seed)</code></td><td class="num">580</td><td></td></tr><tr><td><code>_R(seg)</code></td><td class="num">585</td><td></td></tr><tr><td><code>fit(seg_a, seg_b, prefs)</code></td><td class="num">588</td><td>prefs[i] = 1 if segment A was preferred, 0 if B (soft labels in [0, 1] allowed).</td></tr><tr><td><code>reward(x)</code></td><td class="num">603</td><td></td></tr><tr><td><code>accuracy(seg_a, seg_b, prefs)</code></td><td class="num">608</td><td></td></tr></table>
+<h3 id="LearnedRewardEnv">LearnedRewardEnv</h3>
+<p><span class="chip">line 615</span></p>
+<p>Replace an environment&#x27;s reward with a learned reward model (applied to the next observation).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(env, reward_model)</code></td><td class="num">618</td><td></td></tr><tr><td><code>__getattr__(name)</code></td><td class="num">621</td><td></td></tr><tr><td><code>reset()</code></td><td class="num">624</td><td></td></tr><tr><td><code>step(a)</code></td><td class="num">627</td><td></td></tr></table>
+<h2>Functions</h2>
+<table><tr><th>Function</th><th>Line</th><th>What it does</th></tr><tr><td><code>gae(rew, val, done, last_val, gamma, lam)</code></td><td class="num">54</td><td></td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/strategies.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/strategies.py</h1>
+<p class="meta">171 lines · 5 classes · 3 functions · 15 methods</p>
+<div class="card doc"><pre>Plug-in strategies for continual learning, replay, distillation and active learning (B6).</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.strategies&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    X_copy[&quot;copy&quot;]:::ext
+    X_numpy[&quot;numpy&quot;]:::ext
+    X_torch[&quot;torch&quot;]:::ext
+  end
+  M -.-&gt; X_copy
+  M -.-&gt; X_numpy
+  M -.-&gt; X_torch
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    C_Strategy[&quot;Strategy&lt;br/&gt;3 methods&quot;]:::cls
+    C_EWC[&quot;EWC&lt;br/&gt;3 methods&quot;]:::cls
+    C_LwF[&quot;LwF&lt;br/&gt;3 methods&quot;]:::cls
+    C_Replay[&quot;Replay&lt;br/&gt;3 methods&quot;]:::cls
+    C_Distillation[&quot;Distillation&lt;br/&gt;3 methods&quot;]:::cls
+    F_per_sample_loss[&quot;per_sample_loss()&quot;]:::fn
+    F_distill[&quot;distill()&quot;]:::fn
+    F_query[&quot;query()&quot;]:::fn
+  end
+  C_Strategy --&gt;|extends| C_EWC
+  C_Strategy --&gt;|extends| C_LwF
+  C_Strategy --&gt;|extends| C_Replay
+  C_Strategy --&gt;|extends| C_Distillation
+  C_Replay -.-&gt;|&quot;uses&quot;| F_per_sample_loss
+  F_distill -.-&gt;|&quot;uses&quot;| C_Distillation
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td>copy</td><td>-</td></tr><tr><td>numpy</td><td>-</td></tr><tr><td>torch</td><td>-</td></tr></table>
+
+<h2>Classes</h2>
+<h3 id="Strategy">Strategy</h3>
+<p><span class="chip">line 11</span></p>
+<p>Hooks called by the trainer. Pass instances via BaseModel(strategies=[...]).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>before_batch(xb, yb)</code></td><td class="num">14</td><td></td></tr><tr><td><code>penalty(model, m, xb)</code></td><td class="num">17</td><td></td></tr><tr><td><code>after_task(model, Xt, yt)</code></td><td class="num">20</td><td></td></tr></table>
+<h3 id="EWC">EWC</h3>
+<p><span class="chip">line 30</span> <span class="chip">extends Strategy</span></p>
+<p>Elastic Weight Consolidation: quadratic penalty on weights that were important
+(large diagonal Fisher information) for earlier tasks.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(lam, n_samples)</code></td><td class="num">34</td><td></td></tr><tr><td><code>after_task(model, Xt, yt)</code></td><td class="num">37</td><td></td></tr><tr><td><code>penalty(model, m, xb)</code></td><td class="num">51</td><td></td></tr></table>
+<h3 id="LwF">LwF</h3>
+<p><span class="chip">line 59</span> <span class="chip">extends Strategy</span></p>
+<p>Learning without Forgetting: keep the new model&#x27;s outputs on new data close to a
+frozen snapshot of the previous model (needs a fixed output head: pass classes=).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(alpha, T)</code></td><td class="num">63</td><td></td></tr><tr><td><code>after_task(model, Xt, yt)</code></td><td class="num">66</td><td></td></tr><tr><td><code>penalty(model, m, xb)</code></td><td class="num">74</td><td></td></tr></table>
+<h3 id="Replay">Replay</h3>
+<p><span class="chip">line 83</span> <span class="chip">extends Strategy</span></p>
+<p>Experience replay: stored samples from earlier tasks are mixed into every batch.
+prioritized=True samples in proportion to (per-sample loss at storage time)**alpha
+(a simplified, task-level version of prioritized replay).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(capacity, replay_size, prioritized, alpha)</code></td><td class="num">88</td><td></td></tr><tr><td><code>after_task(model, Xt, yt)</code></td><td class="num">93</td><td></td></tr><tr><td><code>before_batch(xb, yb)</code></td><td class="num">104</td><td></td></tr></table>
+<h3 id="Distillation">Distillation</h3>
+<p><span class="chip">line 115</span> <span class="chip">extends Strategy</span></p>
+<p>Adds alpha * T^2 * KL(teacher || student) (classification) or alpha * MSE (regression).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(teacher, T, alpha)</code></td><td class="num">118</td><td></td></tr><tr><td><code>_teacher_input(model, xb)</code></td><td class="num">121</td><td></td></tr><tr><td><code>penalty(model, m, xb)</code></td><td class="num">130</td><td></td></tr></table>
+<h2>Functions</h2>
+<table><tr><th>Function</th><th>Line</th><th>What it does</th></tr><tr><td><code>per_sample_loss(model, out, y)</code></td><td class="num">24</td><td></td></tr><tr><td><code>distill(teacher, student, X, y, T, alpha, epochs)</code></td><td class="num">143</td><td>Train `student` to imitate `teacher` on X (labels default to the teacher&#x27;s predictions).</td></tr><tr><td><code>query(model, X_pool, n, strategy, seed)</code></td><td class="num">157</td><td>Active learning: indices of the n pool samples to label next.</td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

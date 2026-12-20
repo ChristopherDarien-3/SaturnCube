@@ -44,6 +44,8 @@ python -m saturncube_sentinel check --tier quick
 3. **Regenerate the catalog** after adding or changing a registered class: `python scripts/update_catalog.py`.
 4. **Documentation code is executed.** If you change a tutorial, run `python scripts/fill_outputs.py docs/tutorials/NAME.md`.
    It runs every code block and rewrites the printed output from the real run, so the page cannot drift from the code.
+   If you change the source, regenerate the HTML code maps: `python scripts/make_diagrams.py`
+   (`tests/test_diagrams.py` fails while they are stale).
 5. **A line in `CHANGELOG.md`.**
 6. **No claim without a measurement, and limits stated plainly.** If a model or option did not help in your experiment, say
    so in the docs; the project keeps its negative results.

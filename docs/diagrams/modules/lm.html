@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/lm.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/lm.py</h1>
+<p class="meta">278 lines · 0 classes · 5 functions · 0 methods</p>
+<div class="card doc"><pre>Language-model training: a causal-LM trainer with gradient accumulation, a learning-rate schedule, mixed precision,
+evaluation and exact checkpoint resume, and a helper that packs token streams into fixed-length training rows.
+
+`model.fit_lm(tokens, ...)` is available on every sequence model built with `vocab_size` (including `sc.Architecture`).
+Checkpoints are written and read as plain tensors and numbers (torch.load(weights_only=True)), so resuming one cannot run code.</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.lm&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    X_math[&quot;math&quot;]:::ext
+    X_numpy[&quot;numpy&quot;]:::ext
+    X_time[&quot;time&quot;]:::ext
+    X_torch[&quot;torch&quot;]:::ext
+  end
+  M -.-&gt; X_math
+  M -.-&gt; X_numpy
+  M -.-&gt; X_time
+  M -.-&gt; X_torch
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    F_pack_tokens[&quot;pack_tokens()&quot;]:::fn
+    F_evaluate_lm[&quot;evaluate_lm()&quot;]:::fn
+    F_lr_multiplier[&quot;lr_multiplier()&quot;]:::fn
+    F__amp[&quot;_amp()&quot;]:::fn
+    F_train_lm[&quot;train_lm()&quot;]:::fn
+  end
+  F_train_lm -.-&gt;|&quot;uses&quot;| F__amp
+  F_train_lm -.-&gt;|&quot;uses&quot;| F_lr_multiplier
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td>math</td><td>-</td></tr><tr><td>numpy</td><td>-</td></tr><tr><td>time</td><td>-</td></tr><tr><td>torch</td><td>-</td></tr></table>
+
+
+<h2>Functions</h2>
+<table><tr><th>Function</th><th>Line</th><th>What it does</th></tr><tr><td><code>pack_tokens(sequences, block_size, eos_id, drop_remainder, pad_id)</code></td><td class="num">20</td><td>Concatenate token sequences into one stream (with eos_id after each, if given) and cut it into rows of block_size.
+Returns an int64 array (rows, block_size) ready for fit_lm. The last partial row is dropped, or padded with pad_id when
+drop_remainder=False (pad_id is then required).</td></tr><tr><td><code>evaluate_lm(model, tokens, batch_size)</code></td><td class="num">42</td><td>Mean next-token cross-entropy (natural log) of `tokens` (rows, length) under a fitted language model.
+Perplexity is exp() of it. Used by fit_lm&#x27;s validation and by sc.benchmark(task=&#x27;lm&#x27;).</td></tr><tr><td><code>lr_multiplier(step, total, warmup, kind, min_ratio)</code></td><td class="num">65</td><td>Learning-rate factor at optimiser step `step` (0-based): linear warmup, then cosine / linear decay to min_ratio, or constant.</td></tr><tr><td><code>_amp(amp, device)</code></td><td class="num">77</td><td>(dtype or None, GradScaler or None) for the amp option.</td></tr><tr><td><code>train_lm(model, tokens, val_tokens, max_steps, epochs, batch_size, lr, weight_decay, warmup_steps, scheduler, min_lr_ratio, grad_accum, clip_grad_norm, amp, eval_every, log_every, checkpoint_path, checkpoint_every, resume_from, stop_at_step, seed, verbose, callbacks)</code></td><td class="num">94</td><td>See SequenceModel.fit_lm.</td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

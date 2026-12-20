@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/retrieval.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/retrieval.py</h1>
+<p class="meta">265 lines · 5 classes · 1 functions · 23 methods</p>
+<div class="card doc"><pre>Memory and retrieval. BM25 keyword search, a cosine-similarity vector store with an
+optional locality-sensitive-hashing index, and a case library (episodic memory / case-based
+reasoning) with a forgetting policy and consolidation.</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.retrieval&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    I_saturncube_base[&quot;base&quot;]:::imported
+    X_collections[&quot;collections&quot;]:::ext
+    X_dataclasses[&quot;dataclasses&quot;]:::ext
+    X_json[&quot;json&quot;]:::ext
+    X_math[&quot;math&quot;]:::ext
+    X_numpy[&quot;numpy&quot;]:::ext
+    X_re[&quot;re&quot;]:::ext
+    X_typing[&quot;typing&quot;]:::ext
+    X_zlib[&quot;zlib&quot;]:::ext
+  end
+  M ==&gt; I_saturncube_base
+  M -.-&gt; X_collections
+  M -.-&gt; X_dataclasses
+  M -.-&gt; X_json
+  M -.-&gt; X_math
+  M -.-&gt; X_numpy
+  M -.-&gt; X_re
+  M -.-&gt; X_typing
+  M -.-&gt; X_zlib
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    C_BM25Index[&quot;BM25Index&lt;br/&gt;bm25 · memory&lt;br/&gt;5 methods&quot;]:::cls
+    C_HashingEmbedder[&quot;HashingEmbedder&lt;br/&gt;2 methods&quot;]:::cls
+    C_VectorStore[&quot;VectorStore&lt;br/&gt;vector_store · memory&lt;br/&gt;7 methods&quot;]:::cls
+    C_Case[&quot;Case&quot;]:::cls
+    C_CaseLibrary[&quot;CaseLibrary&lt;br/&gt;case_library · memory&lt;br/&gt;9 methods&quot;]:::cls
+    F_tokenize_text[&quot;tokenize_text()&quot;]:::fn
+  end
+  C_BM25Index -.-&gt;|&quot;uses&quot;| F_tokenize_text
+  C_HashingEmbedder -.-&gt;|&quot;uses&quot;| F_tokenize_text
+  C_CaseLibrary -.-&gt;|&quot;uses&quot;| C_BM25Index
+  C_CaseLibrary -.-&gt;|&quot;uses&quot;| C_Case
+  C_CaseLibrary -.-&gt;|&quot;uses&quot;| C_HashingEmbedder
+  C_CaseLibrary -.-&gt;|&quot;uses&quot;| C_VectorStore
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td>collections</td><td>-</td></tr><tr><td>dataclasses</td><td>-</td></tr><tr><td>json</td><td>-</td></tr><tr><td>math</td><td>-</td></tr><tr><td>numpy</td><td>-</td></tr><tr><td>re</td><td>-</td></tr><tr><td><a href="../modules/base.html">saturncube.base</a></td><td><code>register</code></td></tr><tr><td>typing</td><td>-</td></tr><tr><td>zlib</td><td>-</td></tr></table>
+
+<h2>Classes</h2>
+<h3 id="BM25Index">BM25Index</h3>
+<p><span class="chip">registry: bm25 · memory</span> <span class="chip">line 27</span></p>
+<p>Okapi BM25 ranking over a growing list of documents.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(k1, b)</code></td><td class="num">32</td><td></td></tr><tr><td><code>save(path)</code></td><td class="num">35</td><td>Write the index as JSON: the parameters and each document&#x27;s term counts (the original text is not kept).</td></tr><tr><td><code>load(path)</code></td><td class="num">41</td><td></td></tr><tr><td><code>add(docs)</code></td><td class="num">53</td><td></td></tr><tr><td><code>search(query, k)</code></td><td class="num">61</td><td></td></tr></table>
+<h3 id="HashingEmbedder">HashingEmbedder</h3>
+<p><span class="chip">line 74</span></p>
+<p>Text -&gt; unit vector by feature hashing of word unigrams and bigrams (no training needed).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(dim, bigrams)</code></td><td class="num">77</td><td></td></tr><tr><td><code>embed(texts)</code></td><td class="num">80</td><td></td></tr></table>
+<h3 id="VectorStore">VectorStore</h3>
+<p><span class="chip">registry: vector_store · memory</span> <span class="chip">line 95</span></p>
+<p>Cosine-similarity k-NN store. With lsh_bits &gt; 0 it also keeps random-hyperplane LSH tables for
+approximate search (search(..., exact=False)); exact search is always available.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(dim, lsh_bits, n_tables, seed)</code></td><td class="num">101</td><td></td></tr><tr><td><code>_keys(v)</code></td><td class="num">108</td><td></td></tr><tr><td><code>add(vectors, payloads)</code></td><td class="num">111</td><td></td></tr><tr><td><code>_index_rows(start, vectors)</code></td><td class="num">120</td><td></td></tr><tr><td><code>save(path)</code></td><td class="num">126</td><td>Write the store to one file in NumPy&#x27;s non-pickle .npz format: the vectors, the LSH planes and the payloads as JSON
+(so payloads must be JSON-serialisable). Loading reads no pickles, so it cannot run code.</td></tr><tr><td><code>load(path)</code></td><td class="num">139</td><td></td></tr><tr><td><code>search(query, k, exact)</code></td><td class="num">152</td><td></td></tr></table>
+<h3 id="Case">Case</h3>
+<p><span class="chip">line 166</span></p>
+<h3 id="CaseLibrary">CaseLibrary</h3>
+<p><span class="chip">registry: case_library · memory</span> <span class="chip">line 180</span></p>
+<p>Episodic memory of solved problems. Each case stores the question, concepts, source code and
+the compile/test outcome. retrieve() fuses keyword (BM25) and vector rankings (reciprocal rank fusion)
+with concept overlap, so a solution can be found by what a problem *needs*, not only by similar words.
+When over capacity, a forgetting policy (&#x27;least_useful&#x27;, &#x27;lru&#x27; or &#x27;fifo&#x27;) evicts cases; consolidate()
+merges near-duplicates.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(capacity, policy, dim)</code></td><td class="num">187</td><td></td></tr><tr><td><code>_text()</code></td><td class="num">194</td><td></td></tr><tr><td><code>add(question, code, concepts, compile_ok, tests_passed)</code></td><td class="num">197</td><td></td></tr><tr><td><code>_evict()</code></td><td class="num">207</td><td></td></tr><tr><td><code>_index()</code></td><td class="num">214</td><td></td></tr><tr><td><code>retrieve(query, k, concepts)</code></td><td class="num">222</td><td></td></tr><tr><td><code>record_outcome(case_id, success)</code></td><td class="num">242</td><td></td></tr><tr><td><code>consolidate(threshold)</code></td><td class="num">246</td><td>Merge cases with near-identical text and the same concepts; returns how many were merged.</td></tr><tr><td><code>__len__()</code></td><td class="num">264</td><td></td></tr></table>
+<h2>Functions</h2>
+<table><tr><th>Function</th><th>Line</th><th>What it does</th></tr><tr><td><code>tokenize_text(text)</code></td><td class="num">21</td><td>Lower-cased words; camelCase and snake_case identifiers are split into their parts.</td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

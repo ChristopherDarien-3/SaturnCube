@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/pycode.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/pycode.py</h1>
+<p class="meta">227 lines · 3 classes · 6 functions · 4 methods</p>
+<div class="card doc"><pre>Python program tools used by synthesis and verification.
+
+* check_python / run_py: a restricted, step-limited evaluator for small generated Python functions,
+* PythonSandbox: runs arbitrary Python in a separate process with CPU / memory / time limits (the CPU, memory and
+  file-size limits need the POSIX `resource` module; on Windows only the wall-clock limit is enforced, see PythonSandbox),
+* python_facts: Datalog facts (calls, assignments, reads) extracted with the standard `ast` module.
+
+SECURITY NOTE: run_py is a convenience for checking *small generated arithmetic-style functions* quickly;
+it is NOT a security boundary. PythonSandbox adds process-level limits but no network or filesystem
+isolation. Run untrusted code in a container or VM.</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.pycode&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    I_saturncube_symbolic[&quot;symbolic&quot;]:::imported
+    X_ast[&quot;ast&quot;]:::ext
+    X_dataclasses[&quot;dataclasses&quot;]:::ext
+    X_json[&quot;json&quot;]:::ext
+    X_os[&quot;os&quot;]:::ext
+    X_signal[&quot;signal&quot;]:::ext
+    X_subprocess[&quot;subprocess&quot;]:::ext
+    X_sys[&quot;sys&quot;]:::ext
+    X_tempfile[&quot;tempfile&quot;]:::ext
+    X_typing[&quot;typing&quot;]:::ext
+    X_warnings[&quot;warnings&quot;]:::ext
+  end
+  M ==&gt; I_saturncube_symbolic
+  M -.-&gt; X_ast
+  M -.-&gt; X_dataclasses
+  M -.-&gt; X_json
+  M -.-&gt; X_os
+  M -.-&gt; X_signal
+  M -.-&gt; X_subprocess
+  M -.-&gt; X_sys
+  M -.-&gt; X_tempfile
+  M -.-&gt; X_typing
+  M -.-&gt; X_warnings
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    C_ExecutionError[&quot;ExecutionError&quot;]:::cls
+    C_PyRunResult[&quot;PyRunResult&quot;]:::cls
+    C_PythonSandbox[&quot;PythonSandbox&lt;br/&gt;4 methods&quot;]:::cls
+    F__safe_range[&quot;_safe_range()&quot;]:::fn
+    F__safe_sum[&quot;_safe_sum()&quot;]:::fn
+    F_check_python[&quot;check_python()&quot;]:::fn
+    F_run_py[&quot;run_py()&quot;]:::fn
+    F__kill_process_tree[&quot;_kill_process_tree()&quot;]:::fn
+    F_python_facts[&quot;python_facts()&quot;]:::fn
+  end
+  C_ExecutionError --&gt;|extends| E_Exception
+  E_Exception[&quot;Exception&quot;]:::ext
+  C_PythonSandbox -.-&gt;|&quot;uses&quot;| C_PyRunResult
+  C_PythonSandbox -.-&gt;|&quot;uses&quot;| F__kill_process_tree
+  F__safe_range -.-&gt;|&quot;uses&quot;| C_ExecutionError
+  F__safe_sum -.-&gt;|&quot;uses&quot;| C_ExecutionError
+  F_run_py -.-&gt;|&quot;uses&quot;| C_ExecutionError
+  F_run_py -.-&gt;|&quot;uses&quot;| F_check_python
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td>ast</td><td>-</td></tr><tr><td>dataclasses</td><td>-</td></tr><tr><td>json</td><td>-</td></tr><tr><td>os</td><td>-</td></tr><tr><td><a href="../modules/symbolic.html">saturncube.symbolic</a></td><td><code>ParseError</code>, <code>StepLimitExceeded</code></td></tr><tr><td>signal</td><td>-</td></tr><tr><td>subprocess</td><td>-</td></tr><tr><td>sys</td><td>-</td></tr><tr><td>tempfile</td><td>-</td></tr><tr><td>typing</td><td>-</td></tr><tr><td>warnings</td><td>-</td></tr></table>
+
+<h2>Classes</h2>
+<h3 id="ExecutionError">ExecutionError</h3>
+<p><span class="chip">line 34</span> <span class="chip">extends Exception</span></p>
+<h3 id="PyRunResult">PyRunResult</h3>
+<p><span class="chip">line 116</span></p>
+<h3 id="PythonSandbox">PythonSandbox</h3>
+<p><span class="chip">line 139</span></p>
+<p>Run Python source in a fresh interpreter (isolated mode, minimal environment, temporary directory)
+with CPU, memory, output-size and wall-clock limits; the whole process tree is killed on timeout.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(timeout, cpu_seconds, memory_mb, strict)</code></td><td class="num">147</td><td></td></tr><tr><td><code>_limits()</code></td><td class="num">158</td><td></td></tr><tr><td><code>run(source, stdin)</code></td><td class="num">169</td><td></td></tr><tr><td><code>call_cases(source, function, cases)</code></td><td class="num">196</td><td>Call `function` on each argument tuple, one result line per case (so a hang or crash only
+loses the cases after it). Returns a list of (&#x27;ok&#x27;, value) / (&#x27;error&#x27;, message) / (&#x27;missing&#x27;, None).</td></tr></table>
+<h2>Functions</h2>
+<table><tr><th>Function</th><th>Line</th><th>What it does</th></tr><tr><td><code>_safe_range(*a)</code></td><td class="num">46</td><td></td></tr><tr><td><code>_safe_sum(it)</code></td><td class="num">53</td><td></td></tr><tr><td><code>check_python(source)</code></td><td class="num">64</td><td>Parse Python source and reject anything outside a small, side-effect-free subset (no imports,
+attributes, comprehensions, classes, lambdas, exponentiation, dunder names ...). Returns the AST.</td></tr><tr><td><code>run_py(source, function, *args, max_steps)</code></td><td class="num">84</td><td>Run `function(*args)` from `source` in the restricted evaluator with a step budget.</td></tr><tr><td><code>_kill_process_tree(proc)</code></td><td class="num">124</td><td>Kill a process and its children: the process group on POSIX, `taskkill /T` on Windows, else just the process.</td></tr><tr><td><code>python_facts(source)</code></td><td class="num">214</td><td>Datalog facts from Python source: func(f), param(f, x), call(f, g), assigns(f, x), reads(f, x).</td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

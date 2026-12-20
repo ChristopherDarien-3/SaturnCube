@@ -4,6 +4,8 @@ Optional integration: `pip install "saturncube[huggingface]"` (installs `transfo
 
 SaturnCube integrates with Transformers without depending on it. `import saturncube` never imports it; a missing package raises an `ImportError` that names the extra to install. The original objects stay reachable: `model.module` is the transformers model, and `model.tokenizer` / `model.config` are the originals.
 
+Parameter-efficient fine-tuning with LoRA is on its own page: [PEFT / LoRA](peft.md).
+
 ```python
 import saturncube as sc
 
@@ -22,7 +24,7 @@ clf.save("saved/distilbert"); again = sc.hf.HFModel.load("saved/distilbert")
 - `task`: `"sequence-classification"` (default), `"causal-lm"` or `"masked-lm"`.
 - `kwargs` go to the `AutoModel...from_pretrained` call.
 
-`HFModel` has `fit(texts, y, epochs=1, batch_size=8, lr=5e-5, val_data=None, seed=None, verbose=False, max_length=256)` (fine-tuning through transformers' own `Trainer`, not a second training engine), `predict`, `predict_proba`, `evaluate`, `generate(prompts, n_new, **options)` for causal LMs, `save(path)` / `HFModel.load(path)`, plus `module`, `tokenizer`, `config`, `classes_`, `n_params` and `history_` (training and validation loss per epoch).
+`HFModel` has `fit(texts, y, epochs=1, batch_size=8, lr=5e-5, val_data=None, seed=None, verbose=False, max_length=256)` (fine-tuning a sequence-classification model through transformers' own `Trainer`, not a second training engine; `y` may be class ids or the names in `classes_`, and `max_length` applies to training and validation; causal-LM and masked-LM fine-tuning is refused until its token-level data preparation exists, so use `generate` for causal LMs), `predict`, `predict_proba`, `evaluate`, `generate(prompts, n_new, **options)` for causal LMs, `save(path)` / `HFModel.load(path)`, plus `module`, `tokenizer`, `config`, `classes_`, `n_params` and `history_` (training and validation loss per epoch).
 
 ## Verified and not verified
 

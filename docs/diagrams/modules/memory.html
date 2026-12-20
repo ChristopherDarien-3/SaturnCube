@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/memory.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/memory.py</h1>
+<p class="meta">359 lines · 15 classes · 1 functions · 36 methods</p>
+<div class="card doc"><pre>Memory and associative networks (A2 Hopfield, A4 memory models).</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.memory&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    I_saturncube_base[&quot;base&quot;]:::imported
+    I_saturncube_layers[&quot;layers&quot;]:::imported
+    I_saturncube_sequence[&quot;sequence&quot;]:::imported
+    X_math[&quot;math&quot;]:::ext
+    X_numpy[&quot;numpy&quot;]:::ext
+    X_torch[&quot;torch&quot;]:::ext
+  end
+  M ==&gt; I_saturncube_base
+  M ==&gt; I_saturncube_layers
+  M ==&gt; I_saturncube_sequence
+  M -.-&gt; X_math
+  M -.-&gt; X_numpy
+  M -.-&gt; X_torch
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    C_HopfieldNetwork[&quot;HopfieldNetwork&lt;br/&gt;hopfield · memory&lt;br/&gt;4 methods&quot;]:::cls
+    C_ModernHopfield[&quot;ModernHopfield&lt;br/&gt;modern_hopfield · memory&lt;br/&gt;3 methods&quot;]:::cls
+    C_AssociativeMemory[&quot;AssociativeMemory&lt;br/&gt;associative_memory · memory&lt;br/&gt;3 methods&quot;]:::cls
+    C_ContentAddressableMemory[&quot;ContentAddressableMemory&lt;br/&gt;content_addressable_memory · memory&lt;br/&gt;3 methods&quot;]:::cls
+    C_ProductKeyMemory[&quot;ProductKeyMemory&lt;br/&gt;2 methods&quot;]:::cls
+    C_PKMNet[&quot;PKMNet&lt;br/&gt;2 methods&quot;]:::cls
+    C_ProductKeyMemoryNet[&quot;ProductKeyMemoryNet&lt;br/&gt;product_key_memory · vector&lt;br/&gt;2 methods&quot;]:::cls
+    C_MemN2N[&quot;MemN2N&lt;br/&gt;2 methods&quot;]:::cls
+    C_KVMemN[&quot;KVMemN&lt;br/&gt;2 methods&quot;]:::cls
+    C_MemoryNetwork[&quot;MemoryNetwork&lt;br/&gt;memory_network · memory&lt;br/&gt;2 methods&quot;]:::cls
+    C_KeyValueMemoryNetwork[&quot;KeyValueMemoryNetwork&lt;br/&gt;kv_memory_network · memory&lt;br/&gt;2 methods&quot;]:::cls
+    C_NTMNet[&quot;NTMNet&lt;br/&gt;3 methods&quot;]:::cls
+    C_DNCNet[&quot;DNCNet&lt;br/&gt;2 methods&quot;]:::cls
+    C_NeuralTuringMachine[&quot;NeuralTuringMachine&lt;br/&gt;ntm · memory&lt;br/&gt;2 methods&quot;]:::cls
+    C_DifferentiableNeuralComputer[&quot;DifferentiableNeuralComputer&lt;br/&gt;dnc · memory&lt;br/&gt;2 methods&quot;]:::cls
+    F_cosine_sim[&quot;cosine_sim()&quot;]:::fn
+  end
+  C_ProductKeyMemory --&gt;|extends| E_nn_Module
+  C_PKMNet --&gt;|extends| E_nn_Module
+  I_saturncube_base --&gt;|&quot;provides BaseModel&quot;| C_ProductKeyMemoryNet
+  C_MemN2N --&gt;|extends| E_nn_Module
+  C_KVMemN --&gt;|extends| E_nn_Module
+  I_saturncube_sequence --&gt;|&quot;provides SequenceModel&quot;| C_MemoryNetwork
+  I_saturncube_sequence --&gt;|&quot;provides SequenceModel&quot;| C_KeyValueMemoryNetwork
+  C_NTMNet --&gt;|extends| E_nn_Module
+  C_DNCNet --&gt;|extends| E_nn_Module
+  I_saturncube_sequence --&gt;|&quot;provides SequenceModel&quot;| C_NeuralTuringMachine
+  I_saturncube_sequence --&gt;|&quot;provides SequenceModel&quot;| C_DifferentiableNeuralComputer
+  E_nn_Module[&quot;nn.Module&quot;]:::ext
+  C_PKMNet -.-&gt;|&quot;uses&quot;| C_ProductKeyMemory
+  C_ProductKeyMemoryNet -.-&gt;|&quot;uses&quot;| C_PKMNet
+  C_MemoryNetwork -.-&gt;|&quot;uses&quot;| C_MemN2N
+  C_KeyValueMemoryNetwork -.-&gt;|&quot;uses&quot;| C_KVMemN
+  C_NTMNet -.-&gt;|&quot;uses&quot;| F_cosine_sim
+  C_DNCNet -.-&gt;|&quot;uses&quot;| F_cosine_sim
+  C_NeuralTuringMachine -.-&gt;|&quot;uses&quot;| C_NTMNet
+  C_DifferentiableNeuralComputer -.-&gt;|&quot;uses&quot;| C_DNCNet
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td>math</td><td>-</td></tr><tr><td>numpy</td><td>-</td></tr><tr><td><a href="../modules/base.html">saturncube.base</a></td><td><code>BaseModel</code>, <code>register</code></td></tr><tr><td><a href="../modules/layers.html">saturncube.layers</a></td><td>-</td></tr><tr><td><a href="../modules/sequence.html">saturncube.sequence</a></td><td><code>SequenceModel</code></td></tr><tr><td>torch</td><td>-</td></tr></table>
+
+<h2>Classes</h2>
+<h3 id="HopfieldNetwork">HopfieldNetwork</h3>
+<p><span class="chip">registry: hopfield · memory</span> <span class="chip">line 18</span></p>
+<p>Classical Hopfield network: binary (+1/-1) patterns stored with the Hebbian rule and
+recalled by iterating sign(W x). Reliable capacity is about 0.14 * n_units.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(seed)</code></td><td class="num">22</td><td></td></tr><tr><td><code>fit(patterns)</code></td><td class="num">25</td><td></td></tr><tr><td><code>energy(x)</code></td><td class="num">32</td><td></td></tr><tr><td><code>recall(x, steps, asynchronous)</code></td><td class="num">36</td><td></td></tr></table>
+<h3 id="ModernHopfield">ModernHopfield</h3>
+<p><span class="chip">registry: modern_hopfield · memory</span> <span class="chip">line 56</span></p>
+<p>Modern (dense-associative) Hopfield network: retrieval is softmax attention over the
+stored patterns, xi &lt;- X^T softmax(beta X xi). Capacity grows exponentially in dimension.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(beta)</code></td><td class="num">60</td><td></td></tr><tr><td><code>fit(patterns)</code></td><td class="num">63</td><td></td></tr><tr><td><code>recall(query, steps)</code></td><td class="num">68</td><td></td></tr></table>
+<h3 id="AssociativeMemory">AssociativeMemory</h3>
+<p><span class="chip">registry: associative_memory · memory</span> <span class="chip">line 83</span></p>
+<p>Hetero-associative memory (key -&gt; value) with Hebbian outer-product storage, or
+pseudo-inverse storage (rule=&#x27;pinv&#x27;) which is exact for linearly independent keys.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(rule)</code></td><td class="num">87</td><td></td></tr><tr><td><code>fit(keys, values)</code></td><td class="num">92</td><td></td></tr><tr><td><code>recall(keys)</code></td><td class="num">97</td><td></td></tr></table>
+<h3 id="ContentAddressableMemory">ContentAddressableMemory</h3>
+<p><span class="chip">registry: content_addressable_memory · memory</span> <span class="chip">line 104</span></p>
+<p>Key-value store read by cosine similarity: top-k entries, softmax-weighted.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(temperature)</code></td><td class="num">107</td><td></td></tr><tr><td><code>write(keys, values)</code></td><td class="num">110</td><td></td></tr><tr><td><code>read(query, k)</code></td><td class="num">116</td><td></td></tr></table>
+<h3 id="ProductKeyMemory">ProductKeyMemory</h3>
+<p><span class="chip">line 129</span> <span class="chip">extends nn.Module</span></p>
+<p>Product-key memory (Lample et al., 2019): n_keys**2 memory slots are addressed with
+two sets of n_keys sub-keys, so a query is matched in O(n_keys) instead of O(n_keys**2).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d, n_keys, topk, d_value)</code></td><td class="num">133</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">143</td><td></td></tr></table>
+<h3 id="PKMNet">PKMNet</h3>
+<p><span class="chip">line 154</span> <span class="chip">extends nn.Module</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, d_out, width, n_keys, topk)</code></td><td class="num">155</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">160</td><td></td></tr></table>
+<h3 id="ProductKeyMemoryNet">ProductKeyMemoryNet</h3>
+<p><span class="chip">registry: product_key_memory · vector</span> <span class="chip">line 166</span> <span class="chip">extends BaseModel</span></p>
+<p>MLP with a large sparse product-key memory layer between input and head.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(width, n_keys, topk, **kw)</code></td><td class="num">168</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">172</td><td></td></tr></table>
+<h3 id="MemN2N">MemN2N</h3>
+<p><span class="chip">line 177</span> <span class="chip">extends nn.Module</span></p>
+<p>End-to-end memory network. Input (B, S+1, d): S memory slots followed by the query.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, hidden, d_out, hops)</code></td><td class="num">180</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">185</td><td></td></tr></table>
+<h3 id="KVMemN">KVMemN</h3>
+<p><span class="chip">line 193</span> <span class="chip">extends nn.Module</span></p>
+<p>Key-value memory network: each slot is [key | value]; addressing uses keys, reading
+uses values, and the query is refined by a separate matrix on every hop.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, d_key, hidden, d_out, hops)</code></td><td class="num">197</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">205</td><td></td></tr></table>
+<h3 id="MemoryNetwork">MemoryNetwork</h3>
+<p><span class="chip">registry: memory_network · memory</span> <span class="chip">line 215</span> <span class="chip">extends SequenceModel</span></p>
+<p>X is (n, S+1, d): S memory slots, then the query as the last row.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, hops, **kw)</code></td><td class="num">217</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">221</td><td></td></tr></table>
+<h3 id="KeyValueMemoryNetwork">KeyValueMemoryNetwork</h3>
+<p><span class="chip">registry: kv_memory_network · memory</span> <span class="chip">line 226</span> <span class="chip">extends SequenceModel</span></p>
+<p>Like MemoryNetwork, but each row is [key (d_key dims) | value]; the query row uses
+its first d_key dims.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_key, hidden, hops, **kw)</code></td><td class="num">229</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">233</td><td></td></tr></table>
+<h3 id="NTMNet">NTMNet</h3>
+<p><span class="chip">line 242</span> <span class="chip">extends nn.Module</span></p>
+<p>Neural Turing Machine: LSTM controller, content + location addressing
+(interpolation, 3-way circular shift, sharpening), erase/add writes.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, d_out, hidden, n_slots, slot_size, readout)</code></td><td class="num">246</td><td></td></tr><tr><td><code>address(mem, w_prev, p)</code></td><td class="num">256</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">267</td><td></td></tr></table>
+<h3 id="DNCNet">DNCNet</h3>
+<p><span class="chip">line 286</span> <span class="chip">extends nn.Module</span></p>
+<p>Differentiable Neural Computer: usage-based allocation, a temporal link matrix that
+records write order, and read heads that mix content, forward and backward addressing.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, d_out, hidden, n_slots, slot_size, n_reads, readout)</code></td><td class="num">290</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">298</td><td></td></tr></table>
+<h3 id="NeuralTuringMachine">NeuralTuringMachine</h3>
+<p><span class="chip">registry: ntm · memory</span> <span class="chip">line 341</span> <span class="chip">extends SequenceModel</span></p>
+<p>Neural Turing Machine: an LSTM controller with an external memory addressed by content and location.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, n_slots, slot_size, **kw)</code></td><td class="num">343</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">347</td><td></td></tr></table>
+<h3 id="DifferentiableNeuralComputer">DifferentiableNeuralComputer</h3>
+<p><span class="chip">registry: dnc · memory</span> <span class="chip">line 352</span> <span class="chip">extends SequenceModel</span></p>
+<p>Differentiable Neural Computer: external memory with usage-based allocation and a temporal link matrix.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, n_slots, slot_size, n_reads, **kw)</code></td><td class="num">354</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">358</td><td></td></tr></table>
+<h2>Functions</h2>
+<table><tr><th>Function</th><th>Line</th><th>What it does</th></tr><tr><td><code>cosine_sim(mem, key)</code></td><td class="num">238</td><td></td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

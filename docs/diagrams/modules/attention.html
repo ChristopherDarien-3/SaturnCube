@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/attention.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/attention.py</h1>
+<p class="meta">733 lines · 29 classes · 8 functions · 56 methods</p>
+<div class="card doc"><pre>Attention and Transformer family (A3).</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.attention&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    I_saturncube_base[&quot;base&quot;]:::imported
+    I_saturncube_sequence[&quot;sequence&quot;]:::imported
+    X_math[&quot;math&quot;]:::ext
+    X_numpy[&quot;numpy&quot;]:::ext
+    X_torch[&quot;torch&quot;]:::ext
+  end
+  M ==&gt; I_saturncube_base
+  M ==&gt; I_saturncube_sequence
+  M -.-&gt; X_math
+  M -.-&gt; X_numpy
+  M -.-&gt; X_torch
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    C_RMSNorm[&quot;RMSNorm&lt;br/&gt;2 methods&quot;]:::cls
+    C_SwiGLU[&quot;SwiGLU&lt;br/&gt;1 methods&quot;]:::cls
+    C_MultiHeadAttention[&quot;MultiHeadAttention&lt;br/&gt;2 methods&quot;]:::cls
+    C_LinearAttention[&quot;LinearAttention&lt;br/&gt;4 methods&quot;]:::cls
+    C_TransformerLayer[&quot;TransformerLayer&lt;br/&gt;2 methods&quot;]:::cls
+    C_TransformerCore[&quot;TransformerCore&lt;br/&gt;5 methods&quot;]:::cls
+    C_UniversalCore[&quot;UniversalCore&lt;br/&gt;2 methods&quot;]:::cls
+    C_MemoryCore[&quot;MemoryCore&lt;br/&gt;2 methods&quot;]:::cls
+    C_PerceiverCore[&quot;PerceiverCore&lt;br/&gt;3 methods&quot;]:::cls
+    C_HybridCore[&quot;HybridCore&lt;br/&gt;2 methods&quot;]:::cls
+    C_RecurrentAttentionCore[&quot;RecurrentAttentionCore&lt;br/&gt;2 methods&quot;]:::cls
+    C__AttnModel[&quot;_AttnModel&lt;br/&gt;2 methods&quot;]:::cls
+    C_TransformerEncoder[&quot;TransformerEncoder&lt;br/&gt;transformer_encoder · sequence&quot;]:::cls
+    C_TransformerDecoder[&quot;TransformerDecoder&lt;br/&gt;transformer_decoder · sequence&quot;]:::cls
+    C_LinearAttentionTransformer[&quot;LinearAttentionTransformer&lt;br/&gt;linear_attention · sequence&quot;]:::cls
+    C_LocalAttentionTransformer[&quot;LocalAttentionTransformer&lt;br/&gt;local_attention · sequence&lt;br/&gt;1 methods&quot;]:::cls
+    C_SparseAttentionTransformer[&quot;SparseAttentionTransformer&lt;br/&gt;sparse_attention · sequence&lt;br/&gt;1 methods&quot;]:::cls
+    C_MultiQueryTransformer[&quot;MultiQueryTransformer&lt;br/&gt;multi_query · sequence&quot;]:::cls
+    C_GroupedQueryTransformer[&quot;GroupedQueryTransformer&lt;br/&gt;grouped_query · sequence&quot;]:::cls
+    C__OwnCore[&quot;_OwnCore&lt;br/&gt;1 methods&quot;]:::cls
+    C_UniversalTransformer[&quot;UniversalTransformer&lt;br/&gt;universal_transformer · sequence&lt;br/&gt;2 methods&quot;]:::cls
+    C_MemoryAugmentedTransformer[&quot;MemoryAugmentedTransformer&lt;br/&gt;memory_transformer · sequence&lt;br/&gt;4 methods&quot;]:::cls
+    C_Perceiver[&quot;Perceiver&lt;br/&gt;perceiver · sequence&lt;br/&gt;2 methods&quot;]:::cls
+    C_SSMAttentionHybrid[&quot;SSMAttentionHybrid&lt;br/&gt;ssm_attention_hybrid · sequence&lt;br/&gt;1 methods&quot;]:::cls
+    C_RecurrentAttention[&quot;RecurrentAttention&lt;br/&gt;recurrent_attention · sequence&lt;br/&gt;2 methods&quot;]:::cls
+    C_RetrievalNet[&quot;RetrievalNet&lt;br/&gt;2 methods&quot;]:::cls
+    C_RetrievalAugmented[&quot;RetrievalAugmented&lt;br/&gt;retrieval_augmented · sequence&lt;br/&gt;2 methods&quot;]:::cls
+    C_Seq2SeqNet[&quot;Seq2SeqNet&lt;br/&gt;3 methods&quot;]:::cls
+    C_EncoderDecoderTransformer[&quot;EncoderDecoderTransformer&lt;br/&gt;encoder_decoder · sequence&lt;br/&gt;6 methods&quot;]:::cls
+    F_sinusoid[&quot;sinusoid()&quot;]:::fn
+    F_norm_layer[&quot;norm_layer()&quot;]:::fn
+    F_apply_rope[&quot;apply_rope()&quot;]:::fn
+    F_flex_mask_mod[&quot;flex_mask_mod()&quot;]:::fn
+    F_flex_block_mask[&quot;flex_block_mask()&quot;]:::fn
+    F_alibi_bias[&quot;alibi_bias()&quot;]:::fn
+    F_make_mask[&quot;make_mask()&quot;]:::fn
+    F_make_cached_mask[&quot;make_cached_mask()&quot;]:::fn
+  end
+  C_RMSNorm --&gt;|extends| E_nn_Module
+  C_SwiGLU --&gt;|extends| E_nn_Module
+  C_MultiHeadAttention --&gt;|extends| E_nn_Module
+  C_LinearAttention --&gt;|extends| E_nn_Module
+  C_TransformerLayer --&gt;|extends| E_nn_Module
+  I_saturncube_sequence --&gt;|&quot;provides Core&quot;| C_TransformerCore
+  I_saturncube_sequence --&gt;|&quot;provides Core&quot;| C_UniversalCore
+  I_saturncube_sequence --&gt;|&quot;provides Core&quot;| C_MemoryCore
+  I_saturncube_sequence --&gt;|&quot;provides Core&quot;| C_PerceiverCore
+  I_saturncube_sequence --&gt;|&quot;provides Core&quot;| C_HybridCore
+  I_saturncube_sequence --&gt;|&quot;provides Core&quot;| C_RecurrentAttentionCore
+  I_saturncube_sequence --&gt;|&quot;provides _CoreModel&quot;| C__AttnModel
+  C__AttnModel --&gt;|extends| C_TransformerEncoder
+  C__AttnModel --&gt;|extends| C_TransformerDecoder
+  C__AttnModel --&gt;|extends| C_LinearAttentionTransformer
+  C__AttnModel --&gt;|extends| C_LocalAttentionTransformer
+  C__AttnModel --&gt;|extends| C_SparseAttentionTransformer
+  C__AttnModel --&gt;|extends| C_MultiQueryTransformer
+  C__AttnModel --&gt;|extends| C_GroupedQueryTransformer
+  I_saturncube_sequence --&gt;|&quot;provides _CoreModel&quot;| C__OwnCore
+  C__OwnCore --&gt;|extends| C_UniversalTransformer
+  C__OwnCore --&gt;|extends| C_MemoryAugmentedTransformer
+  C__OwnCore --&gt;|extends| C_Perceiver
+  C__OwnCore --&gt;|extends| C_SSMAttentionHybrid
+  C__OwnCore --&gt;|extends| C_RecurrentAttention
+  C_RetrievalNet --&gt;|extends| E_nn_Module
+  I_saturncube_sequence --&gt;|&quot;provides SequenceModel&quot;| C_RetrievalAugmented
+  C_Seq2SeqNet --&gt;|extends| E_nn_Module
+  I_saturncube_sequence --&gt;|&quot;provides SequenceModel&quot;| C_EncoderDecoderTransformer
+  E_nn_Module[&quot;nn.Module&quot;]:::ext
+  C_MultiHeadAttention -.-&gt;|&quot;uses&quot;| F_apply_rope
+  C_TransformerLayer -.-&gt;|&quot;uses&quot;| C_LinearAttention
+  C_TransformerLayer -.-&gt;|&quot;uses&quot;| C_MultiHeadAttention
+  C_TransformerLayer -.-&gt;|&quot;uses&quot;| C_SwiGLU
+  C_TransformerLayer -.-&gt;|&quot;uses&quot;| F_alibi_bias
+  C_TransformerLayer -.-&gt;|&quot;uses&quot;| F_flex_block_mask
+  C_TransformerLayer -.-&gt;|&quot;uses&quot;| F_make_cached_mask
+  C_TransformerLayer -.-&gt;|&quot;uses&quot;| F_make_mask
+  C_TransformerLayer -.-&gt;|&quot;uses&quot;| F_norm_layer
+  C_TransformerCore -.-&gt;|&quot;uses&quot;| C_TransformerLayer
+  C_TransformerCore -.-&gt;|&quot;uses&quot;| F_norm_layer
+  C_TransformerCore -.-&gt;|&quot;uses&quot;| F_sinusoid
+  C_UniversalCore -.-&gt;|&quot;uses&quot;| C_TransformerLayer
+  C_UniversalCore -.-&gt;|&quot;uses&quot;| F_sinusoid
+  C_MemoryCore -.-&gt;|&quot;uses&quot;| C_TransformerLayer
+  C_MemoryCore -.-&gt;|&quot;uses&quot;| F_make_mask
+  C_MemoryCore -.-&gt;|&quot;uses&quot;| F_sinusoid
+  C_PerceiverCore -.-&gt;|&quot;uses&quot;| C_MultiHeadAttention
+  C_PerceiverCore -.-&gt;|&quot;uses&quot;| C_TransformerLayer
+  C_PerceiverCore -.-&gt;|&quot;uses&quot;| F_sinusoid
+  C_HybridCore -.-&gt;|&quot;uses&quot;| C_TransformerLayer
+  C_RecurrentAttentionCore -.-&gt;|&quot;uses&quot;| C_MultiHeadAttention
+  C_RecurrentAttentionCore -.-&gt;|&quot;uses&quot;| F_sinusoid
+  C__AttnModel -.-&gt;|&quot;uses&quot;| C_TransformerCore
+  C_UniversalTransformer -.-&gt;|&quot;uses&quot;| C_UniversalCore
+  C_MemoryAugmentedTransformer -.-&gt;|&quot;uses&quot;| C_MemoryCore
+  C_Perceiver -.-&gt;|&quot;uses&quot;| C_PerceiverCore
+  C_SSMAttentionHybrid -.-&gt;|&quot;uses&quot;| C_HybridCore
+  C_RecurrentAttention -.-&gt;|&quot;uses&quot;| C_RecurrentAttentionCore
+  C_RetrievalNet -.-&gt;|&quot;uses&quot;| C_MultiHeadAttention
+  C_RetrievalAugmented -.-&gt;|&quot;uses&quot;| C_RetrievalNet
+  C_Seq2SeqNet -.-&gt;|&quot;uses&quot;| C_TransformerCore
+  C_Seq2SeqNet -.-&gt;|&quot;uses&quot;| C_TransformerLayer
+  C_Seq2SeqNet -.-&gt;|&quot;uses&quot;| F_sinusoid
+  C_EncoderDecoderTransformer -.-&gt;|&quot;uses&quot;| C_Seq2SeqNet
+  F_norm_layer -.-&gt;|&quot;uses&quot;| C_RMSNorm
+  F_flex_block_mask -.-&gt;|&quot;uses&quot;| F_flex_mask_mod
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td>math</td><td>-</td></tr><tr><td>numpy</td><td>-</td></tr><tr><td><a href="../modules/base.html">saturncube.base</a></td><td><code>register</code></td></tr><tr><td><a href="../modules/sequence.html">saturncube.sequence</a></td><td><code>Core</code>, <code>MambaBlock</code>, <code>SeqNet</code>, <code>SequenceModel</code>, <code>_CoreModel</code></td></tr><tr><td>torch</td><td>-</td></tr></table>
+
+<h2>Classes</h2>
+<h3 id="RMSNorm">RMSNorm</h3>
+<p><span class="chip">line 24</span> <span class="chip">extends nn.Module</span></p>
+<p>Root-mean-square normalisation (Zhang &amp; Sennrich, 2019): x / rms(x) * weight. No mean subtraction, no bias.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d, eps)</code></td><td class="num">27</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">31</td><td></td></tr></table>
+<h3 id="SwiGLU">SwiGLU</h3>
+<p><span class="chip">line 44</span> <span class="chip">extends nn.Module</span></p>
+<p>SwiGLU activation: split the last axis in two and return silu(first) * second.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>forward(x)</code></td><td class="num">47</td><td></td></tr></table>
+<h3 id="MultiHeadAttention">MultiHeadAttention</h3>
+<p><span class="chip">line 146</span> <span class="chip">extends nn.Module</span></p>
+<p>Multi-head (n_kv_heads=n_heads), multi-query (1) or grouped-query (1 &lt; g &lt; heads)
+attention. Pass `context` for cross-attention.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d, n_heads, n_kv_heads)</code></td><td class="num">150</td><td></td></tr><tr><td><code>forward(x, context, mask, is_causal, past, return_kv, rope, offset, flex_mask)</code></td><td class="num">159</td><td>`past=(k, v)` continues an earlier call (a KV cache for causal decoding); `return_kv=True` also returns the
+concatenated `(k, v)` so the next call can continue from them. The mask then covers the new rows against the
+cached columns (see make_cached_mask). rope=True rotates queries and new keys by their position, starting at
+`offset` (the cached length), so the cache stays valid. flex_mask (from flex_block_mask) runs the attention
+through torch&#x27;s FlexAttention instead of the dense-mask path; do not pass both a mask and flex_mask.</td></tr></table>
+<h3 id="LinearAttention">LinearAttention</h3>
+<p><span class="chip">line 191</span> <span class="chip">extends nn.Module</span></p>
+<p>Linear attention (Katharopoulos et al.): softmax replaced by a positive feature map,
+so cost is linear in sequence length. causal=True keeps running sums and is computed in chunks of `chunk`
+positions: inside a chunk with a small (chunk x chunk) product, across chunks with a running (head x head) state.
+Memory is O(chunk^2 + head^2) per step of the scan instead of O(T * head^2), and the state can be carried:
+forward(x, state=state, return_state=True) and step(x, state) process new tokens without recomputing the prefix
+(the state is the pair (S, z) of running sums; None starts from empty).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d, n_heads, causal, chunk)</code></td><td class="num">203</td><td></td></tr><tr><td><code>init_state(batch, device)</code></td><td class="num">210</td><td>An empty state for `batch` sequences.</td></tr><tr><td><code>forward(x, context, mask, state, return_state)</code></td><td class="num">215</td><td></td></tr><tr><td><code>step(x, state)</code></td><td class="num">239</td><td>Process new tokens x (batch, steps, d) given the running state; returns (output, new_state).</td></tr></table>
+<h3 id="TransformerLayer">TransformerLayer</h3>
+<p><span class="chip">line 244</span> <span class="chip">extends nn.Module</span></p>
+<p>Pre-norm layer: self-attention (full / local / sparse / linear), optional
+cross-attention to `context`, feed-forward. pos says how positions are encoded: &#x27;sinusoid&#x27; (added by the core),
+&#x27;rope&#x27; or &#x27;alibi&#x27; (applied here), or &#x27;none&#x27;. norm is &#x27;layernorm&#x27; or &#x27;rmsnorm&#x27;; ff is &#x27;gelu&#x27; or &#x27;swiglu&#x27;.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d, n_heads, n_kv_heads, ff_mult, attention, window, stride, causal, cross, dropout, pos, norm, ff, flex)</code></td><td class="num">249</td><td></td></tr><tr><td><code>forward(x, context, mask, state, return_state)</code></td><td class="num">271</td><td></td></tr></table>
+<h3 id="TransformerCore">TransformerCore</h3>
+<p><span class="chip">line 316</span> <span class="chip">extends Core</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d, n_layers, n_heads, n_kv_heads, attention, window, stride, causal, dropout, pos, norm, ff, flex)</code></td><td class="num">317</td><td></td></tr><tr><td><code>_positions(x, offset)</code></td><td class="num">324</td><td>Add sinusoidal encodings when pos=&#x27;sinusoid&#x27;; RoPE, ALiBi and &#x27;none&#x27; are handled inside the layers.</td></tr><tr><td><code>forward(x)</code></td><td class="num">328</td><td></td></tr><tr><td><code>supports_stream()</code></td><td class="num">335</td><td>True when every layer is causal: causal linear attention carries its running state, and causal softmax
+attention (full, local or sparse) carries its keys and values. Then stream() continues without the prefix.</td></tr><tr><td><code>stream(x, state)</code></td><td class="num">340</td><td>Process new positions x (batch, steps, d) continuing from `state` (None starts fresh). Returns (output, new_state);
+the state holds each layer&#x27;s running state (linear-attention sums, or a causal softmax layer&#x27;s keys and values)
+and the number of positions seen, so position encodings continue.</td></tr></table>
+<h3 id="UniversalCore">UniversalCore</h3>
+<p><span class="chip">line 356</span> <span class="chip">extends Core</span></p>
+<p>Universal Transformer: one layer applied repeatedly (shared weights, depth recurrence)
+with a per-step embedding. Fixed number of steps (no adaptive halting).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d, n_steps, n_heads, causal)</code></td><td class="num">360</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">366</td><td></td></tr></table>
+<h3 id="MemoryCore">MemoryCore</h3>
+<p><span class="chip">line 373</span> <span class="chip">extends Core</span></p>
+<p>Memory-augmented Transformer: learned memory slots are prepended and take part in attention in every layer,
+giving the model a scratchpad. The slots can persist between calls: forward(..., memory=..., return_memory=True)
+reads the given slots and returns their updated version (what the layers made of them, after seeing x), and
+MemoryAugmentedTransformer.write_memory() stores that on the model for later calls (reset_memory() clears it).
+Without an explicit memory every call starts from the learned slots, so predict() stays pure.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d, n_mem, n_layers, n_heads, causal)</code></td><td class="num">380</td><td></td></tr><tr><td><code>forward(x, memory, return_memory)</code></td><td class="num">387</td><td></td></tr></table>
+<h3 id="PerceiverCore">PerceiverCore</h3>
+<p><span class="chip">line 409</span> <span class="chip">extends Core</span></p>
+<p>Perceiver: a small latent array cross-attends to the (possibly long) input, then
+processes it with self-attention. Cost does not grow quadratically with input length.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d, n_latents, n_layers, n_heads)</code></td><td class="num">414</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">422</td><td></td></tr><tr><td><code>pool(y, mode)</code></td><td class="num">431</td><td></td></tr></table>
+<h3 id="HybridCore">HybridCore</h3>
+<p><span class="chip">line 435</span> <span class="chip">extends Core</span></p>
+<p>State-space / attention hybrid: Mamba-style blocks alternate with attention layers.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d, n_layers, n_heads, state_dim, causal)</code></td><td class="num">438</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">445</td><td></td></tr></table>
+<h3 id="RecurrentAttentionCore">RecurrentAttentionCore</h3>
+<p><span class="chip">line 451</span> <span class="chip">extends Core</span></p>
+<p>Recurrent attention: a GRU controller repeatedly queries the whole input
+(&#x27;glimpses&#x27;), reading a context vector each step.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d, n_glimpses, n_heads)</code></td><td class="num">456</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">461</td><td></td></tr></table>
+<h3 id="_AttnModel">_AttnModel</h3>
+<p><span class="chip">line 471</span> <span class="chip">extends _CoreModel</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, n_layers, n_heads, n_kv_heads, window, stride, causal, dropout, pos, norm, ff, flex, **kw)</code></td><td class="num">474</td><td></td></tr><tr><td><code>make_core()</code></td><td class="num">484</td><td></td></tr></table>
+<h3 id="TransformerEncoder">TransformerEncoder</h3>
+<p><span class="chip">registry: transformer_encoder · sequence</span> <span class="chip">line 490</span> <span class="chip">extends _AttnModel</span></p>
+<p>Transformer encoder: bidirectional self-attention with a mean-pooled readout over the sequence.</p>
+<h3 id="TransformerDecoder">TransformerDecoder</h3>
+<p><span class="chip">registry: transformer_decoder · sequence</span> <span class="chip">line 496</span> <span class="chip">extends _AttnModel</span></p>
+<p>Causal Transformer; use fit(tokens) with vocab_size for language modelling.</p>
+<h3 id="LinearAttentionTransformer">LinearAttentionTransformer</h3>
+<p><span class="chip">registry: linear_attention · sequence</span> <span class="chip">line 502</span> <span class="chip">extends _AttnModel</span></p>
+<p>Transformer with linear attention (positive feature map instead of softmax), linear in sequence length.</p>
+<h3 id="LocalAttentionTransformer">LocalAttentionTransformer</h3>
+<p><span class="chip">registry: local_attention · sequence</span> <span class="chip">line 508</span> <span class="chip">extends _AttnModel</span></p>
+<p>Transformer whose attention is restricted to a local window (`window`).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(window, **kw)</code></td><td class="num">512</td><td></td></tr></table>
+<h3 id="SparseAttentionTransformer">SparseAttentionTransformer</h3>
+<p><span class="chip">registry: sparse_attention · sequence</span> <span class="chip">line 517</span> <span class="chip">extends _AttnModel</span></p>
+<p>Transformer with sparse attention: a local window plus every `stride`-th position.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(window, stride, **kw)</code></td><td class="num">521</td><td></td></tr></table>
+<h3 id="MultiQueryTransformer">MultiQueryTransformer</h3>
+<p><span class="chip">registry: multi_query · sequence</span> <span class="chip">line 526</span> <span class="chip">extends _AttnModel</span></p>
+<p>Transformer with multi-query attention: all query heads share one key/value head.</p>
+<h3 id="GroupedQueryTransformer">GroupedQueryTransformer</h3>
+<p><span class="chip">registry: grouped_query · sequence</span> <span class="chip">line 532</span> <span class="chip">extends _AttnModel</span></p>
+<p>Transformer with grouped-query attention: query heads share `n_kv_heads` key/value heads (2 by default).</p>
+<h3 id="_OwnCore">_OwnCore</h3>
+<p><span class="chip">line 537</span> <span class="chip">extends _CoreModel</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, n_layers, n_heads, causal, **kw)</code></td><td class="num">538</td><td></td></tr></table>
+<h3 id="UniversalTransformer">UniversalTransformer</h3>
+<p><span class="chip">registry: universal_transformer · sequence</span> <span class="chip">line 545</span> <span class="chip">extends _OwnCore</span></p>
+<p>Universal Transformer: one shared layer applied repeatedly (`n_steps`).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(n_steps, **kw)</code></td><td class="num">547</td><td></td></tr><tr><td><code>make_core()</code></td><td class="num">551</td><td></td></tr></table>
+<h3 id="MemoryAugmentedTransformer">MemoryAugmentedTransformer</h3>
+<p><span class="chip">registry: memory_transformer · sequence</span> <span class="chip">line 556</span> <span class="chip">extends _OwnCore</span></p>
+<p>Memory-augmented Transformer: learned memory slots (`n_memory`) take part in attention. After fit, write_memory(X)
+stores the slots updated by X on the model, so later predictions read them; reset_memory() goes back to the
+learned ones (the written memory lives in the session only, not in save files).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(n_memory, **kw)</code></td><td class="num">560</td><td></td></tr><tr><td><code>make_core()</code></td><td class="num">564</td><td></td></tr><tr><td><code>write_memory(X)</code></td><td class="num">567</td><td>Fold X into the persistent memory slots (they are read by every later call). Returns self.</td></tr><tr><td><code>reset_memory()</code></td><td class="num">578</td><td>Drop the written memory; the model reads its learned slots again. Returns self.</td></tr></table>
+<h3 id="Perceiver">Perceiver</h3>
+<p><span class="chip">registry: perceiver · sequence</span> <span class="chip">line 586</span> <span class="chip">extends _OwnCore</span></p>
+<p>Perceiver: a small latent array (`n_latents`) cross-attends to the input.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(n_latents, **kw)</code></td><td class="num">588</td><td></td></tr><tr><td><code>make_core()</code></td><td class="num">592</td><td></td></tr></table>
+<h3 id="SSMAttentionHybrid">SSMAttentionHybrid</h3>
+<p><span class="chip">registry: ssm_attention_hybrid · sequence</span> <span class="chip">line 597</span> <span class="chip">extends _OwnCore</span></p>
+<p>Hybrid of Mamba-style state-space blocks and attention layers.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>make_core()</code></td><td class="num">599</td><td></td></tr></table>
+<h3 id="RecurrentAttention">RecurrentAttention</h3>
+<p><span class="chip">registry: recurrent_attention · sequence</span> <span class="chip">line 604</span> <span class="chip">extends _OwnCore</span></p>
+<p>Recurrent attention: a GRU controller repeatedly queries the whole input (`n_glimpses`).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(n_glimpses, **kw)</code></td><td class="num">606</td><td></td></tr><tr><td><code>make_core()</code></td><td class="num">610</td><td></td></tr></table>
+<h3 id="RetrievalNet">RetrievalNet</h3>
+<p><span class="chip">line 615</span> <span class="chip">extends nn.Module</span></p>
+<p>The input sequence (mean-pooled) is a query into an external key/value knowledge
+base; the entries are retrieved by cosine similarity and read by cross-attention.
+With soft_topk the weights are a softmax over every entry (so keys receive gradients)
+instead of the hard top-k indices; trainable_keys / trainable_values make the base
+itself learnable instead of fixed.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, hidden, d_out, keys, values, k, n_heads, trainable_keys, trainable_values, soft_topk, temperature)</code></td><td class="num">622</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">642</td><td></td></tr></table>
+<h3 id="RetrievalAugmented">RetrievalAugmented</h3>
+<p><span class="chip">registry: retrieval_augmented · sequence</span> <span class="chip">line 656</span> <span class="chip">extends SequenceModel</span></p>
+<p>Retrieval-augmented model. `knowledge=(keys, values)`: keys (M, d_in) live in the same
+space as the (unnormalised) input features, values (M, d_v) are what the model may read.
+soft_topk=True replaces the hard top-k with softmax weights over all entries and
+trainable_keys / trainable_values let training move the knowledge base itself.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(knowledge, hidden, k, n_heads, trainable_keys, trainable_values, soft_topk, temperature, **kw)</code></td><td class="num">661</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">671</td><td></td></tr></table>
+<h3 id="Seq2SeqNet">Seq2SeqNet</h3>
+<p><span class="chip">line 678</span> <span class="chip">extends nn.Module</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(vocab, d, n_layers, n_heads)</code></td><td class="num">679</td><td></td></tr><tr><td><code>forward(src, tgt_in)</code></td><td class="num">686</td><td></td></tr><tr><td><code>decode(src, length)</code></td><td class="num">695</td><td></td></tr></table>
+<h3 id="EncoderDecoderTransformer">EncoderDecoderTransformer</h3>
+<p><span class="chip">registry: encoder_decoder · sequence</span> <span class="chip">line 703</span> <span class="chip">extends SequenceModel</span></p>
+<p>Sequence-to-sequence Transformer over integer tokens: fit(src, tgt), predict(src).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(vocab_size, hidden, n_layers, n_heads, **kw)</code></td><td class="num">705</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">709</td><td></td></tr><tr><td><code>fit(X, y, epochs, val_data)</code></td><td class="num">712</td><td></td></tr><tr><td><code>_train_batch(m, opt, xb, yb)</code></td><td class="num">718</td><td></td></tr><tr><td><code>predict(X)</code></td><td class="num">726</td><td></td></tr><tr><td><code>evaluate(X, y)</code></td><td class="num">731</td><td></td></tr></table>
+<h2>Functions</h2>
+<table><tr><th>Function</th><th>Line</th><th>What it does</th></tr><tr><td><code>sinusoid(T, d, device, offset)</code></td><td class="num">15</td><td>Sinusoidal position encodings for positions offset .. offset+T-1 (offset &gt; 0 when streaming).</td></tr><tr><td><code>norm_layer(kind, d)</code></td><td class="num">35</td><td>LayerNorm (the default) or RMSNorm by name.</td></tr><tr><td><code>apply_rope(x, offset, base)</code></td><td class="num">52</td><td>Rotary position embedding (Su et al., 2021) for (batch, heads, steps, head_dim), starting at `offset`.
+Rotates pairs of features by an angle proportional to the position, so a dot product depends on the distance only.</td></tr><tr><td><code>flex_mask_mod(causal, window, stride)</code></td><td class="num">69</td><td>The mask function FlexAttention takes: True where a query may attend to a key (same rules as make_mask).</td></tr><tr><td><code>flex_block_mask(T, causal, window, stride, device)</code></td><td class="num">82</td><td>A cached FlexAttention block mask for the same (T, T) pattern as make_mask. The blocks it can skip are
+what makes the cost sub-quadratic; torch.nn.attention.flex_attention is imported here, only when used.</td></tr><tr><td><code>alibi_bias(T, n_heads, device, seen)</code></td><td class="num">96</td><td>ALiBi additive attention bias (Press et al., 2022), shape (n_heads, T, seen + T): -slope * distance,
+with one geometrically spaced slope per head. Add it to the scores and -inf where attention is not allowed.</td></tr><tr><td><code>make_mask(T, causal, window, stride, device)</code></td><td class="num">108</td><td>Boolean (T, T) attention mask. **True means the query row may attend to the key column**
+(the convention of torch.nn.functional.scaled_dot_product_attention&#x27;s boolean `attn_mask`).
+window -&gt; a local band of +-window positions; stride -&gt; every stride-th position as well (sparse, Child et al.);
+causal -&gt; only positions at or before the query. The result is cached and shared: do not modify it in place.</td></tr><tr><td><code>make_cached_mask(T, seen, window, stride, device)</code></td><td class="num">131</td><td>Boolean (T, seen + T) mask for T new positions that continue a cached prefix of `seen` positions: row i is
+position seen+i and may attend to every column j &lt;= seen+i (causal), plus the `window` / `stride` links of
+make_mask when given. True = may attend. Not cached: the cached length changes at every decoding step.</td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

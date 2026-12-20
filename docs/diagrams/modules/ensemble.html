@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/ensemble.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/ensemble.py</h1>
+<p class="meta">153 lines · 1 classes · 1 functions · 14 methods</p>
+<div class="card doc"><pre>Seed ensembles: n copies of one model that differ only in their random seed, averaged.
+
+    ens = sc.SeedEnsemble(&quot;mlp&quot;, n=5, seed=0, epochs=40).fit(X_train, y_train, val_data=(X_val, y_val))
+    ens.predict_proba(X_test)        # mean of the five members&#x27; probabilities
+    ens.disagreement(X_test)         # per row: how much the members disagree (a cheap uncertainty signal)
+
+A single run of a small network is a noisy draw: different seeds give different test scores and often different
+predictions. Averaging probabilities removes much of that noise. For classifiers the log loss of the averaged
+probabilities can never be worse than the average of the members&#x27; log losses (Jensen&#x27;s inequality).</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.ensemble&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    I_saturncube_base[&quot;base&quot;]:::imported
+    I_saturncube_calibration[&quot;calibration&quot;]:::imported
+    X_inspect[&quot;inspect&quot;]:::ext
+    X_json[&quot;json&quot;]:::ext
+    X_numpy[&quot;numpy&quot;]:::ext
+  end
+  M ==&gt; I_saturncube_base
+  M ==&gt; I_saturncube_calibration
+  M -.-&gt; X_inspect
+  M -.-&gt; X_json
+  M -.-&gt; X_numpy
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    C_SeedEnsemble[&quot;SeedEnsemble&lt;br/&gt;seed_ensemble · wrapper&lt;br/&gt;14 methods&quot;]:::cls
+    F__member_seeds[&quot;_member_seeds()&quot;]:::fn
+  end
+  C_SeedEnsemble -.-&gt;|&quot;uses&quot;| F__member_seeds
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td>inspect</td><td>-</td></tr><tr><td>json</td><td>-</td></tr><tr><td>numpy</td><td>-</td></tr><tr><td><a href="../modules/base.html">saturncube.base</a></td><td><code>register</code>, <code>resolve_model</code></td></tr><tr><td><a href="../modules/calibration.html">saturncube.calibration</a></td><td><code>brier_score</code>, <code>expected_calibration_error</code>, <code>log_loss</code></td></tr></table>
+
+<h2>Classes</h2>
+<h3 id="SeedEnsemble">SeedEnsemble</h3>
+<p><span class="chip">registry: seed_ensemble · wrapper</span> <span class="chip">line 27</span></p>
+<p>Trains ``n`` copies of a model that differ only in their random seed and averages their predictions.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(model, n, seed, average, **model_kwargs)</code></td><td class="num">40</td><td></td></tr><tr><td><code>fit(X, y, epochs, val_data, **fit_kwargs)</code></td><td class="num">54</td><td></td></tr><tr><td><code>_need_fit()</code></td><td class="num">69</td><td></td></tr><tr><td><code>task()</code></td><td class="num">74</td><td></td></tr><tr><td><code>classes_()</code></td><td class="num">79</td><td></td></tr><tr><td><code>member_proba(X)</code></td><td class="num">84</td><td>Every member&#x27;s class probabilities: array (n_members, n_rows, n_classes).</td></tr><tr><td><code>member_predict(X)</code></td><td class="num">91</td><td>Every member&#x27;s prediction: array (n_members, n_rows[, outputs]); labels for classifiers.</td></tr><tr><td><code>predict_proba(X)</code></td><td class="num">96</td><td></td></tr><tr><td><code>predict(X)</code></td><td class="num">104</td><td></td></tr><tr><td><code>disagreement(X)</code></td><td class="num">110</td><td>One number per row. Classification: the root-mean-square, over classes, of the standard deviation across
+members of that class&#x27;s probability (0 when all members agree exactly). Regression: the standard deviation
+across members of the prediction (averaged over outputs if there are several). A high value marks rows where
+the answer depends on the seed.</td></tr><tr><td><code>evaluate(X, y)</code></td><td class="num">121</td><td></td></tr><tr><td><code>save(path)</code></td><td class="num">133</td><td>Members to ``path + &#x27;.member&lt;i&gt;&#x27;`` (members need save()) and the settings to ``path + &#x27;.ensemble.json&#x27;``.</td></tr><tr><td><code>load(path)</code></td><td class="num">145</td><td></td></tr><tr><td><code>__repr__()</code></td><td class="num">152</td><td></td></tr></table>
+<h2>Functions</h2>
+<table><tr><th>Function</th><th>Line</th><th>What it does</th></tr><tr><td><code>_member_seeds(seed, n)</code></td><td class="num">22</td><td></td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

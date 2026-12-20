@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activity - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html">SaturnCube code maps</a> <a href="index.html">All files</a> <a href="dfd.html">Data flow</a> <a href="activity.html">Activity</a> <a href="usecase.html">Use cases</a> <a href="classes.html">Classes</a></header>
+<main>
+<h1>Activity diagrams</h1>
+<p>The steps of the main workflows, with the decisions the code actually makes.</p>
+<h2>Train and evaluate a model</h2>
+<p>The everyday loop, including what happens when training diverges.</p>
+<div class="diagram"><pre class="mermaid">
+flowchart TD
+  A((start)) --&gt; B[&quot;Load or prepare X, y&quot;]
+  B --&gt; C[&quot;Pick a model: sc.MLP(...) or sc.create(name)&quot;]
+  C --&gt; D[&quot;fit(X, y)&quot;]
+  D --&gt; E{&quot;TrainingDivergedError?&quot;}
+  E --&gt;|&quot;yes&quot;| F[&quot;Lower lr, set clip_grad_norm, inspect the inputs&quot;]
+  F --&gt; D
+  E --&gt;|&quot;no&quot;| G[&quot;predict / evaluate on held-out rows&quot;]
+  G --&gt; H{&quot;Compare more models?&quot;}
+  H --&gt;|&quot;yes&quot;| C
+  H --&gt;|&quot;no&quot;| I[&quot;benchmark(models, X, y) for paired differences&quot;]
+  I --&gt; J[&quot;save(path), keep the report&quot;]
+  J --&gt; K((end))
+</pre></div>
+
+<h2>Inside BaseModel.fit</h2>
+<p>The real control flow of base.py, read from the code.</p>
+<div class="diagram"><pre class="mermaid">
+flowchart TD
+  S((start)) --&gt; E1{&quot;X empty?&quot;}
+  E1 --&gt;|&quot;yes&quot;| ERR[&quot;ValueError: at least one training row&quot;]
+  E1 --&gt;|&quot;no&quot;| B1{&quot;network built?&quot;}
+  B1 --&gt;|&quot;no&quot;| INIT[&quot;_init: infer task, classes, build module, optimizer&quot;]
+  B1 --&gt;|&quot;yes&quot;| N
+  INIT --&gt; N[&quot;_norm(X), _encode(y): also for val_data&quot;]
+  N --&gt; CB[&quot;callbacks on_train_begin&quot;]
+  CB --&gt; F[&quot;_fit&quot;]
+  F --&gt; PAT[&quot;patience; hold out val_split if validation is needed&quot;]
+  PAT --&gt; OPT[&quot;make_optimizer&quot;]
+  OPT --&gt; EP{&quot;epoch left?&quot;}
+  EP --&gt;|&quot;yes&quot;| SH[&quot;shuffle rows, cut into batches&quot;]
+  SH --&gt; BA{&quot;batch left?&quot;}
+  BA --&gt;|&quot;yes&quot;| TB[&quot;_train_batch: strategies, forward, loss + aux + penalties, backward, record and clip grads, step&quot;]
+  TB --&gt; FIN{&quot;loss finite?&quot;}
+  FIN --&gt;|&quot;no&quot;| DIV[&quot;record it, raise TrainingDivergedError&quot;]
+  FIN --&gt;|&quot;yes&quot;| BA
+  BA --&gt;|&quot;no&quot;| GG[&quot;_finish_epoch_grads, append the train loss&quot;]
+  GG --&gt; VL{&quot;validation data?&quot;}
+  VL --&gt;|&quot;yes&quot;| V[&quot;val loss; early stopping may save the best weights&quot;]
+  VL --&gt;|&quot;no&quot;| CBE
+  V --&gt; CBE[&quot;callbacks on_epoch_end&quot;]
+  CBE --&gt; EP
+  EP --&gt;|&quot;no&quot;| REST[&quot;restore the best weights if saved&quot;]
+  REST --&gt; END((end))
+</pre></div>
+
+<h2>Compose an architecture</h2>
+<p>Building a stack of blocks and validating it before training.</p>
+<div class="diagram"><pre class="mermaid">
+flowchart TD
+  A((start)) --&gt; B[&quot;Pick blocks: sc.available_blocks()&quot;]
+  B --&gt; C[&quot;Define or register a block: sc.register_block&quot;]
+  C --&gt; D[&quot;sc.Architecture(blocks, hidden=...)&quot;]
+  D --&gt; E{&quot;validate=True?&quot;}
+  E --&gt;|&quot;yes&quot;| F[&quot;dry run: shapes, widths, causality, adapters&quot;]
+  E --&gt;|&quot;no&quot;| G
+  F --&gt; G[&quot;fit(X, y)&quot;]
+  G --&gt; H[&quot;summary() and evaluate&quot;]
+  H --&gt; I((end))
+</pre></div>
+
+<h2>Verify with Sentinel</h2>
+<p>What `saturncube-sentinel check` does and what its verdicts mean.</p>
+<div class="diagram"><pre class="mermaid">
+flowchart TD
+  A((start)) --&gt; B[&quot;Static checks: syntax, dependencies, portability, version&quot;]
+  B --&gt; C[&quot;Run the repository&#x27;s own tests in a subprocess&quot;]
+  C --&gt; D[&quot;Simulation scenarios in worker processes&quot;]
+  D --&gt; E{&quot;What ran?&quot;}
+  E --&gt;|&quot;all three stages and passed&quot;| V[&quot;VERIFIED&quot;]
+  E --&gt;|&quot;the requested stages passed&quot;| P[&quot;PASSED&quot;]
+  E --&gt;|&quot;a stage failed&quot;| F[&quot;FAILED&quot;]
+  E --&gt;|&quot;could not run&quot;| I[&quot;INCOMPLETE&quot;]
+  V --&gt; R[&quot;Report, always listing what was NOT verified&quot;]
+  P --&gt; R
+  F --&gt; R
+  I --&gt; R
+  R --&gt; Z((end))
+</pre></div>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

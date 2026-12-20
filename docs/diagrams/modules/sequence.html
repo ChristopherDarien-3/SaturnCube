@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/sequence.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/sequence.py</h1>
+<p class="meta">783 lines · 37 classes · 1 functions · 80 methods</p>
+<div class="card doc"><pre>Sequence family: recurrent, reservoir and state-space models (A2).
+
+Input is (n, T, d) floats, or (n, T) integer tokens when vocab_size is given. Targets:
+  * y per sequence (readout=&#x27;last&#x27; or &#x27;mean&#x27;)  -&gt; sequence classification / regression
+  * y per step     (readout=&#x27;all&#x27;)             -&gt; tagging
+  * y=None with vocab_size                     -&gt; next-token prediction (language modelling)</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.sequence&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    I_saturncube_base[&quot;base&quot;]:::imported
+    X_math[&quot;math&quot;]:::ext
+    X_numpy[&quot;numpy&quot;]:::ext
+    X_torch[&quot;torch&quot;]:::ext
+  end
+  M ==&gt; I_saturncube_base
+  M -.-&gt; X_math
+  M -.-&gt; X_numpy
+  M -.-&gt; X_torch
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    C_SequenceModel[&quot;SequenceModel&lt;br/&gt;10 methods&quot;]:::cls
+    C_Core[&quot;Core&lt;br/&gt;1 methods&quot;]:::cls
+    C_SeqNet[&quot;SeqNet&lt;br/&gt;4 methods&quot;]:::cls
+    C_RNNCore[&quot;RNNCore&lt;br/&gt;3 methods&quot;]:::cls
+    C_CTRNNCore[&quot;CTRNNCore&lt;br/&gt;2 methods&quot;]:::cls
+    C_NeuralSSMCore[&quot;NeuralSSMCore&lt;br/&gt;2 methods&quot;]:::cls
+    C_S4DLayer[&quot;S4DLayer&lt;br/&gt;3 methods&quot;]:::cls
+    C_S4Core[&quot;S4Core&lt;br/&gt;2 methods&quot;]:::cls
+    C_MambaBlock[&quot;MambaBlock&lt;br/&gt;2 methods&quot;]:::cls
+    C_MambaCore[&quot;MambaCore&lt;br/&gt;2 methods&quot;]:::cls
+    C_ConvBlock[&quot;ConvBlock&lt;br/&gt;2 methods&quot;]:::cls
+    C_ConvCore[&quot;ConvCore&lt;br/&gt;2 methods&quot;]:::cls
+    C_PlasticCore[&quot;PlasticCore&lt;br/&gt;2 methods&quot;]:::cls
+    C__CoreModel[&quot;_CoreModel&lt;br/&gt;2 methods&quot;]:::cls
+    C__Recurrent[&quot;_Recurrent&lt;br/&gt;2 methods&quot;]:::cls
+    C_SimpleRNN[&quot;SimpleRNN&lt;br/&gt;rnn · sequence&quot;]:::cls
+    C_ElmanNetwork[&quot;ElmanNetwork&lt;br/&gt;elman · sequence&quot;]:::cls
+    C_LSTM[&quot;LSTM&lt;br/&gt;lstm · sequence&quot;]:::cls
+    C_GRU[&quot;GRU&lt;br/&gt;gru · sequence&quot;]:::cls
+    C_BidirectionalRNN[&quot;BidirectionalRNN&lt;br/&gt;birnn · sequence&quot;]:::cls
+    C_BidirectionalLSTM[&quot;BidirectionalLSTM&lt;br/&gt;bilstm · sequence&quot;]:::cls
+    C_BidirectionalGRU[&quot;BidirectionalGRU&lt;br/&gt;bigru · sequence&quot;]:::cls
+    C_ContinuousTimeRNN[&quot;ContinuousTimeRNN&lt;br/&gt;ctrnn · sequence&lt;br/&gt;2 methods&quot;]:::cls
+    C_NeuralStateSpace[&quot;NeuralStateSpace&lt;br/&gt;neural_ssm · sequence&lt;br/&gt;2 methods&quot;]:::cls
+    C_S4[&quot;S4&lt;br/&gt;s4 · sequence&lt;br/&gt;2 methods&quot;]:::cls
+    C_Mamba[&quot;Mamba&lt;br/&gt;mamba · sequence&lt;br/&gt;2 methods&quot;]:::cls
+    C_CNN1D[&quot;CNN1D&lt;br/&gt;cnn1d · sequence&lt;br/&gt;5 methods&quot;]:::cls
+    C_TCN[&quot;TCN&lt;br/&gt;tcn · sequence&lt;br/&gt;4 methods&quot;]:::cls
+    C_PlasticRNN[&quot;PlasticRNN&lt;br/&gt;plastic_rnn · sequence&lt;br/&gt;1 methods&quot;]:::cls
+    C_JordanNet[&quot;JordanNet&lt;br/&gt;2 methods&quot;]:::cls
+    C_JordanNetwork[&quot;JordanNetwork&lt;br/&gt;jordan · sequence&lt;br/&gt;1 methods&quot;]:::cls
+    C_ESNNet[&quot;ESNNet&lt;br/&gt;4 methods&quot;]:::cls
+    C_LSMNet[&quot;LSMNet&lt;br/&gt;2 methods&quot;]:::cls
+    C_EchoStateNetwork[&quot;EchoStateNetwork&lt;br/&gt;esn · sequence&lt;br/&gt;4 methods&quot;]:::cls
+    C_LiquidStateMachine[&quot;LiquidStateMachine&lt;br/&gt;lsm · sequence&lt;br/&gt;1 methods&quot;]:::cls
+    C_RTRLNet[&quot;RTRLNet&lt;br/&gt;4 methods&quot;]:::cls
+    C_RTRLRNN[&quot;RTRLRNN&lt;br/&gt;rtrl_rnn · sequence&lt;br/&gt;3 methods&quot;]:::cls
+    F_ridge_readout[&quot;ridge_readout()&quot;]:::fn
+  end
+  I_saturncube_base --&gt;|&quot;provides BaseModel&quot;| C_SequenceModel
+  C_Core --&gt;|extends| E_nn_Module
+  C_SeqNet --&gt;|extends| E_nn_Module
+  C_Core --&gt;|extends| C_RNNCore
+  C_Core --&gt;|extends| C_CTRNNCore
+  C_Core --&gt;|extends| C_NeuralSSMCore
+  C_S4DLayer --&gt;|extends| E_nn_Module
+  C_Core --&gt;|extends| C_S4Core
+  C_MambaBlock --&gt;|extends| E_nn_Module
+  C_Core --&gt;|extends| C_MambaCore
+  C_ConvBlock --&gt;|extends| E_nn_Module
+  C_Core --&gt;|extends| C_ConvCore
+  C_Core --&gt;|extends| C_PlasticCore
+  C_SequenceModel --&gt;|extends| C__CoreModel
+  C__CoreModel --&gt;|extends| C__Recurrent
+  C__Recurrent --&gt;|extends| C_SimpleRNN
+  C__Recurrent --&gt;|extends| C_ElmanNetwork
+  C__Recurrent --&gt;|extends| C_LSTM
+  C__Recurrent --&gt;|extends| C_GRU
+  C__Recurrent --&gt;|extends| C_BidirectionalRNN
+  C__Recurrent --&gt;|extends| C_BidirectionalLSTM
+  C__Recurrent --&gt;|extends| C_BidirectionalGRU
+  C__CoreModel --&gt;|extends| C_ContinuousTimeRNN
+  C__CoreModel --&gt;|extends| C_NeuralStateSpace
+  C__CoreModel --&gt;|extends| C_S4
+  C__CoreModel --&gt;|extends| C_Mamba
+  C__CoreModel --&gt;|extends| C_CNN1D
+  C__CoreModel --&gt;|extends| C_TCN
+  C__CoreModel --&gt;|extends| C_PlasticRNN
+  C_JordanNet --&gt;|extends| E_nn_Module
+  C_SequenceModel --&gt;|extends| C_JordanNetwork
+  C_ESNNet --&gt;|extends| E_nn_Module
+  C_ESNNet --&gt;|extends| C_LSMNet
+  C_SequenceModel --&gt;|extends| C_EchoStateNetwork
+  C_EchoStateNetwork --&gt;|extends| C_LiquidStateMachine
+  C_RTRLNet --&gt;|extends| E_nn_Module
+  C_SequenceModel --&gt;|extends| C_RTRLRNN
+  E_nn_Module[&quot;nn.Module&quot;]:::ext
+  C_S4Core -.-&gt;|&quot;uses&quot;| C_S4DLayer
+  C_MambaCore -.-&gt;|&quot;uses&quot;| C_MambaBlock
+  C_ConvCore -.-&gt;|&quot;uses&quot;| C_ConvBlock
+  C__CoreModel -.-&gt;|&quot;uses&quot;| C_SeqNet
+  C__Recurrent -.-&gt;|&quot;uses&quot;| C_RNNCore
+  C_ContinuousTimeRNN -.-&gt;|&quot;uses&quot;| C_CTRNNCore
+  C_NeuralStateSpace -.-&gt;|&quot;uses&quot;| C_NeuralSSMCore
+  C_S4 -.-&gt;|&quot;uses&quot;| C_S4Core
+  C_Mamba -.-&gt;|&quot;uses&quot;| C_MambaCore
+  C_CNN1D -.-&gt;|&quot;uses&quot;| C_ConvCore
+  C_TCN -.-&gt;|&quot;uses&quot;| C_ConvCore
+  C_PlasticRNN -.-&gt;|&quot;uses&quot;| C_PlasticCore
+  C_JordanNetwork -.-&gt;|&quot;uses&quot;| C_JordanNet
+  C_EchoStateNetwork -.-&gt;|&quot;uses&quot;| F_ridge_readout
+  C_RTRLRNN -.-&gt;|&quot;uses&quot;| C_RTRLNet
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td>math</td><td>-</td></tr><tr><td>numpy</td><td>-</td></tr><tr><td><a href="../modules/base.html">saturncube.base</a></td><td><code>BaseModel</code>, <code>register</code>, <code>to_float_array</code></td></tr><tr><td>torch</td><td>-</td></tr></table>
+
+<h2>Classes</h2>
+<h3 id="SequenceModel">SequenceModel</h3>
+<p><span class="chip">line 20</span> <span class="chip">extends BaseModel</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, readout, vocab_size, tbptt, tie_embeddings, **kw)</code></td><td class="num">24</td><td></td></tr><tr><td><code>_as_x(X)</code></td><td class="num">35</td><td></td></tr><tr><td><code>_norm(X)</code></td><td class="num">41</td><td></td></tr><tr><td><code>fit(X, y, epochs, val_data)</code></td><td class="num">46</td><td></td></tr><tr><td><code>evaluate(X, y)</code></td><td class="num">57</td><td></td></tr><tr><td><code>fit_lm(tokens, val_tokens, max_steps, epochs, batch_size, lr, weight_decay, warmup_steps, scheduler, min_lr_ratio, grad_accum, clip_grad_norm, amp, eval_every, log_every, checkpoint_path, checkpoint_every, resume_from, stop_at_step, seed, verbose, callbacks)</code></td><td class="num">63</td><td>Train as a causal language model on integer token rows `tokens` (rows, length): each row predicts its own next tokens.</td></tr><tr><td><code>_stream_step()</code></td><td class="num">81</td><td>The function that advances the network by new tokens from a carried state, or None if this model cannot stream.</td></tr><tr><td><code>generate(prompt, n_new, temperature, top_k, top_p, stop_ids, pad_id, seed, use_cache)</code></td><td class="num">91</td><td>Continue integer token sequences (language-model mode). Returns an int array (batch, prompt + generated).</td></tr><tr><td><code>_pick(temperature, top_k, top_p, gen)</code></td><td class="num">146</td><td>Choose one token per row: argmax, or a sample after temperature, top-k and top-p filtering.</td></tr><tr><td><code>_train_batch(m, opt, xb, yb)</code></td><td class="num">164</td><td></td></tr></table>
+<h3 id="Core">Core</h3>
+<p><span class="chip">line 181</span> <span class="chip">extends nn.Module</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>pool(y, mode)</code></td><td class="num">185</td><td></td></tr></table>
+<h3 id="SeqNet">SeqNet</h3>
+<p><span class="chip">line 191</span> <span class="chip">extends nn.Module</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(core, d_in, hidden, d_out, readout, vocab_size, tie_embeddings)</code></td><td class="num">192</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">207</td><td></td></tr><tr><td><code>forward_state(x, state)</code></td><td class="num">211</td><td></td></tr><tr><td><code>forward_stream(x, state)</code></td><td class="num">215</td><td>Like forward_state for cores that stream (causal linear attention): new positions in, outputs and the new state out.</td></tr></table>
+<h3 id="RNNCore">RNNCore</h3>
+<p><span class="chip">line 221</span> <span class="chip">extends Core</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(kind, hidden, layers, bidirectional)</code></td><td class="num">224</td><td></td></tr><tr><td><code>forward(h, state, return_state)</code></td><td class="num">230</td><td></td></tr><tr><td><code>pool(y, mode)</code></td><td class="num">234</td><td></td></tr></table>
+<h3 id="CTRNNCore">CTRNNCore</h3>
+<p><span class="chip">line 240</span> <span class="chip">extends Core</span></p>
+<p>Continuous-time RNN: tau dh/dt = -h + W tanh(h) + x, integrated with Euler steps.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, dt, substeps)</code></td><td class="num">244</td><td></td></tr><tr><td><code>forward(x, state, return_state)</code></td><td class="num">250</td><td></td></tr></table>
+<h3 id="NeuralSSMCore">NeuralSSMCore</h3>
+<p><span class="chip">line 261</span> <span class="chip">extends Core</span></p>
+<p>Latent linear dynamics h_t = A h_{t-1} + B x_t (A rescaled to be stable) with a
+nonlinear emission network y_t = MLP([h_t, x_t]).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, state_dim)</code></td><td class="num">265</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">273</td><td></td></tr></table>
+<h3 id="S4DLayer">S4DLayer</h3>
+<p><span class="chip">line 282</span> <span class="chip">extends nn.Module</span></p>
+<p>Diagonal structured state-space layer (S4D-Lin initialisation): the SSM is unrolled
+into a long convolution kernel and applied with an FFT.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d, state_dim)</code></td><td class="num">286</td><td></td></tr><tr><td><code>kernel(T)</code></td><td class="num">295</td><td></td></tr><tr><td><code>forward(u)</code></td><td class="num">303</td><td></td></tr></table>
+<h3 id="S4Core">S4Core</h3>
+<p><span class="chip">line 311</span> <span class="chip">extends Core</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, n_layers, state_dim)</code></td><td class="num">312</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">318</td><td></td></tr></table>
+<h3 id="MambaBlock">MambaBlock</h3>
+<p><span class="chip">line 324</span> <span class="chip">extends nn.Module</span></p>
+<p>Selective state-space block: step size, B and C depend on the input (Mamba-style).
+Uses a sequential scan, which is simple but not hardware-optimised.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d, state_dim, expand, d_conv)</code></td><td class="num">328</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">340</td><td></td></tr></table>
+<h3 id="MambaCore">MambaCore</h3>
+<p><span class="chip">line 353</span> <span class="chip">extends Core</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, n_layers, state_dim)</code></td><td class="num">354</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">360</td><td></td></tr></table>
+<h3 id="ConvBlock">ConvBlock</h3>
+<p><span class="chip">line 366</span> <span class="chip">extends nn.Module</span></p>
+<p>Pre-norm residual block of 1-D convolutions over time; input and output are (B, T, H). Dilation spaces the
+kernel taps ``dilation`` steps apart. causal=True pads on the left only, so step t never sees steps after t.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, kernel, dilation, causal, n_convs, dropout)</code></td><td class="num">370</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">378</td><td></td></tr></table>
+<h3 id="ConvCore">ConvCore</h3>
+<p><span class="chip">line 385</span> <span class="chip">extends Core</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, kernel, dilations, causal, n_convs, dropout)</code></td><td class="num">386</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">391</td><td></td></tr></table>
+<h3 id="PlasticCore">PlasticCore</h3>
+<p><span class="chip">line 397</span> <span class="chip">extends Core</span></p>
+<p>Differentiable plasticity (Miconi et al., 2018): every connection has a fixed weight
+plus alpha * Hebb, where the Hebbian trace is updated during the sequence and alpha is
+learned by backpropagation.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden)</code></td><td class="num">402</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">409</td><td></td></tr></table>
+<h3 id="_CoreModel">_CoreModel</h3>
+<p><span class="chip">line 421</span> <span class="chip">extends SequenceModel</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>make_core()</code></td><td class="num">422</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">425</td><td></td></tr></table>
+<h3 id="_Recurrent">_Recurrent</h3>
+<p><span class="chip">line 429</span> <span class="chip">extends _CoreModel</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, layers, **kw)</code></td><td class="num">432</td><td></td></tr><tr><td><code>make_core()</code></td><td class="num">436</td><td></td></tr></table>
+<h3 id="SimpleRNN">SimpleRNN</h3>
+<p><span class="chip">registry: rnn · sequence</span> <span class="chip">line 441</span> <span class="chip">extends _Recurrent</span></p>
+<p>Vanilla recurrent network.</p>
+<h3 id="ElmanNetwork">ElmanNetwork</h3>
+<p><span class="chip">registry: elman · sequence</span> <span class="chip">line 447</span> <span class="chip">extends _Recurrent</span></p>
+<p>Elman network: the classic simple recurrent net (hidden state fed back as context).</p>
+<h3 id="LSTM">LSTM</h3>
+<p><span class="chip">registry: lstm · sequence</span> <span class="chip">line 453</span> <span class="chip">extends _Recurrent</span></p>
+<p>Long short-term memory network.</p>
+<h3 id="GRU">GRU</h3>
+<p><span class="chip">registry: gru · sequence</span> <span class="chip">line 459</span> <span class="chip">extends _Recurrent</span></p>
+<p>Gated recurrent unit network.</p>
+<h3 id="BidirectionalRNN">BidirectionalRNN</h3>
+<p><span class="chip">registry: birnn · sequence</span> <span class="chip">line 465</span> <span class="chip">extends _Recurrent</span></p>
+<p>Bidirectional vanilla recurrent network.</p>
+<h3 id="BidirectionalLSTM">BidirectionalLSTM</h3>
+<p><span class="chip">registry: bilstm · sequence</span> <span class="chip">line 471</span> <span class="chip">extends _Recurrent</span></p>
+<p>Bidirectional LSTM.</p>
+<h3 id="BidirectionalGRU">BidirectionalGRU</h3>
+<p><span class="chip">registry: bigru · sequence</span> <span class="chip">line 477</span> <span class="chip">extends _Recurrent</span></p>
+<p>Bidirectional GRU.</p>
+<h3 id="ContinuousTimeRNN">ContinuousTimeRNN</h3>
+<p><span class="chip">registry: ctrnn · sequence</span> <span class="chip">line 483</span> <span class="chip">extends _CoreModel</span></p>
+<p>Continuous-time RNN integrated with Euler steps (`dt`, `substeps`).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, dt, substeps, **kw)</code></td><td class="num">485</td><td></td></tr><tr><td><code>make_core()</code></td><td class="num">489</td><td></td></tr></table>
+<h3 id="NeuralStateSpace">NeuralStateSpace</h3>
+<p><span class="chip">registry: neural_ssm · sequence</span> <span class="chip">line 494</span> <span class="chip">extends _CoreModel</span></p>
+<p>Neural state-space model: stable latent linear dynamics with a nonlinear emission network.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, state_dim, **kw)</code></td><td class="num">496</td><td></td></tr><tr><td><code>make_core()</code></td><td class="num">500</td><td></td></tr></table>
+<h3 id="S4">S4</h3>
+<p><span class="chip">registry: s4 · sequence</span> <span class="chip">line 505</span> <span class="chip">extends _CoreModel</span></p>
+<p>Structured state-space sequence model (diagonal S4D variant, FFT convolution).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, n_layers, state_dim, **kw)</code></td><td class="num">507</td><td></td></tr><tr><td><code>make_core()</code></td><td class="num">511</td><td></td></tr></table>
+<h3 id="Mamba">Mamba</h3>
+<p><span class="chip">registry: mamba · sequence</span> <span class="chip">line 516</span> <span class="chip">extends _CoreModel</span></p>
+<p>Mamba-style selective state-space model.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, n_layers, state_dim, **kw)</code></td><td class="num">518</td><td></td></tr><tr><td><code>make_core()</code></td><td class="num">522</td><td></td></tr></table>
+<h3 id="CNN1D">CNN1D</h3>
+<p><span class="chip">registry: cnn1d · sequence</span> <span class="chip">line 527</span> <span class="chip">extends _CoreModel</span></p>
+<p>1-D convolutional network over time: n_layers residual convolution blocks (kernel_size), then global pooling
+(readout &#x27;mean&#x27; by default, or &#x27;max&#x27;). Looks at both sides of every step, so it finds a pattern wherever it occurs
+but cannot do next-token prediction (that would leak the answer); use tcn for that.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, n_layers, kernel_size, dropout, readout, **kw)</code></td><td class="num">533</td><td></td></tr><tr><td><code>receptive_field()</code></td><td class="num">540</td><td>Steps of input that influence one output step.</td></tr><tr><td><code>make_core()</code></td><td class="num">544</td><td></td></tr><tr><td><code>fit(X, y, epochs, val_data)</code></td><td class="num">547</td><td></td></tr><tr><td><code>generate(prompt, n_new, **options)</code></td><td class="num">552</td><td></td></tr></table>
+<h3 id="TCN">TCN</h3>
+<p><span class="chip">registry: tcn · sequence</span> <span class="chip">line 557</span> <span class="chip">extends _CoreModel</span></p>
+<p>Temporal convolutional network (Bai et al., 2018): n_layers residual blocks of two dilated causal convolutions,
+dilation 1, 2, 4, ... so the receptive field grows exponentially. Causal: step t never sees later steps, so it also
+works for next-token prediction. Default readout &#x27;last&#x27;; &#x27;max&#x27; and &#x27;mean&#x27; pool over the window.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, n_layers, kernel_size, dropout, readout, **kw)</code></td><td class="num">563</td><td></td></tr><tr><td><code>dilations()</code></td><td class="num">570</td><td></td></tr><tr><td><code>receptive_field()</code></td><td class="num">574</td><td>Steps of input (the current one and this many minus one before it) that influence one output step.</td></tr><tr><td><code>make_core()</code></td><td class="num">578</td><td></td></tr></table>
+<h3 id="PlasticRNN">PlasticRNN</h3>
+<p><span class="chip">registry: plastic_rnn · sequence</span> <span class="chip">line 583</span> <span class="chip">extends _CoreModel</span></p>
+<p>Differentiable plasticity: an RNN with learned Hebbian fast weights.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>make_core()</code></td><td class="num">585</td><td></td></tr></table>
+<h3 id="JordanNet">JordanNet</h3>
+<p><span class="chip">line 590</span> <span class="chip">extends nn.Module</span></p>
+<p>Jordan network: the previous *output* (not the hidden state) is fed back.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, hidden, d_out, readout, vocab_size)</code></td><td class="num">593</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">599</td><td></td></tr></table>
+<h3 id="JordanNetwork">JordanNetwork</h3>
+<p><span class="chip">registry: jordan · sequence</span> <span class="chip">line 610</span> <span class="chip">extends SequenceModel</span></p>
+<p>Jordan network: the previous output, not the hidden state, is fed back.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">612</td><td></td></tr></table>
+<h3 id="ESNNet">ESNNet</h3>
+<p><span class="chip">line 627</span> <span class="chip">extends nn.Module</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, n_res, d_out, spectral_radius, leak, input_scale, density, readout, vocab_size)</code></td><td class="num">628</td><td></td></tr><tr><td><code>reservoir(x)</code></td><td class="num">645</td><td></td></tr><tr><td><code>features(x)</code></td><td class="num">653</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">657</td><td></td></tr></table>
+<h3 id="LSMNet">LSMNet</h3>
+<p><span class="chip">line 661</span> <span class="chip">extends ESNNet</span></p>
+<p>Liquid state machine: the reservoir is a recurrent network of leaky integrate-and-fire
+neurons; the readout sees low-pass-filtered spike trains.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(*a, decay, threshold, trace_decay, **kw)</code></td><td class="num">665</td><td></td></tr><tr><td><code>reservoir(x)</code></td><td class="num">669</td><td></td></tr></table>
+<h3 id="EchoStateNetwork">EchoStateNetwork</h3>
+<p><span class="chip">registry: esn · sequence</span> <span class="chip">line 683</span> <span class="chip">extends SequenceModel</span></p>
+<p>Echo state network: fixed random recurrent reservoir, ridge-regression readout.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(n_reservoir, spectral_radius, leak, input_scale, density, ridge, **kw)</code></td><td class="num">687</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">693</td><td></td></tr><tr><td><code>_loss(out, y)</code></td><td class="num">697</td><td></td></tr><tr><td><code>_fit(Xt, yt, epochs, val)</code></td><td class="num">701</td><td></td></tr></table>
+<h3 id="LiquidStateMachine">LiquidStateMachine</h3>
+<p><span class="chip">registry: lsm · sequence</span> <span class="chip">line 714</span> <span class="chip">extends EchoStateNetwork</span></p>
+<p>Liquid state machine: spiking (LIF) reservoir + ridge readout.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(n_reservoir, spectral_radius, input_scale, ridge, **kw)</code></td><td class="num">718</td><td></td></tr></table>
+<h3 id="RTRLNet">RTRLNet</h3>
+<p><span class="chip">line 724</span> <span class="chip">extends nn.Module</span></p>
+<p>Plain tanh RNN whose parameters can also be trained with exact Real-Time Recurrent
+Learning (forward-propagated sensitivities dh/dtheta).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, hidden, d_out)</code></td><td class="num">728</td><td></td></tr><tr><td><code>final_state(x)</code></td><td class="num">736</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">742</td><td></td></tr><tr><td><code>rtrl_grads(x, loss_fn)</code></td><td class="num">745</td><td>Set .grad of every parameter from forward-mode sensitivities; returns the loss.</td></tr></table>
+<h3 id="RTRLRNN">RTRLRNN</h3>
+<p><span class="chip">registry: rtrl_rnn · sequence</span> <span class="chip">line 770</span> <span class="chip">extends SequenceModel</span></p>
+<p>Simple RNN trained with exact RTRL (no backward pass through time). Cost grows as
+hidden**4, so keep `hidden` small (&lt;= 32).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, **kw)</code></td><td class="num">773</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">776</td><td></td></tr><tr><td><code>_train_batch(m, opt, xb, yb)</code></td><td class="num">779</td><td></td></tr></table>
+<h2>Functions</h2>
+<table><tr><th>Function</th><th>Line</th><th>What it does</th></tr><tr><td><code>ridge_readout(layer, feats, targets, ridge)</code></td><td class="num">617</td><td>Closed-form ridge regression for a linear readout (with bias).</td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

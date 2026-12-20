@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/classical.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/classical.py</h1>
+<p class="meta">207 lines · 6 classes · 0 functions · 25 methods</p>
+<div class="card doc"><pre>Classical machine learning with the same fit / predict / evaluate interface:
+decision tree + random forest, k-means and Gaussian naive Bayes (pure NumPy).</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.classical&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    I_saturncube_base[&quot;base&quot;]:::imported
+    X_numpy[&quot;numpy&quot;]:::ext
+  end
+  M ==&gt; I_saturncube_base
+  M -.-&gt; X_numpy
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    C__Classical[&quot;_Classical&lt;br/&gt;2 methods&quot;]:::cls
+    C__Node[&quot;_Node&lt;br/&gt;1 methods&quot;]:::cls
+    C_DecisionTree[&quot;DecisionTree&lt;br/&gt;decision_tree · classical&lt;br/&gt;8 methods&quot;]:::cls
+    C_RandomForest[&quot;RandomForest&lt;br/&gt;random_forest · classical&lt;br/&gt;4 methods&quot;]:::cls
+    C_KMeans[&quot;KMeans&lt;br/&gt;kmeans · classical&lt;br/&gt;5 methods&quot;]:::cls
+    C_NaiveBayes[&quot;NaiveBayes&lt;br/&gt;naive_bayes · classical&lt;br/&gt;5 methods&quot;]:::cls
+  end
+  C__Classical --&gt;|extends| C_DecisionTree
+  C__Classical --&gt;|extends| C_RandomForest
+  C__Classical --&gt;|extends| C_NaiveBayes
+  C_DecisionTree -.-&gt;|&quot;uses&quot;| C__Node
+  C_RandomForest -.-&gt;|&quot;uses&quot;| C_DecisionTree
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td>numpy</td><td>-</td></tr><tr><td><a href="../modules/base.html">saturncube.base</a></td><td><code>register</code></td></tr></table>
+
+<h2>Classes</h2>
+<h3 id="_Classical">_Classical</h3>
+<p><span class="chip">line 10</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>_task(task)</code></td><td class="num">14</td><td></td></tr><tr><td><code>evaluate(X, y)</code></td><td class="num">17</td><td></td></tr></table>
+<h3 id="_Node">_Node</h3>
+<p><span class="chip">line 25</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(value)</code></td><td class="num">28</td><td></td></tr></table>
+<h3 id="DecisionTree">DecisionTree</h3>
+<p><span class="chip">registry: decision_tree · classical</span> <span class="chip">line 33</span> <span class="chip">extends _Classical</span></p>
+<p>CART tree: Gini impurity (classification) or squared error (regression), exhaustive best splits.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(max_depth, min_samples_leaf, max_features, task, seed)</code></td><td class="num">36</td><td></td></tr><tr><td><code>fit(X, y, classes)</code></td><td class="num">40</td><td></td></tr><tr><td><code>_leaf(Y)</code></td><td class="num">51</td><td></td></tr><tr><td><code>_build(X, Y, depth)</code></td><td class="num">54</td><td></td></tr><tr><td><code>_raw(X)</code></td><td class="num">88</td><td></td></tr><tr><td><code>root_value()</code></td><td class="num">101</td><td></td></tr><tr><td><code>predict_proba(X)</code></td><td class="num">107</td><td></td></tr><tr><td><code>predict(X)</code></td><td class="num">110</td><td></td></tr></table>
+<h3 id="RandomForest">RandomForest</h3>
+<p><span class="chip">registry: random_forest · classical</span> <span class="chip">line 116</span> <span class="chip">extends _Classical</span></p>
+<p>Bagged decision trees with random feature subsets (sqrt(d) for classification, d/3 for regression).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(n_trees, max_depth, min_samples_leaf, max_features, task, seed)</code></td><td class="num">119</td><td></td></tr><tr><td><code>fit(X, y)</code></td><td class="num">123</td><td></td></tr><tr><td><code>predict_proba(X)</code></td><td class="num">136</td><td></td></tr><tr><td><code>predict(X)</code></td><td class="num">139</td><td></td></tr></table>
+<h3 id="KMeans">KMeans</h3>
+<p><span class="chip">registry: kmeans · classical</span> <span class="chip">line 145</span></p>
+<p>k-means with k-means++ seeding and several restarts.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(n_clusters, n_init, max_iter, seed)</code></td><td class="num">149</td><td></td></tr><tr><td><code>fit(X, y)</code></td><td class="num">152</td><td></td></tr><tr><td><code>predict(X)</code></td><td class="num">171</td><td></td></tr><tr><td><code>transform(X)</code></td><td class="num">174</td><td></td></tr><tr><td><code>evaluate(X, y)</code></td><td class="num">177</td><td></td></tr></table>
+<h3 id="NaiveBayes">NaiveBayes</h3>
+<p><span class="chip">registry: naive_bayes · classical</span> <span class="chip">line 182</span> <span class="chip">extends _Classical</span></p>
+<p>Gaussian naive Bayes.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(var_smoothing)</code></td><td class="num">185</td><td></td></tr><tr><td><code>fit(X, y)</code></td><td class="num">188</td><td></td></tr><tr><td><code>_log_joint(X)</code></td><td class="num">196</td><td></td></tr><tr><td><code>predict_proba(X)</code></td><td class="num">201</td><td></td></tr><tr><td><code>predict(X)</code></td><td class="num">206</td><td></td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

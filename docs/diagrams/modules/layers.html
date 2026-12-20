@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/layers.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/layers.py</h1>
+<p class="meta">369 lines · 18 classes · 2 functions · 38 methods</p>
+<div class="card doc"><pre>Plain torch.nn modules used by the vector-family models.</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.layers&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    X_math[&quot;math&quot;]:::ext
+    X_torch[&quot;torch&quot;]:::ext
+  end
+  M -.-&gt; X_math
+  M -.-&gt; X_torch
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    C_MLPNet[&quot;MLPNet&lt;br/&gt;1 methods&quot;]:::cls
+    C_ResBlock[&quot;ResBlock&lt;br/&gt;2 methods&quot;]:::cls
+    C_ResidualNet[&quot;ResidualNet&lt;br/&gt;2 methods&quot;]:::cls
+    C_DenseNet[&quot;DenseNet&lt;br/&gt;2 methods&quot;]:::cls
+    C_HighwayLayer[&quot;HighwayLayer&lt;br/&gt;2 methods&quot;]:::cls
+    C_HighwayNet[&quot;HighwayNet&lt;br/&gt;2 methods&quot;]:::cls
+    C_SEBlock[&quot;SEBlock&lt;br/&gt;2 methods&quot;]:::cls
+    C_SENet[&quot;SENet&lt;br/&gt;2 methods&quot;]:::cls
+    C_MoENet[&quot;MoENet&lt;br/&gt;3 methods&quot;]:::cls
+    C_HyperNet[&quot;HyperNet&lt;br/&gt;2 methods&quot;]:::cls
+    C_ImplicitNet[&quot;ImplicitNet&lt;br/&gt;2 methods&quot;]:::cls
+    C_DEQNet[&quot;DEQNet&lt;br/&gt;2 methods&quot;]:::cls
+    C_KANLinear[&quot;KANLinear&lt;br/&gt;3 methods&quot;]:::cls
+    C_KANNet[&quot;KANNet&lt;br/&gt;1 methods&quot;]:::cls
+    C_RBFNet[&quot;RBFNet&lt;br/&gt;3 methods&quot;]:::cls
+    C_ELMNet[&quot;ELMNet&lt;br/&gt;3 methods&quot;]:::cls
+    C_RNNLayer[&quot;RNNLayer&lt;br/&gt;2 methods&quot;]:::cls
+    C_RandomNeuralNet[&quot;RandomNeuralNet&lt;br/&gt;2 methods&quot;]:::cls
+    F_act[&quot;act()&quot;]:::fn
+    F_bounded[&quot;bounded()&quot;]:::fn
+  end
+  C_MLPNet --&gt;|extends| E_nn_Sequential
+  C_ResBlock --&gt;|extends| E_nn_Module
+  C_ResidualNet --&gt;|extends| E_nn_Module
+  C_DenseNet --&gt;|extends| E_nn_Module
+  C_HighwayLayer --&gt;|extends| E_nn_Module
+  C_HighwayNet --&gt;|extends| E_nn_Module
+  C_SEBlock --&gt;|extends| E_nn_Module
+  C_SENet --&gt;|extends| E_nn_Module
+  C_MoENet --&gt;|extends| E_nn_Module
+  C_HyperNet --&gt;|extends| E_nn_Module
+  C_ImplicitNet --&gt;|extends| E_nn_Module
+  C_DEQNet --&gt;|extends| E_nn_Module
+  C_KANLinear --&gt;|extends| E_nn_Module
+  C_KANNet --&gt;|extends| E_nn_Sequential
+  C_RBFNet --&gt;|extends| E_nn_Module
+  C_ELMNet --&gt;|extends| E_nn_Module
+  C_RNNLayer --&gt;|extends| E_nn_Module
+  C_RandomNeuralNet --&gt;|extends| E_nn_Module
+  E_nn_Module[&quot;nn.Module&quot;]:::ext
+  E_nn_Sequential[&quot;nn.Sequential&quot;]:::ext
+  C_MLPNet -.-&gt;|&quot;uses&quot;| F_act
+  C_ResBlock -.-&gt;|&quot;uses&quot;| F_act
+  C_ResidualNet -.-&gt;|&quot;uses&quot;| C_ResBlock
+  C_DenseNet -.-&gt;|&quot;uses&quot;| F_act
+  C_HighwayLayer -.-&gt;|&quot;uses&quot;| F_act
+  C_HighwayNet -.-&gt;|&quot;uses&quot;| C_HighwayLayer
+  C_SEBlock -.-&gt;|&quot;uses&quot;| F_act
+  C_SENet -.-&gt;|&quot;uses&quot;| C_SEBlock
+  C_MoENet -.-&gt;|&quot;uses&quot;| C_MLPNet
+  C_HyperNet -.-&gt;|&quot;uses&quot;| F_act
+  C_ImplicitNet -.-&gt;|&quot;uses&quot;| F_bounded
+  C_DEQNet -.-&gt;|&quot;uses&quot;| F_bounded
+  C_KANNet -.-&gt;|&quot;uses&quot;| C_KANLinear
+  C_ELMNet -.-&gt;|&quot;uses&quot;| F_act
+  C_RandomNeuralNet -.-&gt;|&quot;uses&quot;| C_RNNLayer
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td>math</td><td>-</td></tr><tr><td>torch</td><td>-</td></tr></table>
+
+<h2>Classes</h2>
+<h3 id="MLPNet">MLPNet</h3>
+<p><span class="chip">line 21</span> <span class="chip">extends nn.Sequential</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, d_out, hidden, activation, dropout, batch_norm)</code></td><td class="num">22</td><td></td></tr></table>
+<h3 id="ResBlock">ResBlock</h3>
+<p><span class="chip">line 38</span> <span class="chip">extends nn.Module</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(width, activation, dropout)</code></td><td class="num">39</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">45</td><td></td></tr></table>
+<h3 id="ResidualNet">ResidualNet</h3>
+<p><span class="chip">line 49</span> <span class="chip">extends nn.Module</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, d_out, width, depth, activation, dropout)</code></td><td class="num">50</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">56</td><td></td></tr></table>
+<h3 id="DenseNet">DenseNet</h3>
+<p><span class="chip">line 61</span> <span class="chip">extends nn.Module</span></p>
+<p>Each layer sees the concatenation of the input and all earlier layers.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, d_out, growth, depth, init_width, activation)</code></td><td class="num">64</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">73</td><td></td></tr></table>
+<h3 id="HighwayLayer">HighwayLayer</h3>
+<p><span class="chip">line 81</span> <span class="chip">extends nn.Module</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(width, activation, carry_bias)</code></td><td class="num">82</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">88</td><td></td></tr></table>
+<h3 id="HighwayNet">HighwayNet</h3>
+<p><span class="chip">line 93</span> <span class="chip">extends nn.Module</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, d_out, width, depth, activation)</code></td><td class="num">94</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">100</td><td></td></tr></table>
+<h3 id="SEBlock">SEBlock</h3>
+<p><span class="chip">line 105</span> <span class="chip">extends nn.Module</span></p>
+<p>Residual block whose output features are re-weighted by a learned gate.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(width, reduction, activation, dropout)</code></td><td class="num">108</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">116</td><td></td></tr></table>
+<h3 id="SENet">SENet</h3>
+<p><span class="chip">line 122</span> <span class="chip">extends nn.Module</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, d_out, width, depth, reduction, activation, dropout)</code></td><td class="num">123</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">129</td><td></td></tr></table>
+<h3 id="MoENet">MoENet</h3>
+<p><span class="chip">line 134</span> <span class="chip">extends nn.Module</span></p>
+<p>Softmax-routed experts. top_k=None -&gt; dense mixture; noisy=True -&gt; Shazeer-style
+noisy top-k gating with a load-balancing (importance CV^2) auxiliary loss.
+All experts are evaluated and masked (simple and correct, not sparse-fast).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, d_out, n_experts, expert_hidden, top_k, noisy, aux_coef, activation)</code></td><td class="num">139</td><td></td></tr><tr><td><code>gates(x)</code></td><td class="num">149</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">158</td><td></td></tr></table>
+<h3 id="HyperNet">HyperNet</h3>
+<p><span class="chip">line 170</span> <span class="chip">extends nn.Module</span></p>
+<p>A small network generates, for every sample, the weights of a target layer.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, d_out, target_hidden, hyper_hidden, width, activation)</code></td><td class="num">173</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">182</td><td></td></tr></table>
+<h3 id="ImplicitNet">ImplicitNet</h3>
+<p><span class="chip">line 198</span> <span class="chip">extends nn.Module</span></p>
+<p>Implicit deep learning (El Ghaoui et al.): z = relu(A z + B x), y = C z + D x.
+The equilibrium is found by unrolled iteration and differentiated through.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, d_out, state_dim, iterations, kappa)</code></td><td class="num">202</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">209</td><td></td></tr></table>
+<h3 id="DEQNet">DEQNet</h3>
+<p><span class="chip">line 217</span> <span class="chip">extends nn.Module</span></p>
+<p>Deep Equilibrium Model (Bai et al.): z* = tanh(A z* + U x). Forward solves for
+z* without storing the graph; backward solves the adjoint fixed point with
+implicit differentiation, so memory does not grow with solver iterations.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, d_out, state_dim, max_iter, tol, kappa)</code></td><td class="num">222</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">228</td><td></td></tr></table>
+<h3 id="KANLinear">KANLinear</h3>
+<p><span class="chip">line 259</span> <span class="chip">extends nn.Module</span></p>
+<p>Every edge has a learnable 1-D function: SiLU base term + B-spline term.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, d_out, grid_size, spline_order, grid_range)</code></td><td class="num">262</td><td></td></tr><tr><td><code>b_splines(x)</code></td><td class="num">273</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">281</td><td></td></tr></table>
+<h3 id="KANNet">KANNet</h3>
+<p><span class="chip">line 287</span> <span class="chip">extends nn.Sequential</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, d_out, hidden, grid_size, spline_order, grid_range)</code></td><td class="num">288</td><td></td></tr></table>
+<h3 id="RBFNet">RBFNet</h3>
+<p><span class="chip">line 295</span> <span class="chip">extends nn.Module</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, d_out, n_centers)</code></td><td class="num">296</td><td></td></tr><tr><td><code>init_from_data(X)</code></td><td class="num">303</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">310</td><td></td></tr></table>
+<h3 id="ELMNet">ELMNet</h3>
+<p><span class="chip">line 316</span> <span class="chip">extends nn.Module</span></p>
+<p>Frozen random hidden layer + linear readout. The readout is solved in closed form.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, d_out, n_hidden, activation)</code></td><td class="num">319</td><td></td></tr><tr><td><code>features(x)</code></td><td class="num">328</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">331</td><td></td></tr></table>
+<h3 id="RNNLayer">RNNLayer</h3>
+<p><span class="chip">line 336</span> <span class="chip">extends nn.Module</span></p>
+<p>Gelenbe random-neural-network layer. Neuron i has steady-state firing
+probability q_i = min(1, lambda+_i / (r_i + lambda-_i)), where excitatory and
+inhibitory arrival rates are positive weighted sums of the previous layer&#x27;s q.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, d_out)</code></td><td class="num">341</td><td></td></tr><tr><td><code>forward(q)</code></td><td class="num">349</td><td></td></tr></table>
+<h3 id="RandomNeuralNet">RandomNeuralNet</h3>
+<p><span class="chip">line 355</span> <span class="chip">extends nn.Module</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, d_out, hidden)</code></td><td class="num">356</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">364</td><td></td></tr></table>
+<h2>Functions</h2>
+<table><tr><th>Function</th><th>Line</th><th>What it does</th></tr><tr><td><code>act(name)</code></td><td class="num">14</td><td></td></tr><tr><td><code>bounded(W, kappa)</code></td><td class="num">191</td><td>Rescale W so its infinity-norm is &lt;= kappa (&lt;1) -&gt; fixed point is unique and
+plain iteration converges for any 1-Lipschitz, elementwise activation.</td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/base.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/base.py</h1>
+<p class="meta">694 lines · 4 classes · 12 functions · 38 methods</p>
+<div class="card doc"><pre>Shared base class, trainer and registry for saturncube models.</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.base&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    I_saturncube_optim[&quot;optim&quot;]:::imported
+    X_math[&quot;math&quot;]:::ext
+    X_numpy[&quot;numpy&quot;]:::ext
+    X_time[&quot;time&quot;]:::ext
+    X_torch[&quot;torch&quot;]:::ext
+    X_warnings[&quot;warnings&quot;]:::ext
+  end
+  M ==&gt; I_saturncube_optim
+  M -.-&gt; X_math
+  M -.-&gt; X_numpy
+  M -.-&gt; X_time
+  M -.-&gt; X_torch
+  M -.-&gt; X_warnings
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    C_TrainingDivergedError[&quot;TrainingDivergedError&quot;]:::cls
+    C_TrainingCallback[&quot;TrainingCallback&lt;br/&gt;3 methods&quot;]:::cls
+    C_TrainingReport[&quot;TrainingReport&lt;br/&gt;4 methods&quot;]:::cls
+    C_BaseModel[&quot;BaseModel&lt;br/&gt;31 methods&quot;]:::cls
+    F_warmup[&quot;warmup()&quot;]:::fn
+    F_register[&quot;register()&quot;]:::fn
+    F_unknown_model_error[&quot;unknown_model_error()&quot;]:::fn
+    F_resolve_model[&quot;resolve_model()&quot;]:::fn
+    F_tier_of[&quot;tier_of()&quot;]:::fn
+    F_available[&quot;available()&quot;]:::fn
+    F_option_hint[&quot;option_hint()&quot;]:::fn
+    F_model_options[&quot;model_options()&quot;]:::fn
+    F_unexpected_keyword_error[&quot;unexpected_keyword_error()&quot;]:::fn
+    F_construct[&quot;construct()&quot;]:::fn
+    F_create[&quot;create()&quot;]:::fn
+    F_to_float_array[&quot;to_float_array()&quot;]:::fn
+  end
+  C_TrainingDivergedError --&gt;|extends| E_RuntimeError
+  E_RuntimeError[&quot;RuntimeError&quot;]:::ext
+  C_BaseModel -.-&gt;|&quot;uses&quot;| C_TrainingDivergedError
+  C_BaseModel -.-&gt;|&quot;uses&quot;| C_TrainingReport
+  C_BaseModel -.-&gt;|&quot;uses&quot;| F_to_float_array
+  F_unknown_model_error -.-&gt;|&quot;uses&quot;| F_available
+  F_resolve_model -.-&gt;|&quot;uses&quot;| F_unknown_model_error
+  F_tier_of -.-&gt;|&quot;uses&quot;| F_resolve_model
+  F_available -.-&gt;|&quot;uses&quot;| F_tier_of
+  F_unexpected_keyword_error -.-&gt;|&quot;uses&quot;| F_model_options
+  F_unexpected_keyword_error -.-&gt;|&quot;uses&quot;| F_option_hint
+  F_construct -.-&gt;|&quot;uses&quot;| F_unexpected_keyword_error
+  F_create -.-&gt;|&quot;uses&quot;| F_construct
+  F_create -.-&gt;|&quot;uses&quot;| F_unknown_model_error
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td>math</td><td>-</td></tr><tr><td>numpy</td><td>-</td></tr><tr><td><a href="../modules/optim.html">saturncube.optim</a></td><td><code>make_optimizer</code></td></tr><tr><td>time</td><td>-</td></tr><tr><td>torch</td><td>-</td></tr><tr><td>warnings</td><td>-</td></tr></table>
+
+<h2>Classes</h2>
+<h3 id="TrainingDivergedError">TrainingDivergedError</h3>
+<p><span class="chip">line 49</span> <span class="chip">extends RuntimeError</span></p>
+<p>Raised when the training loss becomes NaN or infinite. `model.training_report()` still describes the run up to that point.</p>
+<h3 id="TrainingCallback">TrainingCallback</h3>
+<p><span class="chip">line 58</span></p>
+<p>Hooks the trainer calls: on_train_begin(model), on_epoch_end(model, epoch, logs), on_train_end(model).
+Pass instances to fit(callbacks=[...]) (and fit_lm). logs holds {&#x27;loss&#x27;, &#x27;val_loss&#x27;} for fit and
+{&#x27;loss&#x27;, &#x27;lr&#x27;, &#x27;grad_norm&#x27;} for fit_lm. Callbacks run for models trained by the standard trainer;
+a subclass with its own training loop only calls them if it goes through BaseModel._fit.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>on_train_begin(model)</code></td><td class="num">64</td><td></td></tr><tr><td><code>on_epoch_end(model, epoch, logs)</code></td><td class="num">67</td><td></td></tr><tr><td><code>on_train_end(model)</code></td><td class="num">70</td><td></td></tr></table>
+<h3 id="TrainingReport">TrainingReport</h3>
+<p><span class="chip">line 74</span></p>
+<p>What was recorded while a model trained: losses, gradient norms, clipping, and whether it diverged.
+Print it, or use `.to_dict()`. The observations are descriptions with stated thresholds, not verdicts about the cause.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(data)</code></td><td class="num">78</td><td></td></tr><tr><td><code>to_dict()</code></td><td class="num">82</td><td></td></tr><tr><td><code>__getitem__(key)</code></td><td class="num">85</td><td></td></tr><tr><td><code>__str__()</code></td><td class="num">88</td><td></td></tr></table>
+<h3 id="BaseModel">BaseModel</h3>
+<p><span class="chip">line 250</span></p>
+<p>One interface for every model: fit / predict / evaluate / save / module.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__new__(*args, **kwargs)</code></td><td class="num">260</td><td></td></tr><tr><td><code>__init__(input_dim, output_dim, task, lr, epochs, batch_size, weight_decay, normalize, patience, device, seed, verbose, optimizer, optimizer_kwargs, classes, strategies, val_split, class_weight, clip_grad_norm, track_gradients)</code></td><td class="num">265</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">309</td><td></td></tr><tr><td><code>module()</code></td><td class="num">314</td><td>The raw torch.nn.Module (available after fit or load).</td></tr><tr><td><code>n_params()</code></td><td class="num">319</td><td></td></tr><tr><td><code>_as_x()</code></td><td class="num">324</td><td></td></tr><tr><td><code>_init(X, y)</code></td><td class="num">328</td><td></td></tr><tr><td><code>_set_class_weight(y)</code></td><td class="num">355</td><td>Per-class loss weights in classes_ order. &#x27;balanced&#x27; = n / (k * count), from the labels of the first fit;
+a dict maps labels to weights (missing labels get 1); a sequence gives one weight per class.</td></tr><tr><td><code>_norm(X)</code></td><td class="num">383</td><td></td></tr><tr><td><code>_encode(y)</code></td><td class="num">388</td><td></td></tr><tr><td><code>_loss(out, y)</code></td><td class="num">398</td><td></td></tr><tr><td><code>fit(X, y, epochs, val_data, callbacks)</code></td><td class="num">406</td><td></td></tr><tr><td><code>_epoch_end(epoch, logs)</code></td><td class="num">427</td><td>Tell every callback that an epoch finished (see TrainingCallback).</td></tr><tr><td><code>prepare(input_dim, output_dim, task, classes)</code></td><td class="num">432</td><td>Build the network without data (needed by meta-learners and transfer learning).</td></tr><tr><td><code>_train_batch(m, opt, xb, yb)</code></td><td class="num">441</td><td>One optimisation step; returns the batch loss as a float.
+Override for learning rules that do not use ordinary backpropagation.</td></tr><tr><td><code>_record_grad(m)</code></td><td class="num">466</td><td>Measure the gradient norm (and clip it if clip_grad_norm is set). Called after backward, before the optimiser step.</td></tr><tr><td><code>_finish_epoch_grads()</code></td><td class="num">474</td><td></td></tr><tr><td><code>training_report()</code></td><td class="num">484</td><td>A TrainingReport: losses, gradient norms, clipping, divergence and descriptive observations for this model&#x27;s training.</td></tr><tr><td><code>partial_fit(X, y)</code></td><td class="num">511</td><td>One epoch on new data (online / incremental learning). Never holds rows out for early stopping.</td></tr><tr><td><code>learn_task(X, y, epochs)</code></td><td class="num">519</td><td>Train on one task, then let strategies consolidate (EWC Fisher, LwF snapshot, replay buffer).</td></tr><tr><td><code>_patience()</code></td><td class="num">529</td><td>Epochs without validation improvement before stopping: the given value; for &#x27;auto&#x27;, 10 on regression
+and off (None) on classification. Valid once the task is known (after the first fit starts).</td></tr><tr><td><code>_holdout(Xt, yt, loud, min_val)</code></td><td class="num">536</td><td>Hold val_split of the rows out for early stopping: (Xtrain, ytrain, (Xval, yval)) or None if impossible.
+Classification is stratified (every class keeps at least one training row); the draw uses torch&#x27;s RNG, so
+it follows `seed`.</td></tr><tr><td><code>_fit(Xt, yt, epochs, val)</code></td><td class="num">565</td><td></td></tr><tr><td><code>_outputs(Xt)</code></td><td class="num">629</td><td></td></tr><tr><td><code>_check_fitted()</code></td><td class="num">634</td><td></td></tr><tr><td><code>predict_proba(X)</code></td><td class="num">638</td><td></td></tr><tr><td><code>predict(X)</code></td><td class="num">644</td><td></td></tr><tr><td><code>evaluate(X, y)</code></td><td class="num">652</td><td></td></tr><tr><td><code>save(path)</code></td><td class="num">664</td><td></td></tr><tr><td><code>load(path, device)</code></td><td class="num">676</td><td></td></tr><tr><td><code>__repr__()</code></td><td class="num">692</td><td></td></tr></table>
+<h2>Functions</h2>
+<table><tr><th>Function</th><th>Line</th><th>What it does</th></tr><tr><td><code>warmup()</code></td><td class="num">21</td><td>Pay PyTorch&#x27;s one-time start-up cost now. Returns the seconds spent (0.0 if already warm).</td></tr><tr><td><code>register(name, family, hidden)</code></td><td class="num">40</td><td>Register a class under `name`. hidden=True keeps it creatable by name but out of available().</td></tr><tr><td><code>unknown_model_error(name)</code></td><td class="num">115</td><td>The one ValueError every entry point raises for a name that is not registered (with close matches).</td></tr><tr><td><code>resolve_model(model)</code></td><td class="num">123</td><td>A registry name or a class -&gt; the class. Wrappers (Calibrated, SeedEnsemble, ...) use this to accept both.</td></tr><tr><td><code>tier_of(model)</code></td><td class="num">146</td><td>The support tier of a registry name or class: &#x27;core&#x27; (documented, tested, supported), &#x27;research&#x27;
+(experimental models and learning methods whose results need tuning) or &#x27;extensions&#x27; (standalone tools).</td></tr><tr><td><code>available(family, include_hidden, tier)</code></td><td class="num">157</td><td>Names of registered entries, optionally filtered by family or support tier (see tier_of). Hidden
+helpers (for example the `unit_tests` runner, which is not a model) are left out unless include_hidden=True.</td></tr><tr><td><code>option_hint(key, valid)</code></td><td class="num">177</td><td>&#x27; Did you mean ...?&#x27; text for an unknown option `key`, given the valid names (may be empty).</td></tr><tr><td><code>model_options(cls, training)</code></td><td class="num">188</td><td>{name: default} of the options a registered model accepts, read from the __init__ signatures along its class
+hierarchy. training=False leaves out the options every model shares (lr, epochs, seed, ...).</td></tr><tr><td><code>unexpected_keyword_error(cls, error)</code></td><td class="num">203</td><td>If `error` is Python&#x27;s complaint about an unexpected keyword argument, return a ValueError that names the model,
+suggests the intended option and lists what is valid; otherwise None.</td></tr><tr><td><code>construct(cls, *args, **kwargs)</code></td><td class="num">217</td><td>cls(*args, **kwargs), with a clear error naming the valid options when an option name is wrong.</td></tr><tr><td><code>create(name, *args, **kwargs)</code></td><td class="num">228</td><td>Build a model by registry name: create(&quot;kan&quot;, hidden=(16,)).</td></tr><tr><td><code>to_float_array(X)</code></td><td class="num">236</td><td>Convert input features to a finite float32 array, or raise an error that says how to fix the data.</td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/codegen.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/codegen.py</h1>
+<p class="meta">293 lines · 3 classes · 0 functions · 23 methods</p>
+<div class="card doc"><pre>Code representation and generation. Grammar-based generation (random or guided),
+template / sketch filling, and a byte-level BPE tokenizer for token-level models.</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.codegen&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    I_saturncube_base[&quot;base&quot;]:::imported
+    I_saturncube_pycode[&quot;pycode&quot;]:::imported
+    I_saturncube_symbolic[&quot;symbolic&quot;]:::imported
+    X_collections[&quot;collections&quot;]:::ext
+    X_itertools[&quot;itertools&quot;]:::ext
+    X_json[&quot;json&quot;]:::ext
+    X_numpy[&quot;numpy&quot;]:::ext
+    X_re[&quot;re&quot;]:::ext
+  end
+  M ==&gt; I_saturncube_base
+  M ==&gt; I_saturncube_pycode
+  M ==&gt; I_saturncube_symbolic
+  M -.-&gt; X_collections
+  M -.-&gt; X_itertools
+  M -.-&gt; X_json
+  M -.-&gt; X_numpy
+  M -.-&gt; X_re
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    C_GrammarGenerator[&quot;GrammarGenerator&lt;br/&gt;grammar_generator · codegen&lt;br/&gt;3 methods&quot;]:::cls
+    C_TemplateFiller[&quot;TemplateFiller&lt;br/&gt;template_filler · codegen&lt;br/&gt;4 methods&quot;]:::cls
+    C_BPETokenizer[&quot;BPETokenizer&lt;br/&gt;bpe_tokenizer · codegen&lt;br/&gt;16 methods&quot;]:::cls
+  end
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td>collections</td><td>-</td></tr><tr><td>itertools</td><td>-</td></tr><tr><td>json</td><td>-</td></tr><tr><td>numpy</td><td>-</td></tr><tr><td>re</td><td>-</td></tr><tr><td><a href="../modules/base.html">saturncube.base</a></td><td><code>register</code></td></tr><tr><td><a href="../modules/pycode.html">saturncube.pycode</a></td><td><code>ExecutionError</code>, <code>check_python</code>, <code>run_py</code></td></tr><tr><td><a href="../modules/symbolic.html">saturncube.symbolic</a></td><td><code>ParseError</code>, <code>StepLimitExceeded</code></td></tr></table>
+
+<h2>Classes</h2>
+<h3 id="GrammarGenerator">GrammarGenerator</h3>
+<p><span class="chip">registry: grammar_generator · codegen</span> <span class="chip">line 20</span></p>
+<p>Generate programs by choosing grammar productions. A grammar maps &#x27;&lt;nonterminal&gt;&#x27; to productions;
+a production is a list of pieces (nonterminals like &#x27;&lt;expr&gt;&#x27; or literal text), optionally given as
+(weight, pieces). Because only valid productions are ever chosen, the output is syntactically valid
+by construction. Pass `chooser(nonterminal, productions, depth) -&gt; index` to steer generation
+(neural-guided or search-guided generation).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(grammar, start)</code></td><td class="num">27</td><td></td></tr><tr><td><code>_pd(pieces)</code></td><td class="num">42</td><td></td></tr><tr><td><code>generate(rng, max_depth, chooser)</code></td><td class="num">45</td><td></td></tr></table>
+<h3 id="TemplateFiller">TemplateFiller</h3>
+<p><span class="chip">registry: template_filler · codegen</span> <span class="chip">line 92</span></p>
+<p>Slot-based code construction: a template with {{slots}} is completed from candidate fragments.
+Every filled program is parsed, so structurally invalid fragments are rejected.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(template)</code></td><td class="num">96</td><td></td></tr><tr><td><code>fill(**values)</code></td><td class="num">100</td><td></td></tr><tr><td><code>enumerate(candidates)</code></td><td class="num">108</td><td>All valid completions from candidates: {slot: [fragment, ...]}.</td></tr><tr><td><code>sketch_synthesize(candidates, examples, function, limit)</code></td><td class="num">116</td><td>First completion that reproduces every (args, output) example (program sketching).</td></tr></table>
+<h3 id="BPETokenizer">BPETokenizer</h3>
+<p><span class="chip">registry: bpe_tokenizer · codegen</span> <span class="chip">line 134</span></p>
+<p>Byte-level byte-pair-encoding tokenizer with code-aware pre-splitting (identifiers, numbers,
+whitespace, punctuation). Any text round-trips exactly because every byte is in the base vocabulary.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(num_merges, special_tokens)</code></td><td class="num">144</td><td></td></tr><tr><td><code>special_ids()</code></td><td class="num">153</td><td>{token: id}; the ids follow the merges, so they change if the tokenizer is trained further.</td></tr><tr><td><code>vocab_size()</code></td><td class="num">158</td><td>Number of ids: 256 bytes + merges + special tokens (use this as the model&#x27;s vocab_size).</td></tr><tr><td><code>_special(*names)</code></td><td class="num">162</td><td></td></tr><tr><td><code>train(corpus)</code></td><td class="num">172</td><td></td></tr><tr><td><code>_encode_word(w)</code></td><td class="num">201</td><td></td></tr><tr><td><code>_encode_plain(text)</code></td><td class="num">211</td><td></td></tr><tr><td><code>encode(text, bos, eos, allow_special)</code></td><td class="num">214</td><td>Token ids for `text`. bos / eos add the beginning / end special token (they must be configured). With allow_special=True,
+special-token strings that appear in the text are encoded as their special ids.</td></tr><tr><td><code>decode(ids, skip_special)</code></td><td class="num">229</td><td>Text for `ids`. Special tokens are written as their strings, or dropped with skip_special=True.</td></tr><tr><td><code>encode_batch(texts, bos, eos, allow_special)</code></td><td class="num">244</td><td>A list of id lists, one per text.</td></tr><tr><td><code>decode_batch(batch, skip_special)</code></td><td class="num">248</td><td></td></tr><tr><td><code>pad(batch, length, side)</code></td><td class="num">251</td><td>Pad id lists to one length with the &#x27;&lt;pad&gt;&#x27; token. Returns (ids, mask): int64 arrays (n, length) where mask is 1 on real tokens.
+length=None pads to the longest; longer sequences are cut (keeping the start when side=&#x27;right&#x27;, the end when side=&#x27;left&#x27;).</td></tr><tr><td><code>to_dict()</code></td><td class="num">270</td><td></td></tr><tr><td><code>from_dict(data)</code></td><td class="num">274</td><td></td></tr><tr><td><code>save(path)</code></td><td class="num">285</td><td>Write the tokenizer as JSON (merges and special tokens). Loading it back gives identical encodings.</td></tr><tr><td><code>load(path)</code></td><td class="num">291</td><td></td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

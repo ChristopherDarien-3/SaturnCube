@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/symbolic.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/symbolic.py</h1>
+<p class="meta">212 lines · 9 classes · 4 functions · 10 methods</p>
+<div class="card doc"><pre>Program synthesis and symbolic reasoning: a small expression AST, enumerative synthesis of programs
+from input/output examples, and a Datalog-style forward-chaining rule engine.</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.symbolic&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    I_saturncube_base[&quot;base&quot;]:::imported
+    X_dataclasses[&quot;dataclasses&quot;]:::ext
+  end
+  M ==&gt; I_saturncube_base
+  M -.-&gt; X_dataclasses
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    C_Num[&quot;Num&quot;]:::cls
+    C_Var[&quot;Var&quot;]:::cls
+    C_BinOp[&quot;BinOp&quot;]:::cls
+    C_UnOp[&quot;UnOp&quot;]:::cls
+    C_Cond[&quot;Cond&quot;]:::cls
+    C_ParseError[&quot;ParseError&quot;]:::cls
+    C_StepLimitExceeded[&quot;StepLimitExceeded&quot;]:::cls
+    C_EnumerativeSynthesizer[&quot;EnumerativeSynthesizer&lt;br/&gt;enumerative_synthesis · symbolic&lt;br/&gt;3 methods&quot;]:::cls
+    C_Datalog[&quot;Datalog&lt;br/&gt;datalog · symbolic&lt;br/&gt;7 methods&quot;]:::cls
+    F_walk[&quot;walk()&quot;]:::fn
+    F_tree_size[&quot;tree_size()&quot;]:::fn
+    F_to_python[&quot;to_python()&quot;]:::fn
+    F__is_var[&quot;_is_var()&quot;]:::fn
+  end
+  C_ParseError --&gt;|extends| E_Exception
+  C_StepLimitExceeded --&gt;|extends| E_Exception
+  E_Exception[&quot;Exception&quot;]:::ext
+  C_EnumerativeSynthesizer -.-&gt;|&quot;uses&quot;| C_BinOp
+  C_EnumerativeSynthesizer -.-&gt;|&quot;uses&quot;| C_Cond
+  C_EnumerativeSynthesizer -.-&gt;|&quot;uses&quot;| C_Num
+  C_EnumerativeSynthesizer -.-&gt;|&quot;uses&quot;| C_Var
+  C_EnumerativeSynthesizer -.-&gt;|&quot;uses&quot;| F_to_python
+  C_Datalog -.-&gt;|&quot;uses&quot;| F__is_var
+  F_tree_size -.-&gt;|&quot;uses&quot;| F_walk
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td>dataclasses</td><td>-</td></tr><tr><td><a href="../modules/base.html">saturncube.base</a></td><td><code>register</code></td></tr></table>
+
+<h2>Classes</h2>
+<h3 id="Num">Num</h3>
+<p><span class="chip">line 12</span></p>
+<h3 id="Var">Var</h3>
+<p><span class="chip">line 14</span></p>
+<h3 id="BinOp">BinOp</h3>
+<p><span class="chip">line 16</span></p>
+<h3 id="UnOp">UnOp</h3>
+<p><span class="chip">line 18</span></p>
+<h3 id="Cond">Cond</h3>
+<p><span class="chip">line 20</span></p>
+<h3 id="ParseError">ParseError</h3>
+<p><span class="chip">line 23</span> <span class="chip">extends Exception</span></p>
+<p>Source code is invalid, or uses constructs outside the allowed subset.</p>
+<h3 id="StepLimitExceeded">StepLimitExceeded</h3>
+<p><span class="chip">line 27</span> <span class="chip">extends Exception</span></p>
+<p>A program ran longer than its step budget.</p>
+<h3 id="EnumerativeSynthesizer">EnumerativeSynthesizer</h3>
+<p><span class="chip">registry: enumerative_synthesis · symbolic</span> <span class="chip">line 85</span></p>
+<p>Bottom-up enumerative synthesis of an integer expression from input/output examples.
+Expressions are built by increasing size; two expressions with identical outputs on the
+examples are treated as equivalent (only the smallest is kept), which keeps the search small.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(variables, constants, ops, use_ite, max_size)</code></td><td class="num">90</td><td></td></tr><tr><td><code>synthesize(examples)</code></td><td class="num">97</td><td>examples: list of (inputs, output); inputs is a tuple in the order of `variables`.
+Returns the smallest matching expression (AST) or None.</td></tr><tr><td><code>to_function(expr, name)</code></td><td class="num">144</td><td>Python source for the synthesized expression.</td></tr></table>
+<h3 id="Datalog">Datalog</h3>
+<p><span class="chip">registry: datalog · symbolic</span> <span class="chip">line 155</span></p>
+<p>Bottom-up (forward-chaining) evaluation of Horn rules to a fixed point. Facts and atoms are
+tuples (predicate, arg, ...). In rules, arguments starting with an upper-case letter are variables.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__()</code></td><td class="num">159</td><td></td></tr><tr><td><code>add_fact(*fact)</code></td><td class="num">162</td><td></td></tr><tr><td><code>add_rule(head, *body)</code></td><td class="num">166</td><td></td></tr><tr><td><code>_match(fact, subst)</code></td><td class="num">171</td><td></td></tr><tr><td><code>_solve(body, subst)</code></td><td class="num">183</td><td></td></tr><tr><td><code>run()</code></td><td class="num">192</td><td>Apply all rules until no new facts appear. Returns the number of derived facts.</td></tr><tr><td><code>query(*pattern)</code></td><td class="num">206</td><td>Bindings (dicts) for every fact matching the pattern.</td></tr></table>
+<h2>Functions</h2>
+<table><tr><th>Function</th><th>Line</th><th>What it does</th></tr><tr><td><code>walk(node)</code></td><td class="num">31</td><td>Depth-first traversal yielding every AST node.</td></tr><tr><td><code>tree_size(node)</code></td><td class="num">44</td><td></td></tr><tr><td><code>to_python(node)</code></td><td class="num">51</td><td>Print an expression AST as a Python expression.</td></tr><tr><td><code>_is_var(t)</code></td><td class="num">150</td><td></td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

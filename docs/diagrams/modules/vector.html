@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/vector.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/vector.py</h1>
+<p class="meta">200 lines · 15 classes · 0 functions · 31 methods</p>
+<div class="card doc"><pre>Vector/tabular family: input is a (n_samples, n_features) array.</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.vector&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    I_saturncube_base[&quot;base&quot;]:::imported
+    I_saturncube_layers[&quot;layers&quot;]:::imported
+    X_torch[&quot;torch&quot;]:::ext
+  end
+  M ==&gt; I_saturncube_base
+  M ==&gt; I_saturncube_layers
+  M -.-&gt; X_torch
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    C_MLP[&quot;MLP&lt;br/&gt;mlp&lt;br/&gt;2 methods&quot;]:::cls
+    C_DeepFeedforward[&quot;DeepFeedforward&lt;br/&gt;deep_ffn&lt;br/&gt;1 methods&quot;]:::cls
+    C_ResNet[&quot;ResNet&lt;br/&gt;resnet&lt;br/&gt;2 methods&quot;]:::cls
+    C_DenseNet[&quot;DenseNet&lt;br/&gt;densenet&lt;br/&gt;2 methods&quot;]:::cls
+    C_Highway[&quot;Highway&lt;br/&gt;highway&lt;br/&gt;2 methods&quot;]:::cls
+    C_SqueezeExcitation[&quot;SqueezeExcitation&lt;br/&gt;senet&lt;br/&gt;2 methods&quot;]:::cls
+    C_MixtureOfExperts[&quot;MixtureOfExperts&lt;br/&gt;moe&lt;br/&gt;2 methods&quot;]:::cls
+    C_GatedMixtureOfExperts[&quot;GatedMixtureOfExperts&lt;br/&gt;gated_moe&lt;br/&gt;2 methods&quot;]:::cls
+    C_Hypernetwork[&quot;Hypernetwork&lt;br/&gt;hypernet&lt;br/&gt;2 methods&quot;]:::cls
+    C_ImplicitNetwork[&quot;ImplicitNetwork&lt;br/&gt;implicit&lt;br/&gt;2 methods&quot;]:::cls
+    C_DeepEquilibrium[&quot;DeepEquilibrium&lt;br/&gt;deq&lt;br/&gt;2 methods&quot;]:::cls
+    C_KAN[&quot;KAN&lt;br/&gt;kan&lt;br/&gt;2 methods&quot;]:::cls
+    C_RBF[&quot;RBF&lt;br/&gt;rbf&lt;br/&gt;2 methods&quot;]:::cls
+    C_ExtremeLearningMachine[&quot;ExtremeLearningMachine&lt;br/&gt;elm&lt;br/&gt;4 methods&quot;]:::cls
+    C_RandomNeuralNetwork[&quot;RandomNeuralNetwork&lt;br/&gt;random_nn&lt;br/&gt;2 methods&quot;]:::cls
+  end
+  I_saturncube_base --&gt;|&quot;provides BaseModel&quot;| C_MLP
+  C_MLP --&gt;|extends| C_DeepFeedforward
+  I_saturncube_base --&gt;|&quot;provides BaseModel&quot;| C_ResNet
+  I_saturncube_base --&gt;|&quot;provides BaseModel&quot;| C_DenseNet
+  I_saturncube_base --&gt;|&quot;provides BaseModel&quot;| C_Highway
+  I_saturncube_base --&gt;|&quot;provides BaseModel&quot;| C_SqueezeExcitation
+  I_saturncube_base --&gt;|&quot;provides BaseModel&quot;| C_MixtureOfExperts
+  I_saturncube_base --&gt;|&quot;provides BaseModel&quot;| C_GatedMixtureOfExperts
+  I_saturncube_base --&gt;|&quot;provides BaseModel&quot;| C_Hypernetwork
+  I_saturncube_base --&gt;|&quot;provides BaseModel&quot;| C_ImplicitNetwork
+  I_saturncube_base --&gt;|&quot;provides BaseModel&quot;| C_DeepEquilibrium
+  I_saturncube_base --&gt;|&quot;provides BaseModel&quot;| C_KAN
+  I_saturncube_base --&gt;|&quot;provides BaseModel&quot;| C_RBF
+  I_saturncube_base --&gt;|&quot;provides BaseModel&quot;| C_ExtremeLearningMachine
+  I_saturncube_base --&gt;|&quot;provides BaseModel&quot;| C_RandomNeuralNetwork
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td><a href="../modules/base.html">saturncube.base</a></td><td><code>BaseModel</code>, <code>register</code></td></tr><tr><td><a href="../modules/layers.html">saturncube.layers</a></td><td>-</td></tr><tr><td>torch</td><td>-</td></tr></table>
+
+<h2>Classes</h2>
+<h3 id="MLP">MLP</h3>
+<p><span class="chip">registry: mlp</span> <span class="chip">line 12</span> <span class="chip">extends BaseModel</span></p>
+<p>Multilayer perceptron.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, activation, dropout, batch_norm, **kw)</code></td><td class="num">14</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">19</td><td></td></tr></table>
+<h3 id="DeepFeedforward">DeepFeedforward</h3>
+<p><span class="chip">registry: deep_ffn</span> <span class="chip">line 24</span> <span class="chip">extends MLP</span></p>
+<p>Deep feedforward net: an MLP with deeper defaults, batch norm and dropout.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, activation, dropout, batch_norm, **kw)</code></td><td class="num">26</td><td></td></tr></table>
+<h3 id="ResNet">ResNet</h3>
+<p><span class="chip">registry: resnet</span> <span class="chip">line 31</span> <span class="chip">extends BaseModel</span></p>
+<p>Residual MLP with pre-norm blocks.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(width, depth, activation, dropout, **kw)</code></td><td class="num">33</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">37</td><td></td></tr></table>
+<h3 id="DenseNet">DenseNet</h3>
+<p><span class="chip">registry: densenet</span> <span class="chip">line 42</span> <span class="chip">extends BaseModel</span></p>
+<p>Densely connected MLP: every layer receives all earlier features.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(growth, depth, init_width, activation, **kw)</code></td><td class="num">44</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">48</td><td></td></tr></table>
+<h3 id="Highway">Highway</h3>
+<p><span class="chip">registry: highway</span> <span class="chip">line 53</span> <span class="chip">extends BaseModel</span></p>
+<p>Highway network: learned gates mix transformed and carried features.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(width, depth, activation, **kw)</code></td><td class="num">55</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">59</td><td></td></tr></table>
+<h3 id="SqueezeExcitation">SqueezeExcitation</h3>
+<p><span class="chip">registry: senet</span> <span class="chip">line 64</span> <span class="chip">extends BaseModel</span></p>
+<p>Residual MLP whose blocks re-weight features with a squeeze-and-excitation gate.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(width, depth, reduction, activation, dropout, **kw)</code></td><td class="num">66</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">71</td><td></td></tr></table>
+<h3 id="MixtureOfExperts">MixtureOfExperts</h3>
+<p><span class="chip">registry: moe</span> <span class="chip">line 76</span> <span class="chip">extends BaseModel</span></p>
+<p>Mixture of experts with a softmax router (dense by default, optional top_k).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(n_experts, expert_hidden, top_k, activation, **kw)</code></td><td class="num">78</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">83</td><td></td></tr></table>
+<h3 id="GatedMixtureOfExperts">GatedMixtureOfExperts</h3>
+<p><span class="chip">registry: gated_moe</span> <span class="chip">line 89</span> <span class="chip">extends BaseModel</span></p>
+<p>Sparsely-gated MoE: noisy top-k routing plus a load-balancing loss.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(n_experts, expert_hidden, top_k, aux_coef, activation, **kw)</code></td><td class="num">91</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">97</td><td></td></tr></table>
+<h3 id="Hypernetwork">Hypernetwork</h3>
+<p><span class="chip">registry: hypernet</span> <span class="chip">line 103</span> <span class="chip">extends BaseModel</span></p>
+<p>A hypernetwork generates a per-sample layer; an ordinary head reads it out.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(target_hidden, hyper_hidden, width, activation, **kw)</code></td><td class="num">105</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">110</td><td></td></tr></table>
+<h3 id="ImplicitNetwork">ImplicitNetwork</h3>
+<p><span class="chip">registry: implicit</span> <span class="chip">line 115</span> <span class="chip">extends BaseModel</span></p>
+<p>Implicit network: output defined by an equilibrium z = relu(Az + Bx).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(state_dim, iterations, kappa, **kw)</code></td><td class="num">117</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">121</td><td></td></tr></table>
+<h3 id="DeepEquilibrium">DeepEquilibrium</h3>
+<p><span class="chip">registry: deq</span> <span class="chip">line 126</span> <span class="chip">extends BaseModel</span></p>
+<p>Deep Equilibrium Model with implicit-function-theorem backward pass.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(state_dim, max_iter, tol, kappa, **kw)</code></td><td class="num">128</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">132</td><td></td></tr></table>
+<h3 id="KAN">KAN</h3>
+<p><span class="chip">registry: kan</span> <span class="chip">line 137</span> <span class="chip">extends BaseModel</span></p>
+<p>Kolmogorov-Arnold Network with B-spline edge functions.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, grid_size, spline_order, grid_range, **kw)</code></td><td class="num">139</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">144</td><td></td></tr></table>
+<h3 id="RBF">RBF</h3>
+<p><span class="chip">registry: rbf</span> <span class="chip">line 149</span> <span class="chip">extends BaseModel</span></p>
+<p>Radial basis function network (centers/widths initialised from data, then trained).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(n_centers, **kw)</code></td><td class="num">151</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">157</td><td></td></tr></table>
+<h3 id="ExtremeLearningMachine">ExtremeLearningMachine</h3>
+<p><span class="chip">registry: elm</span> <span class="chip">line 162</span> <span class="chip">extends BaseModel</span></p>
+<p>Random frozen hidden layer; readout solved by ridge regression (no epochs).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(n_hidden, activation, ridge, **kw)</code></td><td class="num">164</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">168</td><td></td></tr><tr><td><code>_loss(out, y)</code></td><td class="num">171</td><td></td></tr><tr><td><code>_fit(Xt, yt, epochs, val)</code></td><td class="num">176</td><td></td></tr></table>
+<h3 id="RandomNeuralNetwork">RandomNeuralNetwork</h3>
+<p><span class="chip">registry: random_nn</span> <span class="chip">line 190</span> <span class="chip">extends BaseModel</span></p>
+<p>Gelenbe random neural network (spiking-queue neurons, positive weights)
+with a linear readout on the firing probabilities.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, **kw)</code></td><td class="num">193</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">199</td><td></td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

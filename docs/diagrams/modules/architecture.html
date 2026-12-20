@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/architecture.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/architecture.py</h1>
+<p class="meta">402 lines · 2 classes · 10 functions · 14 methods</p>
+<div class="card doc"><pre>Architecture builder: stack existing sequence blocks into one model, with checks that run before any training.
+
+``Architecture(blocks=[...])`` is an ordinary SaturnCube model (``fit / predict / evaluate / save / load``, usable in
+``sc.benchmark``). Each block is a registered sequence model used as a building block: its core is taken from the
+model&#x27;s ``make_core()``, so every sequence and attention model that is built on the shared ``Core`` interface can be
+stacked. All blocks work on the same ``(batch, steps, hidden)`` tensor.
+
+The checks are measured, not declared: at construction the stack is run once on small random input to record each
+block&#x27;s output shape and parameter count, and causality is probed by perturbing the later steps and seeing whether
+earlier outputs change.</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.architecture&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    I_saturncube__docs[&quot;_docs&quot;]:::imported
+    I_saturncube_base[&quot;base&quot;]:::imported
+    I_saturncube_sequence[&quot;sequence&quot;]:::imported
+    X_difflib[&quot;difflib&quot;]:::ext
+    X_inspect[&quot;inspect&quot;]:::ext
+    X_json[&quot;json&quot;]:::ext
+    X_pickle[&quot;pickle&quot;]:::ext
+    X_torch[&quot;torch&quot;]:::ext
+  end
+  M ==&gt; I_saturncube__docs
+  M ==&gt; I_saturncube_base
+  M ==&gt; I_saturncube_sequence
+  M -.-&gt; X_difflib
+  M -.-&gt; X_inspect
+  M -.-&gt; X_json
+  M -.-&gt; X_pickle
+  M -.-&gt; X_torch
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    C_StackCore[&quot;StackCore&lt;br/&gt;3 methods&quot;]:::cls
+    C_Architecture[&quot;Architecture&lt;br/&gt;architecture · sequence&lt;br/&gt;11 methods&quot;]:::cls
+    F_register_block[&quot;register_block()&quot;]:::fn
+    F_available_blocks[&quot;available_blocks()&quot;]:::fn
+    F__signature_options[&quot;_signature_options()&quot;]:::fn
+    F__block_options[&quot;_block_options()&quot;]:::fn
+    F__check_options[&quot;_check_options()&quot;]:::fn
+    F_describe_block[&quot;describe_block()&quot;]:::fn
+    F__jsonable[&quot;_jsonable()&quot;]:::fn
+    F__label[&quot;_label()&quot;]:::fn
+    F__parse_spec[&quot;_parse_spec()&quot;]:::fn
+    F__probe[&quot;_probe()&quot;]:::fn
+  end
+  I_saturncube_sequence --&gt;|&quot;provides Core&quot;| C_StackCore
+  I_saturncube_sequence --&gt;|&quot;provides _CoreModel&quot;| C_Architecture
+  C_Architecture -.-&gt;|&quot;uses&quot;| C_StackCore
+  C_Architecture -.-&gt;|&quot;uses&quot;| F__jsonable
+  C_Architecture -.-&gt;|&quot;uses&quot;| F__parse_spec
+  C_Architecture -.-&gt;|&quot;uses&quot;| F__probe
+  F_describe_block -.-&gt;|&quot;uses&quot;| F__block_options
+  F_describe_block -.-&gt;|&quot;uses&quot;| F__parse_spec
+  F_describe_block -.-&gt;|&quot;uses&quot;| F__signature_options
+  F__parse_spec -.-&gt;|&quot;uses&quot;| F__block_options
+  F__parse_spec -.-&gt;|&quot;uses&quot;| F__check_options
+  F__parse_spec -.-&gt;|&quot;uses&quot;| F__label
+  F__parse_spec -.-&gt;|&quot;uses&quot;| F__signature_options
+  F__parse_spec -.-&gt;|&quot;uses&quot;| F_available_blocks
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td>difflib</td><td>-</td></tr><tr><td>inspect</td><td>-</td></tr><tr><td>json</td><td>-</td></tr><tr><td>pickle</td><td>-</td></tr><tr><td><a href="../modules/_docs.html">saturncube._docs</a></td><td><code>summary_of</code></td></tr><tr><td><a href="../modules/base.html">saturncube.base</a></td><td><code>BaseModel</code>, <code>HIDDEN_ALIASES</code>, <code>REGISTRY</code>, <code>model_options</code>, <code>option_hint</code>, <code>register</code>, <code>resolve_model</code></td></tr><tr><td><a href="../modules/sequence.html">saturncube.sequence</a></td><td><code>Core</code>, <code>_CoreModel</code></td></tr><tr><td>torch</td><td>-</td></tr></table>
+
+<h2>Classes</h2>
+<h3 id="StackCore">StackCore</h3>
+<p><span class="chip">line 59</span> <span class="chip">extends Core</span></p>
+<p>Runs the blocks one after another; a Linear adapter follows a block whose width differs from `hidden`.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(blocks, adapters, out_dim)</code></td><td class="num">63</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">70</td><td></td></tr><tr><td><code>pool(y, mode)</code></td><td class="num">77</td><td></td></tr></table>
+<h3 id="Architecture">Architecture</h3>
+<p><span class="chip">registry: architecture · sequence</span> <span class="chip">line 229</span> <span class="chip">extends _CoreModel</span></p>
+<p>Stack sequence blocks (RNNs, state-space models, convolutions, attention, ...) into one model. Blocks are
+registry names, classes, (name, options) pairs or functions hidden -&gt; nn.Module, e.g. blocks=[&quot;mamba&quot;,
+(&quot;transformer_encoder&quot;, {&quot;n_heads&quot;: 4}), &quot;gru&quot;]. With validate=True the stack is dry-run at construction to
+record shapes and test causality, and mistakes (unknown block, width mismatch, per-step output from a block that
+pools, next-token training with a non-causal block) raise at once with the block named.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(blocks, hidden, readout, vocab_size, validate, adapt, **kw)</code></td><td class="num">238</td><td></td></tr><tr><td><code>_all_keep_length()</code></td><td class="num">259</td><td></td></tr><tr><td><code>_assemble(probe)</code></td><td class="num">262</td><td>Build a fresh StackCore. With probe=True also measure causality; returns (core, info, notes).</td></tr><tr><td><code>make_core()</code></td><td class="num">300</td><td></td></tr><tr><td><code>_require_causal(what)</code></td><td class="num">304</td><td></td></tr><tr><td><code>fit(X, y, epochs, val_data)</code></td><td class="num">312</td><td></td></tr><tr><td><code>generate(prompt, n_new, **options)</code></td><td class="num">317</td><td></td></tr><tr><td><code>to_config()</code></td><td class="num">324</td><td>A JSON-compatible dict that rebuilds this architecture with ``Architecture.from_config``. Blocks must be named
+(registry names, classes, or register_block names); a function block cannot be written down by name.</td></tr><tr><td><code>from_config(config)</code></td><td class="num">351</td><td>Rebuild an architecture written by ``to_config`` (untrained: weights are not part of a config).</td></tr><tr><td><code>save(path)</code></td><td class="num">361</td><td>Save weights and settings. A block given as a lambda or a function defined inside another function cannot
+be rebuilt on load; that is refused here, naming the block, before anything is written.</td></tr><tr><td><code>summary(show)</code></td><td class="num">374</td><td>A table of the stack: block, parameters, output shape (measured on a dry run), and notes. Returns the text.</td></tr></table>
+<h2>Functions</h2>
+<table><tr><th>Function</th><th>Line</th><th>What it does</th></tr><tr><td><code>register_block(name, factory, replace)</code></td><td class="num">34</td><td>Register a custom block under a name, so that `Architecture(blocks=[name])` can use it and a saved model can be
+loaded again by name (the module that calls this must be imported before loading). The factory takes the hidden size
+and the block&#x27;s options and returns an nn.Module mapping (batch, steps, hidden) to (batch, steps, width).
+Usable as a decorator: ``@sc.register_block(&quot;my_block&quot;)``.</td></tr><tr><td><code>available_blocks()</code></td><td class="num">51</td><td>Names that can be used as blocks: the sequence and attention models built on the shared core interface (RNNs,
+state-space models, convolutions, transformers, ...) and any block added with register_block.</td></tr><tr><td><code>_signature_options(function, skip)</code></td><td class="num">82</td><td>{name: default} of a callable&#x27;s options, skipping its first `skip` parameters; None if it takes **kwargs (anything goes).</td></tr><tr><td><code>_block_options(cls)</code></td><td class="num">97</td><td>{name: default} of the options a registered block accepts. The settings that belong on Architecture itself
+(hidden, readout, training options, ...) are not block options.</td></tr><tr><td><code>_check_options(where, name, given, valid)</code></td><td class="num">103</td><td>Raise a ValueError that names the block, the unknown option, a likely intended one and the valid list.</td></tr><tr><td><code>describe_block(name, show)</code></td><td class="num">115</td><td>Describe a block: what it is, the options it accepts with their defaults, and what is set on Architecture instead.
+Returns the text (and prints it unless show=False).</td></tr><tr><td><code>_jsonable(value)</code></td><td class="num">145</td><td></td></tr><tr><td><code>_label(name, kwargs)</code></td><td class="num">153</td><td></td></tr><tr><td><code>_parse_spec(i, spec)</code></td><td class="num">159</td><td>One entry of `blocks` -&gt; (label, factory(hidden) -&gt; nn.Module).</td></tr><tr><td><code>_probe(module, hidden, generator)</code></td><td class="num">207</td><td>Run `module` on small random input. Returns (output length, output width, causal). causal is True when
+perturbing steps from _PROBE_SPLIT onward leaves the outputs for earlier steps unchanged; a module whose output
+does not have one row per input step is not causal in this sense.</td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

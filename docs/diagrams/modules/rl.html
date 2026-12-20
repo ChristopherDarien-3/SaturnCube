@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/rl.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/rl.py</h1>
+<p class="meta">412 lines · 19 classes · 2 functions · 50 methods</p>
+<div class="card doc"><pre>Reinforcement learning and bandits (B5, tabular and contextual-linear).</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.rl&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    I_saturncube_base[&quot;base&quot;]:::imported
+    X_numpy[&quot;numpy&quot;]:::ext
+  end
+  M ==&gt; I_saturncube_base
+  M -.-&gt; X_numpy
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    C_GridWorld[&quot;GridWorld&lt;br/&gt;3 methods&quot;]:::cls
+    C_PotentialShaping[&quot;PotentialShaping&lt;br/&gt;4 methods&quot;]:::cls
+    C_TabularAgent[&quot;TabularAgent&lt;br/&gt;6 methods&quot;]:::cls
+    C__TDAgent[&quot;_TDAgent&lt;br/&gt;2 methods&quot;]:::cls
+    C_QLearning[&quot;QLearning&lt;br/&gt;q_learning · agent&lt;br/&gt;1 methods&quot;]:::cls
+    C_SARSA[&quot;SARSA&lt;br/&gt;sarsa · agent&lt;br/&gt;1 methods&quot;]:::cls
+    C_ExpectedSARSA[&quot;ExpectedSARSA&lt;br/&gt;expected_sarsa · agent&lt;br/&gt;1 methods&quot;]:::cls
+    C_MonteCarloControl[&quot;MonteCarloControl&lt;br/&gt;monte_carlo · agent&lt;br/&gt;1 methods&quot;]:::cls
+    C_BernoulliBandit[&quot;BernoulliBandit&lt;br/&gt;2 methods&quot;]:::cls
+    C__Bandit[&quot;_Bandit&lt;br/&gt;3 methods&quot;]:::cls
+    C_EpsilonGreedyBandit[&quot;EpsilonGreedyBandit&lt;br/&gt;epsilon_greedy · bandit&lt;br/&gt;2 methods&quot;]:::cls
+    C_UCB1[&quot;UCB1&lt;br/&gt;ucb1 · bandit&lt;br/&gt;2 methods&quot;]:::cls
+    C_ThompsonBandit[&quot;ThompsonBandit&lt;br/&gt;thompson · bandit&lt;br/&gt;3 methods&quot;]:::cls
+    C_LinUCB[&quot;LinUCB&lt;br/&gt;linucb · bandit&lt;br/&gt;3 methods&quot;]:::cls
+    C_OneHotObs[&quot;OneHotObs&lt;br/&gt;5 methods&quot;]:::cls
+    C_PointMass[&quot;PointMass&lt;br/&gt;3 methods&quot;]:::cls
+    C_SARSALambda[&quot;SARSALambda&lt;br/&gt;sarsa_lambda · agent&lt;br/&gt;2 methods&quot;]:::cls
+    C_DynaQ[&quot;DynaQ&lt;br/&gt;dyna_q · agent&lt;br/&gt;3 methods&quot;]:::cls
+    C_MaxEntIRL[&quot;MaxEntIRL&lt;br/&gt;3 methods&quot;]:::cls
+    F_run_bandit[&quot;run_bandit()&quot;]:::fn
+    F__transitions[&quot;_transitions()&quot;]:::fn
+  end
+  C_TabularAgent --&gt;|extends| C__TDAgent
+  C__TDAgent --&gt;|extends| C_QLearning
+  C__TDAgent --&gt;|extends| C_SARSA
+  C__TDAgent --&gt;|extends| C_ExpectedSARSA
+  C_TabularAgent --&gt;|extends| C_MonteCarloControl
+  C__Bandit --&gt;|extends| C_EpsilonGreedyBandit
+  C__Bandit --&gt;|extends| C_UCB1
+  C__Bandit --&gt;|extends| C_ThompsonBandit
+  C__Bandit --&gt;|extends| C_LinUCB
+  C_TabularAgent --&gt;|extends| C_SARSALambda
+  C_TabularAgent --&gt;|extends| C_DynaQ
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td>numpy</td><td>-</td></tr><tr><td><a href="../modules/base.html">saturncube.base</a></td><td><code>register</code></td></tr></table>
+
+<h2>Classes</h2>
+<h3 id="GridWorld">GridWorld</h3>
+<p><span class="chip">line 10</span></p>
+<p>size x size grid, start top-left, goal bottom-right. Reward +1 at the goal, -0.01 per step.
+States are integers; actions are 0=up, 1=down, 2=left, 3=right.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(size, max_steps)</code></td><td class="num">16</td><td></td></tr><tr><td><code>reset()</code></td><td class="num">19</td><td></td></tr><tr><td><code>step(a)</code></td><td class="num">23</td><td></td></tr></table>
+<h3 id="PotentialShaping">PotentialShaping</h3>
+<p><span class="chip">line 32</span></p>
+<p>Reward shaping that keeps the optimal policy: r&#x27; = r + gamma*phi(s&#x27;) - phi(s).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(env, potential, gamma)</code></td><td class="num">35</td><td></td></tr><tr><td><code>__getattr__(name)</code></td><td class="num">38</td><td></td></tr><tr><td><code>reset()</code></td><td class="num">41</td><td></td></tr><tr><td><code>step(a)</code></td><td class="num">45</td><td></td></tr></table>
+<h3 id="TabularAgent">TabularAgent</h3>
+<p><span class="chip">line 53</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(alpha, gamma, epsilon, epsilon_decay, epsilon_min, seed)</code></td><td class="num">56</td><td></td></tr><tr><td><code>act(s, greedy)</code></td><td class="num">61</td><td></td></tr><tr><td><code>policy()</code></td><td class="num">67</td><td></td></tr><tr><td><code>_episode(env)</code></td><td class="num">70</td><td></td></tr><tr><td><code>train(env, episodes)</code></td><td class="num">73</td><td></td></tr><tr><td><code>evaluate(env, episodes)</code></td><td class="num">82</td><td></td></tr></table>
+<h3 id="_TDAgent">_TDAgent</h3>
+<p><span class="chip">line 92</span> <span class="chip">extends TabularAgent</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>_target(r, s2, a2, done)</code></td><td class="num">93</td><td></td></tr><tr><td><code>_episode(env)</code></td><td class="num">96</td><td></td></tr></table>
+<h3 id="QLearning">QLearning</h3>
+<p><span class="chip">registry: q_learning · agent</span> <span class="chip">line 108</span> <span class="chip">extends _TDAgent</span></p>
+<p>Tabular Q-learning (off-policy temporal-difference control).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>_target(r, s2, a2, done)</code></td><td class="num">110</td><td></td></tr></table>
+<h3 id="SARSA">SARSA</h3>
+<p><span class="chip">registry: sarsa · agent</span> <span class="chip">line 115</span> <span class="chip">extends _TDAgent</span></p>
+<p>Tabular SARSA (on-policy temporal-difference control).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>_target(r, s2, a2, done)</code></td><td class="num">117</td><td></td></tr></table>
+<h3 id="ExpectedSARSA">ExpectedSARSA</h3>
+<p><span class="chip">registry: expected_sarsa · agent</span> <span class="chip">line 122</span> <span class="chip">extends _TDAgent</span></p>
+<p>Tabular Expected SARSA: updates towards the expected value under an epsilon-greedy policy.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>_target(r, s2, a2, done)</code></td><td class="num">124</td><td></td></tr></table>
+<h3 id="MonteCarloControl">MonteCarloControl</h3>
+<p><span class="chip">registry: monte_carlo · agent</span> <span class="chip">line 133</span> <span class="chip">extends TabularAgent</span></p>
+<p>First-visit Monte Carlo control with an epsilon-soft policy.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>_episode(env)</code></td><td class="num">136</td><td></td></tr></table>
+<h3 id="BernoulliBandit">BernoulliBandit</h3>
+<p><span class="chip">line 156</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(probs, seed)</code></td><td class="num">157</td><td></td></tr><tr><td><code>pull(arm)</code></td><td class="num">161</td><td></td></tr></table>
+<h3 id="_Bandit">_Bandit</h3>
+<p><span class="chip">line 165</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(n_arms, seed)</code></td><td class="num">168</td><td></td></tr><tr><td><code>update(arm, reward, context)</code></td><td class="num">172</td><td></td></tr><tr><td><code>_argmax(v)</code></td><td class="num">176</td><td></td></tr></table>
+<h3 id="EpsilonGreedyBandit">EpsilonGreedyBandit</h3>
+<p><span class="chip">registry: epsilon_greedy · bandit</span> <span class="chip">line 181</span> <span class="chip">extends _Bandit</span></p>
+<p>Epsilon-greedy multi-armed bandit.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(n_arms, epsilon, seed)</code></td><td class="num">183</td><td></td></tr><tr><td><code>select(context)</code></td><td class="num">187</td><td></td></tr></table>
+<h3 id="UCB1">UCB1</h3>
+<p><span class="chip">registry: ucb1 · bandit</span> <span class="chip">line 194</span> <span class="chip">extends _Bandit</span></p>
+<p>UCB1 multi-armed bandit (upper-confidence-bound exploration).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(n_arms, c, seed)</code></td><td class="num">196</td><td></td></tr><tr><td><code>select(context)</code></td><td class="num">200</td><td></td></tr></table>
+<h3 id="ThompsonBandit">ThompsonBandit</h3>
+<p><span class="chip">registry: thompson · bandit</span> <span class="chip">line 208</span> <span class="chip">extends _Bandit</span></p>
+<p>Beta-Bernoulli Thompson sampling (rewards in [0, 1]).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(n_arms, seed)</code></td><td class="num">211</td><td></td></tr><tr><td><code>select(context)</code></td><td class="num">215</td><td></td></tr><tr><td><code>update(arm, reward, context)</code></td><td class="num">218</td><td></td></tr></table>
+<h3 id="LinUCB">LinUCB</h3>
+<p><span class="chip">registry: linucb · bandit</span> <span class="chip">line 225</span> <span class="chip">extends _Bandit</span></p>
+<p>Contextual bandit with a linear reward model per arm (disjoint LinUCB).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(n_arms, n_features, alpha, seed)</code></td><td class="num">228</td><td></td></tr><tr><td><code>select(context)</code></td><td class="num">234</td><td></td></tr><tr><td><code>update(arm, reward, context)</code></td><td class="num">241</td><td></td></tr></table>
+<h3 id="OneHotObs">OneHotObs</h3>
+<p><span class="chip">line 259</span></p>
+<p>Present an integer-state environment (e.g. GridWorld) as one-hot float vectors.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(env)</code></td><td class="num">262</td><td></td></tr><tr><td><code>__getattr__(name)</code></td><td class="num">265</td><td></td></tr><tr><td><code>_oh(s)</code></td><td class="num">268</td><td></td></tr><tr><td><code>reset()</code></td><td class="num">273</td><td></td></tr><tr><td><code>step(a)</code></td><td class="num">276</td><td></td></tr></table>
+<h3 id="PointMass">PointMass</h3>
+<p><span class="chip">line 281</span></p>
+<p>Continuous control: push a point mass at x to the origin. obs = (x, v), action in [-1, 1].
+Reward = -x^2 - 0.01 a^2 per step.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(max_steps, seed)</code></td><td class="num">286</td><td></td></tr><tr><td><code>reset()</code></td><td class="num">289</td><td></td></tr><tr><td><code>step(a)</code></td><td class="num">293</td><td></td></tr></table>
+<h3 id="SARSALambda">SARSALambda</h3>
+<p><span class="chip">registry: sarsa_lambda · agent</span> <span class="chip">line 321</span> <span class="chip">extends TabularAgent</span></p>
+<p>SARSA(lambda) with accumulating eligibility traces.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(lam, **kw)</code></td><td class="num">324</td><td></td></tr><tr><td><code>_episode(env)</code></td><td class="num">328</td><td></td></tr></table>
+<h3 id="DynaQ">DynaQ</h3>
+<p><span class="chip">registry: dyna_q · agent</span> <span class="chip">line 343</span> <span class="chip">extends TabularAgent</span></p>
+<p>Dyna-Q: Q-learning plus `planning_steps` simulated updates per real step, replayed from
+a learned model of the environment (model-based RL, tabular).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(planning_steps, **kw)</code></td><td class="num">347</td><td></td></tr><tr><td><code>_update(s, a, r, s2, done)</code></td><td class="num">351</td><td></td></tr><tr><td><code>_episode(env)</code></td><td class="num">354</td><td></td></tr></table>
+<h3 id="MaxEntIRL">MaxEntIRL</h3>
+<p><span class="chip">line 371</span></p>
+<p>Maximum-entropy inverse RL (Ziebart et al., 2008) with a per-state reward: finds the
+reward under which the expert&#x27;s state-visitation frequencies are most likely. Needs the
+environment&#x27;s transition tensor (env.transitions()) and expert state trajectories.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(gamma, horizon, lr, iterations, l2)</code></td><td class="num">376</td><td></td></tr><tr><td><code>fit(env, demos, start_state)</code></td><td class="num">379</td><td></td></tr><tr><td><code>evaluate(env, episodes)</code></td><td class="num">404</td><td>Mean true return of the policy that is optimal for the recovered reward.</td></tr></table>
+<h2>Functions</h2>
+<table><tr><th>Function</th><th>Line</th><th>What it does</th></tr><tr><td><code>run_bandit(bandit, env, steps)</code></td><td class="num">248</td><td>Play a Bernoulli bandit; returns the reward at each step.</td></tr><tr><td><code>_transitions(self)</code></td><td class="num">301</td><td>Deterministic transition tensor P[s, a, s&#x27;] with the goal state absorbing.</td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

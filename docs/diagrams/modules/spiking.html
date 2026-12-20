@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/spiking.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/spiking.py</h1>
+<p class="meta">242 lines · 6 classes · 0 functions · 28 methods</p>
+<div class="card doc"><pre>Spiking and biologically inspired models: a leaky integrate-and-fire spiking network trained with
+surrogate gradients, and a Self-Organizing Map.</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.spiking&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    I_saturncube_base[&quot;base&quot;]:::imported
+    I_saturncube_unsupervised[&quot;unsupervised&quot;]:::imported
+    X_numpy[&quot;numpy&quot;]:::ext
+    X_torch[&quot;torch&quot;]:::ext
+  end
+  M ==&gt; I_saturncube_base
+  M ==&gt; I_saturncube_unsupervised
+  M -.-&gt; X_numpy
+  M -.-&gt; X_torch
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    C__Spike[&quot;_Spike&lt;br/&gt;2 methods&quot;]:::cls
+    C_LIFLayer[&quot;LIFLayer&lt;br/&gt;2 methods&quot;]:::cls
+    C_SNNNet[&quot;SNNNet&lt;br/&gt;3 methods&quot;]:::cls
+    C_SpikingNetwork[&quot;SpikingNetwork&lt;br/&gt;snn · bio&lt;br/&gt;3 methods&quot;]:::cls
+    C_SOMNet[&quot;SOMNet&lt;br/&gt;6 methods&quot;]:::cls
+    C_SelfOrganizingMap[&quot;SelfOrganizingMap&lt;br/&gt;som · bio&lt;br/&gt;12 methods&quot;]:::cls
+  end
+  C__Spike --&gt;|extends| E_torch_autograd_Function
+  C_LIFLayer --&gt;|extends| E_nn_Module
+  C_SNNNet --&gt;|extends| E_nn_Module
+  I_saturncube_base --&gt;|&quot;provides BaseModel&quot;| C_SpikingNetwork
+  C_SOMNet --&gt;|extends| E_nn_Module
+  I_saturncube_unsupervised --&gt;|&quot;provides Unsupervised&quot;| C_SelfOrganizingMap
+  E_nn_Module[&quot;nn.Module&quot;]:::ext
+  E_torch_autograd_Function[&quot;torch.autograd.Function&quot;]:::ext
+  C_LIFLayer -.-&gt;|&quot;uses&quot;| C__Spike
+  C_SNNNet -.-&gt;|&quot;uses&quot;| C_LIFLayer
+  C_SpikingNetwork -.-&gt;|&quot;uses&quot;| C_SNNNet
+  C_SelfOrganizingMap -.-&gt;|&quot;uses&quot;| C_SOMNet
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td>numpy</td><td>-</td></tr><tr><td><a href="../modules/base.html">saturncube.base</a></td><td><code>BaseModel</code>, <code>register</code></td></tr><tr><td><a href="../modules/unsupervised.html">saturncube.unsupervised</a></td><td><code>Unsupervised</code></td></tr><tr><td>torch</td><td>-</td></tr></table>
+
+<h2>Classes</h2>
+<h3 id="_Spike">_Spike</h3>
+<p><span class="chip">line 15</span> <span class="chip">extends torch.autograd.Function</span></p>
+<p>Heaviside spike in the forward pass; the backward pass uses a smooth surrogate derivative
+(fast sigmoid) so the network can be trained with ordinary backpropagation through time.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>forward(x, slope)</code></td><td class="num">20</td><td></td></tr><tr><td><code>backward(grad)</code></td><td class="num">26</td><td></td></tr></table>
+<h3 id="LIFLayer">LIFLayer</h3>
+<p><span class="chip">line 31</span> <span class="chip">extends nn.Module</span></p>
+<p>Leaky integrate-and-fire neurons: mem &lt;- beta * mem + W x; spike when mem crosses the threshold;
+soft reset (the threshold is subtracted after a spike). Input and output are (T, B, features).</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, d_out, beta, threshold, slope)</code></td><td class="num">35</td><td></td></tr><tr><td><code>forward(x_seq)</code></td><td class="num">39</td><td></td></tr></table>
+<h3 id="SNNNet">SNNNet</h3>
+<p><span class="chip">line 50</span> <span class="chip">extends nn.Module</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, d_out, hidden, n_steps, beta, threshold, slope, encoding)</code></td><td class="num">51</td><td></td></tr><tr><td><code>encode(x)</code></td><td class="num">58</td><td></td></tr><tr><td><code>forward(x, return_rates)</code></td><td class="num">63</td><td></td></tr></table>
+<h3 id="SpikingNetwork">SpikingNetwork</h3>
+<p><span class="chip">registry: snn · bio</span> <span class="chip">line 77</span> <span class="chip">extends BaseModel</span></p>
+<p>Spiking neural network of leaky integrate-and-fire neurons, trained end to end with surrogate
+gradients. Each input is presented for `n_steps` time steps; the prediction is read from the
+time-averaged membrane potential of a non-spiking output layer.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, n_steps, beta, threshold, slope, encoding, **kw)</code></td><td class="num">86</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">93</td><td></td></tr><tr><td><code>firing_rates(X)</code></td><td class="num">96</td><td>Mean firing rate (spikes per neuron per step, 0..1) of each hidden layer.</td></tr></table>
+<h3 id="SOMNet">SOMNet</h3>
+<p><span class="chip">line 105</span> <span class="chip">extends nn.Module</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, rows, cols)</code></td><td class="num">106</td><td></td></tr><tr><td><code>init_from_data(X)</code></td><td class="num">114</td><td></td></tr><tr><td><code>bmu(x)</code></td><td class="num">120</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">123</td><td></td></tr><tr><td><code>loss(x)</code></td><td class="num">126</td><td></td></tr><tr><td><code>update(x, lr, sigma)</code></td><td class="num">130</td><td></td></tr></table>
+<h3 id="SelfOrganizingMap">SelfOrganizingMap</h3>
+<p><span class="chip">registry: som · bio</span> <span class="chip">line 139</span> <span class="chip">extends Unsupervised</span></p>
+<p>Self-Organizing Map (Kohonen): a grid of units whose weight vectors move toward the data so that
+nearby units respond to similar inputs, giving a topology-preserving 2-D map without labels.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(grid, sigma, sigma_end, lr_end, **kw)</code></td><td class="num">152</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">160</td><td></td></tr><tr><td><code>_fit(Xt, yt, epochs, val)</code></td><td class="num">163</td><td></td></tr><tr><td><code>bmu_index(X)</code></td><td class="num">178</td><td></td></tr><tr><td><code>quantization_error(X)</code></td><td class="num">182</td><td>Mean distance from each sample to its best-matching unit (standardised units).</td></tr><tr><td><code>topographic_error(X)</code></td><td class="num">187</td><td>Fraction of samples whose two best units are not neighbours on the grid (lower = better ordering).</td></tr><tr><td><code>unit_weights()</code></td><td class="num">195</td><td>Weight vectors in the original feature scale, shape (rows, cols, features).</td></tr><tr><td><code>u_matrix()</code></td><td class="num">202</td><td>For each unit, the mean distance between its weights and those of its grid neighbours.</td></tr><tr><td><code>hit_map(X)</code></td><td class="num">215</td><td>How many samples each unit wins, shape (rows, cols).</td></tr><tr><td><code>label_units(X, y)</code></td><td class="num">219</td><td>Give every unit the majority class of the samples it wins; empty units take the label of the
+nearest labelled unit in weight space. Enables classify().</td></tr><tr><td><code>classify(X)</code></td><td class="num">235</td><td></td></tr><tr><td><code>evaluate(X, y)</code></td><td class="num">240</td><td></td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

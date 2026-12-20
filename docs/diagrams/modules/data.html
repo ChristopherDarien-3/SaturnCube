@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/data.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/data.py</h1>
+<p class="meta">1045 lines · 8 classes · 16 functions · 39 methods</p>
+<div class="card doc"><pre>Automatic preparation of messy datasets for SaturnCube models.
+
+    data = sc.load_dataset(&quot;data.csv&quot;, target=&quot;Purchased&quot;)      # CSV path, DataFrame, dict, array, list of dicts
+    print(data.report())                                        # what was detected and what will be done
+    prepared = data.prepare(test_size=0.2, seed=0)              # clean, encode, split, scale (fit on train only)
+    model = sc.MLP().fit(prepared.X_train, prepared.y_train)
+    prepared.decode_target(model.predict(prepared.X_test))      # back to the original labels
+
+Other model types: data.prepare_sequences(...) (windows for sequence models) and data.prepare_images(...)
+(flat pixel columns -&gt; images for the CNN). sc.auto_model(...) does the whole pipeline in one call.
+
+Only NumPy and the standard library are needed; pandas DataFrames are accepted when pandas is installed.
+Nothing is transformed silently: report() lists every decision and each one can be overridden.</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.data&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    I_saturncube_base[&quot;base&quot;]:::imported
+    X_csv[&quot;csv&quot;]:::ext
+    X_dataclasses[&quot;dataclasses&quot;]:::ext
+    X_datetime[&quot;datetime&quot;]:::ext
+    X_inspect[&quot;inspect&quot;]:::ext
+    X_json[&quot;json&quot;]:::ext
+    X_math[&quot;math&quot;]:::ext
+    X_numpy[&quot;numpy&quot;]:::ext
+    X_os[&quot;os&quot;]:::ext
+    X_re[&quot;re&quot;]:::ext
+    X_typing[&quot;typing&quot;]:::ext
+    X_warnings[&quot;warnings&quot;]:::ext
+  end
+  M ==&gt; I_saturncube_base
+  M -.-&gt; X_csv
+  M -.-&gt; X_dataclasses
+  M -.-&gt; X_datetime
+  M -.-&gt; X_inspect
+  M -.-&gt; X_json
+  M -.-&gt; X_math
+  M -.-&gt; X_numpy
+  M -.-&gt; X_os
+  M -.-&gt; X_re
+  M -.-&gt; X_typing
+  M -.-&gt; X_warnings
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    C_ColumnProfile[&quot;ColumnProfile&lt;br/&gt;1 methods&quot;]:::cls
+    C_TabularPreprocessor[&quot;TabularPreprocessor&lt;br/&gt;8 methods&quot;]:::cls
+    C_Report[&quot;Report&lt;br/&gt;2 methods&quot;]:::cls
+    C_Pipeline[&quot;Pipeline&lt;br/&gt;5 methods&quot;]:::cls
+    C_Prepared[&quot;Prepared&lt;br/&gt;8 methods&quot;]:::cls
+    C__Plan[&quot;_Plan&quot;]:::cls
+    C_Dataset[&quot;Dataset&lt;br/&gt;12 methods&quot;]:::cls
+    C_AutoResult[&quot;AutoResult&lt;br/&gt;3 methods&quot;]:::cls
+    F__is_missing[&quot;_is_missing()&quot;]:::fn
+    F__to_number[&quot;_to_number()&quot;]:::fn
+    F__to_bool[&quot;_to_bool()&quot;]:::fn
+    F__to_datetime[&quot;_to_datetime()&quot;]:::fn
+    F__norm_cat[&quot;_norm_cat()&quot;]:::fn
+    F__datetime_features[&quot;_datetime_features()&quot;]:::fn
+    F__profile_column[&quot;_profile_column()&quot;]:::fn
+    F__coerce_columns[&quot;_coerce_columns()&quot;]:::fn
+    F__unique_names[&quot;_unique_names()&quot;]:::fn
+    F_split_indices[&quot;split_indices()&quot;]:::fn
+    F__json_default[&quot;_json_default()&quot;]:::fn
+    F_load_pipeline[&quot;load_pipeline()&quot;]:::fn
+    F__scale_pixels[&quot;_scale_pixels()&quot;]:::fn
+    F_load_dataset[&quot;load_dataset()&quot;]:::fn
+    F_check_arrays[&quot;check_arrays()&quot;]:::fn
+    F_auto_model[&quot;auto_model()&quot;]:::fn
+  end
+  C_TabularPreprocessor -.-&gt;|&quot;uses&quot;| F__coerce_columns
+  C_TabularPreprocessor -.-&gt;|&quot;uses&quot;| F__datetime_features
+  C_TabularPreprocessor -.-&gt;|&quot;uses&quot;| F__is_missing
+  C_TabularPreprocessor -.-&gt;|&quot;uses&quot;| F__norm_cat
+  C_TabularPreprocessor -.-&gt;|&quot;uses&quot;| F__to_bool
+  C_TabularPreprocessor -.-&gt;|&quot;uses&quot;| F__to_datetime
+  C_TabularPreprocessor -.-&gt;|&quot;uses&quot;| F__to_number
+  C_Pipeline -.-&gt;|&quot;uses&quot;| C_TabularPreprocessor
+  C_Pipeline -.-&gt;|&quot;uses&quot;| F__coerce_columns
+  C_Pipeline -.-&gt;|&quot;uses&quot;| F__scale_pixels
+  C_Pipeline -.-&gt;|&quot;uses&quot;| F__to_number
+  C_Dataset -.-&gt;|&quot;uses&quot;| C_Pipeline
+  C_Dataset -.-&gt;|&quot;uses&quot;| C_Prepared
+  C_Dataset -.-&gt;|&quot;uses&quot;| C_Report
+  C_Dataset -.-&gt;|&quot;uses&quot;| C_TabularPreprocessor
+  C_Dataset -.-&gt;|&quot;uses&quot;| C__Plan
+  C_Dataset -.-&gt;|&quot;uses&quot;| F__is_missing
+  C_Dataset -.-&gt;|&quot;uses&quot;| F__norm_cat
+  C_Dataset -.-&gt;|&quot;uses&quot;| F__profile_column
+  C_Dataset -.-&gt;|&quot;uses&quot;| F__scale_pixels
+  C_Dataset -.-&gt;|&quot;uses&quot;| F__to_datetime
+  C_Dataset -.-&gt;|&quot;uses&quot;| F__to_number
+  C_Dataset -.-&gt;|&quot;uses&quot;| F_split_indices
+  F__datetime_features -.-&gt;|&quot;uses&quot;| F__is_missing
+  F__datetime_features -.-&gt;|&quot;uses&quot;| F__to_datetime
+  F__profile_column -.-&gt;|&quot;uses&quot;| C_ColumnProfile
+  F__profile_column -.-&gt;|&quot;uses&quot;| F__is_missing
+  F__profile_column -.-&gt;|&quot;uses&quot;| F__norm_cat
+  F__profile_column -.-&gt;|&quot;uses&quot;| F__to_bool
+  F__profile_column -.-&gt;|&quot;uses&quot;| F__to_datetime
+  F__profile_column -.-&gt;|&quot;uses&quot;| F__to_number
+  F__coerce_columns -.-&gt;|&quot;uses&quot;| F__unique_names
+  F_load_pipeline -.-&gt;|&quot;uses&quot;| C_Pipeline
+  F_load_dataset -.-&gt;|&quot;uses&quot;| C_Dataset
+  F_load_dataset -.-&gt;|&quot;uses&quot;| F__coerce_columns
+  F_auto_model -.-&gt;|&quot;uses&quot;| C_AutoResult
+  F_auto_model -.-&gt;|&quot;uses&quot;| F_load_dataset
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td>csv</td><td>-</td></tr><tr><td>dataclasses</td><td>-</td></tr><tr><td>datetime</td><td>-</td></tr><tr><td>inspect</td><td>-</td></tr><tr><td>json</td><td>-</td></tr><tr><td>math</td><td>-</td></tr><tr><td>numpy</td><td>-</td></tr><tr><td>os</td><td>-</td></tr><tr><td>re</td><td>-</td></tr><tr><td><a href="../modules/base.html">saturncube.base</a></td><td><code>REGISTRY</code>, <code>unknown_model_error</code></td></tr><tr><td>typing</td><td>-</td></tr><tr><td>warnings</td><td>-</td></tr></table>
+
+<h2>Classes</h2>
+<h3 id="ColumnProfile">ColumnProfile</h3>
+<p><span class="chip">line 127</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>missing_frac()</code></td><td class="num">137</td><td></td></tr></table>
+<h3 id="TabularPreprocessor">TabularPreprocessor</h3>
+<p><span class="chip">line 283</span></p>
+<p>Fitted cleaning / encoding / scaling for the feature columns. fit() learns every statistic (medians,
+categories, scales) from the rows it is given; transform() applies exactly the same steps to any new
+raw data. Saved to and loaded from JSON.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(scale, impute, missing_indicators, max_categories, clip_outliers)</code></td><td class="num">288</td><td></td></tr><tr><td><code>_numeric_parts(kind, values, with_hour)</code></td><td class="num">298</td><td></td></tr><tr><td><code>fit(columns, kinds)</code></td><td class="num">305</td><td>columns: name -&gt; list of raw values (training rows); kinds: name -&gt; numeric|boolean|datetime|categorical.</td></tr><tr><td><code>_names()</code></td><td class="num">349</td><td></td></tr><tr><td><code>_scale(x, st, kind)</code></td><td class="num">366</td><td></td></tr><tr><td><code>transform(raw)</code></td><td class="num">375</td><td>Apply the fitted steps to raw data (a dict of columns, DataFrame, list of dicts or CSV path).</td></tr><tr><td><code>to_dict()</code></td><td class="num">415</td><td></td></tr><tr><td><code>from_dict(d)</code></td><td class="num">420</td><td></td></tr></table>
+<h3 id="Report">Report</h3>
+<p><span class="chip">line 428</span></p>
+<p>What was detected and what will be done. print(report) shows it; .columns / .warnings are data.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(header, columns, warnings_, footer)</code></td><td class="num">431</td><td></td></tr><tr><td><code>__str__()</code></td><td class="num">434</td><td></td></tr></table>
+<h3 id="Pipeline">Pipeline</h3>
+<p><span class="chip">line 450</span></p>
+<p>Everything needed to turn new raw data into model input, and predictions back into labels.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>transform(raw)</code></td><td class="num">465</td><td></td></tr><tr><td><code>decode_target(y)</code></td><td class="num">475</td><td></td></tr><tr><td><code>to_dict()</code></td><td class="num">483</td><td></td></tr><tr><td><code>save(path)</code></td><td class="num">489</td><td></td></tr><tr><td><code>load(path)</code></td><td class="num">494</td><td></td></tr></table>
+<h3 id="Prepared">Prepared</h3>
+<p><span class="chip">line 514</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>task()</code></td><td class="num">527</td><td></td></tr><tr><td><code>classes_()</code></td><td class="num">531</td><td></td></tr><tr><td><code>n_features()</code></td><td class="num">535</td><td></td></tr><tr><td><code>transform(raw)</code></td><td class="num">538</td><td>Raw new data -&gt; model input, using the fitted preprocessing.</td></tr><tr><td><code>decode_target(y)</code></td><td class="num">542</td><td>Model outputs -&gt; original labels (classification) or original scale (regression).</td></tr><tr><td><code>report()</code></td><td class="num">546</td><td></td></tr><tr><td><code>save(path)</code></td><td class="num">549</td><td>Save the fitted preprocessing (not the arrays) as JSON; reload with sc.load_pipeline(path).</td></tr><tr><td><code>__repr__()</code></td><td class="num">553</td><td></td></tr></table>
+<h3 id="_Plan">_Plan</h3>
+<p><span class="chip">line 574</span></p>
+<h3 id="Dataset">Dataset</h3>
+<p><span class="chip">line 586</span></p>
+<p>A raw table with inferred column types. See the module docstring for the workflow.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(columns, target, source, notes)</code></td><td class="num">589</td><td></td></tr><tr><td><code>__repr__()</code></td><td class="num">598</td><td></td></tr><tr><td><code>head(n)</code></td><td class="num">601</td><td></td></tr><tr><td><code>_plan(target, task, categorical, numeric, drop, keep, max_missing, drop_duplicates, exclude, encode_target)</code></td><td class="num">605</td><td></td></tr><tr><td><code>_target(target, task, encode_target)</code></td><td class="num">678</td><td></td></tr><tr><td><code>_leak_warnings(features, profiles, y, task, mask)</code></td><td class="num">718</td><td></td></tr><tr><td><code>_column_plan(plan, o)</code></td><td class="num">737</td><td></td></tr><tr><td><code>report(target, task, **options)</code></td><td class="num">770</td><td>Describe the detected column types and the planned preparation without changing anything.</td></tr><tr><td><code>_options(target, options)</code></td><td class="num">777</td><td></td></tr><tr><td><code>prepare(target, task, test_size, val_size, seed, split, stratify, scale_target, **options)</code></td><td class="num">788</td><td>Clean, encode, split and scale into float32 arrays ready for any vector model.</td></tr><tr><td><code>prepare_sequences(window, target, horizon, task, time_column, test_size, val_size, use_target_as_feature, scale_target, **options)</code></td><td class="num">836</td><td>Sliding windows for sequence models: X has shape (n, window, features) and y is the target `horizon`
+steps after the window. Rows are split chronologically (never shuffled) and preprocessing is fitted
+on the training rows only. Pass time_column to sort the rows by time first.</td></tr><tr><td><code>prepare_images(target, shape, task, test_size, val_size, seed, stratify, pixel_scale, columns)</code></td><td class="num">905</td><td>Flat pixel columns (one column per pixel, e.g. MNIST CSV) -&gt; images of shape (n, C, H, W) for CNN.
+shape=(C, H, W) is inferred when the column count is a perfect square (grayscale) or 3 x a square (RGB).</td></tr></table>
+<h3 id="AutoResult">AutoResult</h3>
+<p><span class="chip">line 981</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>predict(raw)</code></td><td class="num">987</td><td>Raw new data (same columns as the original) -&gt; predictions in the original label / value scale.</td></tr><tr><td><code>predict_proba(raw)</code></td><td class="num">991</td><td></td></tr><tr><td><code>report()</code></td><td class="num">994</td><td></td></tr></table>
+<h2>Functions</h2>
+<table><tr><th>Function</th><th>Line</th><th>What it does</th></tr><tr><td><code>_is_missing(v)</code></td><td class="num">40</td><td></td></tr><tr><td><code>_to_number(v)</code></td><td class="num">51</td><td>Float for numbers and number-like text (&#x27;$1,200.50&#x27;, &#x27;12%&#x27;, &#x27;(5)&#x27;, &#x27;1e3&#x27;); None otherwise.</td></tr><tr><td><code>_to_bool(v)</code></td><td class="num">76</td><td></td></tr><tr><td><code>_to_datetime(v)</code></td><td class="num">84</td><td></td></tr><tr><td><code>_norm_cat(v)</code></td><td class="num">102</td><td>Category text with case and whitespace differences removed: &#x27; Male&#x27;, &#x27;MALE &#x27; -&gt; &#x27;male&#x27;.</td></tr><tr><td><code>_datetime_features(values, with_hour)</code></td><td class="num">110</td><td></td></tr><tr><td><code>_profile_column(name, raw, force)</code></td><td class="num">141</td><td></td></tr><tr><td><code>_coerce_columns(source, header, delimiter, names, encoding)</code></td><td class="num">197</td><td>Return (columns: dict name -&gt; list, notes: list[str], origin: str).</td></tr><tr><td><code>_unique_names(names)</code></td><td class="num">246</td><td></td></tr><tr><td><code>split_indices(n, test_size, val_size, seed, y, stratify, chronological)</code></td><td class="num">256</td><td>Row indices for (train, val, test). Stratified by class when y is given; chronological keeps order.</td></tr><tr><td><code>_json_default(o)</code></td><td class="num">503</td><td></td></tr><tr><td><code>load_pipeline(path)</code></td><td class="num">559</td><td>Load a saved Pipeline (from Prepared.save) to prepare new data for inference.</td></tr><tr><td><code>_scale_pixels(X, st)</code></td><td class="num">564</td><td></td></tr><tr><td><code>load_dataset(source, target, header, delimiter, names)</code></td><td class="num">955</td><td>Load a CSV/TSV path, pandas DataFrame, dict of columns, list of dicts or 2-D array as a Dataset.</td></tr><tr><td><code>check_arrays(X, y, expect)</code></td><td class="num">962</td><td>Validate model input and raise an error that explains what to fix. Returns the arrays as float32 / ndarray.</td></tr><tr><td><code>auto_model(source, target, model, task, prepare, fit, seed, window, image_shape, **model_kwargs)</code></td><td class="num">1001</td><td>Load, clean, split, train and evaluate in one call.</td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>
