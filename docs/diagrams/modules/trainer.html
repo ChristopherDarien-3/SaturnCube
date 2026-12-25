@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/trainer.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/trainer.py</h1>
+<p class="meta">246 lines · 2 classes · 0 functions · 15 methods</p>
+<div class="card doc"><pre>A composable training loop for research code: you write the step, Trainer runs the loop.</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.trainer&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    I_saturncube_base[&quot;base&quot;]:::imported
+    I_saturncube_optim[&quot;optim&quot;]:::imported
+    X_math[&quot;math&quot;]:::ext
+    X_statistics[&quot;statistics&quot;]:::ext
+    X_torch[&quot;torch&quot;]:::ext
+  end
+  M ==&gt; I_saturncube_base
+  M ==&gt; I_saturncube_optim
+  M -.-&gt; X_math
+  M -.-&gt; X_statistics
+  M -.-&gt; X_torch
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    C_EMA[&quot;EMA&lt;br/&gt;3 methods&quot;]:::cls
+    C_Trainer[&quot;Trainer&lt;br/&gt;12 methods&quot;]:::cls
+  end
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td>math</td><td>-</td></tr><tr><td><a href="../modules/base.html">saturncube.base</a></td><td><code>LOSS_JUMP_FACTOR</code>, <code>TrainingDivergedError</code>, <code>TrainingReport</code></td></tr><tr><td><a href="../modules/optim.html">saturncube.optim</a></td><td><code>make_optimizer</code></td></tr><tr><td>statistics</td><td>-</td></tr><tr><td>torch</td><td>-</td></tr></table>
+
+<h2>Classes</h2>
+<h3 id="EMA">EMA</h3>
+<p><span class="chip">line 13</span></p>
+<p>Exponential moving average of one module&#x27;s parameters and buffers into another.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(source, target, decay)</code></td><td class="num">16</td><td></td></tr><tr><td><code>update(decay)</code></td><td class="num">23</td><td>One EMA step: parameters and floating buffers move toward the source; other buffers are copied.</td></tr><tr><td><code>_blend(t, d)</code></td><td class="num">33</td><td></td></tr></table>
+<h3 id="Trainer">Trainer</h3>
+<p><span class="chip">line 40</span></p>
+<p>A small training loop for research code: you write the step, it runs the loop.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(model, optimizer, lr, weight_decay, scheduler, clip_grad_norm, accumulate, ema, callbacks, device, seed, track_gradients)</code></td><td class="num">47</td><td></td></tr><tr><td><code>_reset_run()</code></td><td class="num">70</td><td></td></tr><tr><td><code>fit(batches, step, epochs, val_batches, val_step, verbose)</code></td><td class="num">74</td><td>Train for `epochs` passes over `batches`. step(batch) returns {&quot;loss&quot;: tensor, ...extras}.
+val_step defaults to step. `batches` and `val_batches` are re-iterated every epoch (a list or a DataLoader),
+or are a function returning a fresh iterable, for streaming data. A one-shot generator is refused when
+epochs &gt; 1. Returns self.</td></tr><tr><td><code>_optimizer_step()</code></td><td class="num">150</td><td></td></tr><tr><td><code>_finish_epoch_norms()</code></td><td class="num">160</td><td></td></tr><tr><td><code>_epoch_batches()</code></td><td class="num">166</td><td>The batches for one pass: `source` itself if iterable, otherwise what calling it returns.</td></tr><tr><td><code>_validate(batches, step)</code></td><td class="num">170</td><td></td></tr><tr><td><code>_to_device(x)</code></td><td class="num">184</td><td></td></tr><tr><td><code>_as_number()</code></td><td class="num">198</td><td></td></tr><tr><td><code>_diverged_message()</code></td><td class="num">205</td><td></td></tr><tr><td><code>_grad_norm_summary()</code></td><td class="num">213</td><td></td></tr><tr><td><code>training_report()</code></td><td class="num">225</td><td>A TrainingReport for the last fit: losses, gradient norms, clipping, divergence and observations.</td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

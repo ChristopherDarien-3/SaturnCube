@@ -69,7 +69,8 @@ A run is one model fitted on one split with one seed. Runs are grouped into unit
 splits, a fold for walk-forward (the seeds inside a fold are averaged first). The table's mean ± std is over units.
 
 Attributes: task, metric, seeds, scores {label: {metric: array per run, NaN where a run failed or the model has no
-predict_proba}}, fit_seconds {label: array}, errors {label: [(seed, message)]}, baselines (labels), splits
+predict_proba}}, fit_seconds {label: array}, latency_ms {label: array} (median time to
+predict one row), n_params {label: array} (torch parameters; NaN where a model reports none), errors {label: [(seed, message)]}, baselines (labels), splits
 {seed (or fold index for walk-forward): {"train", "val", "test"} row indices}, grouped (bool), notes (list of str),
 run_units, walk (walk-forward settings or None), predictions {label: [{"y", "proba", "classes"} per run]}.
 Methods: to_rows(), to_dataframe(), fold_table() (walk-forward), reliability(label).
@@ -191,6 +192,19 @@ Denoising autoencoder: reconstructs clean inputs from noise-corrupted ones (`noi
 
 Densely connected MLP: every layer receives all earlier features.
 
+### `DetectionDataset(records, size=256, train=False)`
+
+Images and boxes from DetectionRecords, letterboxed to `size`.
+
+``dataset[i]`` is ``(image, boxes)``: a float32 (C, size, size) RGB image in [0, 1] and (N, 4) xyxy boxes
+normalized to [0, 1]. ``train=True`` mirrors half the images at random (numpy's RNG), boxes included.
+Normalize the image for your model yourself; the boxes are already in the model's [0, 1] space.
+Usable directly as a torch Dataset (it defines __len__ and __getitem__).
+
+### `DetectionRecord(image: 'str', boxes: 'np.ndarray', classes: 'np.ndarray', width: 'int' = 0, height: 'int' = 0) -> None`
+
+One image and its annotations: boxes (N, 4) xyxy in pixels, classes (N,), and the image size.
+
 ### `DifferentiableNeuralComputer(hidden=64, n_slots=16, slot_size=8, n_reads=2, **kw)`
 
 Differentiable Neural Computer: external memory with usage-based allocation and a temporal link matrix.
@@ -215,6 +229,10 @@ DQN with a dueling value/advantage head.
 
 Dyna-Q: Q-learning plus `planning_steps` simulated updates per real step, replayed from
 a learned model of the environment (model-based RL, tabular).
+
+### `EMA(source, target, decay=0.999)`
+
+Exponential moving average of one module's parameters and buffers into another.
 
 ### `EWC(lam=100.0, n_samples=500)`
 
@@ -261,6 +279,22 @@ Common base class for all non-exit exceptions.
 ### `ExpectedSARSA(alpha=0.1, gamma=0.99, epsilon=0.3, epsilon_decay=0.995, epsilon_min=0.02, seed=None)`
 
 Tabular Expected SARSA: updates towards the expected value under an epsilon-greedy policy.
+
+### `Experiment(name, run, factors=None, seeds=(0,), metrics=None, config=None, on_error='raise')`
+
+A declared experiment: a run function, the factors to compare and the seeds to repeat.
+
+    exp = sc.Experiment("jepa-vs-yolo", run=my_run, factors={"encoder": ["cnn", "mamba"]},
+                        seeds=[0, 1], metrics=["map", "latency"])
+    result = exp.run()               # every factor combination × every seed
+    print(result.table()); json.dump(result.to_dict(), open("results.json", "w"))
+
+``run`` receives each factor as a keyword plus ``seed``, and returns a dict of metrics. ``on_error``
+decides what a failing run does: "raise" (default) or "record", which keeps the error in its row.
+
+### `ExperimentResult(name, rows, factors, metrics, manifest)`
+
+The rows of one declared experiment (one per factor combination and seed), its table and its manifest.
 
 ### `ExtremeLearningMachine(n_hidden=512, activation='tanh', ridge=0.001, **kw)`
 
@@ -529,6 +563,24 @@ actions.
 
 Modern (dense-associative) Hopfield network: retrieval is softmax attention over the
 stored patterns, xi <- X^T softmax(beta X xi). Capacity grows exponentially in dimension.
+
+### `ModuleGraph(modules=None, **slots)`
+
+Named slots of modules, with measured interface checks and per-slot parameter groups.
+
+Slots are ordinary submodules in insertion order: ``graph.encoder`` and ``graph["encoder"]`` are the same module
+and ``list(graph)`` gives the names in the order they were added. ``connect`` declares that one slot's output
+feeds another's input, and ``validate`` runs every slot once on a sample and checks those connections shape by
+shape. ``groups`` builds optimizer parameter groups (one per slot, with an optional learning rate) and
+``freeze`` turns a slot's gradients off, for a target network or a fixed encoder.
+
+Example::
+
+    graph = ModuleGraph(encoder=encoder, predictor=predictor, target=target)
+    graph.connect("encoder", "predictor")
+    graph.validate({"encoder": x, "predictor": h, "target": x})
+    opt = torch.optim.Adam(graph.groups(lrs={"predictor": 1e-3}))
+    graph.freeze("target")
 
 ### `MonteCarloControl(alpha=0.1, gamma=0.99, epsilon=0.3, epsilon_decay=0.995, epsilon_min=0.02, seed=None)`
 
@@ -929,6 +981,13 @@ Words -> integer ids of shape (n, max_len): 0 = padding, 1 = unknown word, 2.. =
 Documents longer than max_len keep their first max_len tokens. After fit(), ``vocab_size_`` is the value
 to give a sequence model as ``vocab_size=`` (TextModel does that for you).
 
+### `Trainer(model, optimizer='adamw', lr=0.001, weight_decay=0.0, scheduler=None, clip_grad_norm=None, accumulate=1, ema=None, callbacks=None, device=None, seed=None, track_gradients=None)`
+
+A small training loop for research code: you write the step, it runs the loop.
+
+track_gradients=None (the default) records the gradient norm only when clip_grad_norm is set; True always
+records it (one extra pass over the gradients per step), False never.
+
 ### `TrainingCallback()`
 
 Hooks the trainer calls: on_train_begin(model), on_epoch_end(model, epoch, logs), on_train_end(model).
@@ -1079,6 +1138,10 @@ invalid data raises immediately.
 
 (no docstring)
 
+### `box_iou(a, b)`
+
+Pairwise IoU between two sets of xyxy boxes, (M, 4) and (N, 4) -> (M, N).
+
 ### `brier_score(y, proba, classes=None)`
 
 Mean over rows of the squared distance between the probability vector and the one-hot label (0 = perfect,
@@ -1097,6 +1160,18 @@ Run prop(*args) on n random inputs. On failure, shrink the counterexample to a m
 Parse Python source and reject anything outside a small, side-effect-free subset (no imports,
 attributes, comprehensions, classes, lambdas, exponentiation, dunder names ...). Returns the AST.
 
+### `collate_detection(batch)`
+
+For a DataLoader over DetectionDataset: stack the images, keep one box tensor per image.
+
+### `collate_images(batch)`
+
+For a DataLoader over DetectionDataset: stack the images only (self-supervised training).
+
+### `config_hash(config)`
+
+A short stable hash of a JSON-able configuration: keys are sorted, so the same settings hash the same.
+
 ### `create(name, *args, **kwargs)`
 
 Build a model by registry name: create("kan", hidden=(16,)).
@@ -1110,9 +1185,27 @@ Returns the text (and prints it unless show=False).
 
 Property: the candidate agrees with a trusted reference on random inputs.
 
+### `discover_detection_dataset(root, limit=None, seed=0)`
+
+Walk a dataset tree and return (records, class names).
+
+Reads YOLO txt, Pascal VOC xml and COCO json annotations wherever they sit relative to the images.
+Classes keep the dataset's own ids; names come from the annotations, or from a classes.txt when there is
+one and nothing named them. ``limit`` samples that many images first (seeded), so a huge dataset stays
+cheap to inspect. Each image is read once, for its size and to clip the boxes.
+
 ### `distill(teacher, student, X, y=None, T=2.0, alpha=1.0, epochs=None)`
 
 Train `student` to imitate `teacher` on X (labels default to the teacher's predictions).
+
+### `evaluate_detections(gt, pred, iou_thr=0.5)`
+
+Class-agnostic mean average precision by greedy matching at an IoU threshold.
+
+gt:   {image key: (N, 4) xyxy boxes}
+pred: {image key: (M, 5) rows x1, y1, x2, y2, score}
+Returns {"map", "precision", "recall"}; map is nan when there is nothing to find. Predictions for an
+image that is not in gt count as false positives.
 
 ### `evaluate_lm(model, tokens, batch_size=None)`
 
@@ -1128,6 +1221,10 @@ receive the output of their single predecessor or a list of outputs. Returns {si
 
 Weighted average over confidence bins of |accuracy - confidence| (top-label, equal-width bins).
 With few rows the estimate is biased upwards; compare models on the same number of rows.
+
+### `find_images(root, extensions=('.png', '.jpg', '.jpeg', '.bmp', '.tif', '.tiff', '.webp'))`
+
+Every image under root, sorted (the OpenCV extensions by default).
 
 ### `fit_curriculum(model, X, y, difficulty=None, stages=4, epochs_per_stage=None)`
 
@@ -1160,6 +1257,17 @@ Holm-Bonferroni: which hypotheses can be rejected while controlling the family-w
 
 n samples in len(ranges) dimensions; every dimension has exactly one sample in each of n equal strata.
 
+### `letterbox(image, size, color=114)`
+
+Resize keeping the aspect ratio and pad to (size, size): (image, ratio, (pad_x, pad_y)).
+
+The boxes of the original image map with ``letterbox_boxes(boxes, ratio, pad)``; a prediction in the
+letterboxed image maps back with ``unletterbox_boxes``.
+
+### `letterbox_boxes(boxes, ratio, pad)`
+
+Boxes (N, 4) xyxy from the original image into the letterboxed one.
+
 ### `lists(elem, max_len=8)`
 
 (no docstring)
@@ -1188,6 +1296,17 @@ causal -> only positions at or before the query. The result is cached and shared
 
 (no docstring)
 
+### `manifest(config=None, seeds=None, dataset=None, metrics=None, extra=None)`
+
+A reproducibility record for one experiment run: versions, platform, config and split hashes, seeds.
+
+Write it next to the results (``json.dump``) so a run can be explained later: which code, which data, which
+settings. ``dataset`` and ``extra`` are free-form records (for example {"name": ..., "split_hash": ...}).
+
+### `nms(boxes, scores, iou_thr=0.5)`
+
+Indices of the boxes to keep (greedy: highest score first, then drop anything overlapping it).
+
 ### `pack_tokens(sequences, block_size, eos_id=None, drop_remainder=True, pad_id=None)`
 
 Concatenate token sequences into one stream (with eos_id after each, if given) and cut it into rows of block_size.
@@ -1205,6 +1324,18 @@ Datalog facts from Python source: func(f), param(f, x), call(f, g), assigns(f, x
 ### `query(model, X_pool, n=10, strategy='entropy', seed=None)`
 
 Active learning: indices of the n pool samples to label next.
+
+### `read_coco_json(path)`
+
+A COCO annotation file -> {image file name: (boxes (N, 4) xyxy, class names)}.
+
+### `read_voc_xml(path)`
+
+A Pascal VOC annotation file -> (boxes (N, 4) xyxy, class names as a list).
+
+### `read_yolo_labels(path, width, height)`
+
+A YOLO label file -> (boxes (N, 4) xyxy in pixels, classes (N,)). A line with fewer than 5 numbers is skipped.
 
 ### `register(name, family='vector', hidden=False)`
 
@@ -1231,9 +1362,20 @@ Play a Bernoulli bandit; returns the reward at each step.
 
 Run `function(*args)` from `source` in the restricted evaluator with a step budget.
 
+### `split_hash(*arrays)`
+
+A short hash of dataset arrays or index lists, to record which split a result came from.
+
 ### `split_indices(n, test_size=0.2, val_size=0.0, seed=0, y=None, stratify=True, chronological=False)`
 
 Row indices for (train, val, test). Stratified by class when y is given; chronological keeps order.
+
+### `split_records(records, val_frac=0.15, test_frac=0.15, seed=0, stratify=True)`
+
+Image-level split, deterministic: (train, val, test).
+
+With stratify (the default) images with and without boxes are split separately, so both kinds appear in
+every part; otherwise the whole list is shuffled once.
 
 ### `tier_of(model)`
 
@@ -1257,6 +1399,10 @@ frozen. Then call target.fit(X, y) on the small new dataset.
 ### `tree_size(node)`
 
 (no docstring)
+
+### `unletterbox_boxes(boxes, ratio, pad)`
+
+Boxes (N, 4) xyxy from the letterboxed image back into the original one.
 
 ### `validate(spec, budget=None, kinds={'mlp': ('vector', 'vector', 1), 'resnet': ('vector', 'vector', 2), 'hopfield': ('vector', 'vector', 1), 'case_memory': ('vector', 'vector', 1), 'lstm': ('sequence', 'vector', 2), 'transformer': ('sequence', 'sequence', 3), 'retriever': ('vector', 'sequence', 2), 'gnn': ('graph', 'vector', 2)}, input_type=None)`
 

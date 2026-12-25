@@ -38,7 +38,7 @@ footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px
 <header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
 <main>
 <h1>saturncube/unsupervised.py</h1>
-<p class="meta">578 lines · 22 classes · 3 functions · 77 methods</p>
+<p class="meta">585 lines · 22 classes · 3 functions · 77 methods</p>
 <div class="card doc"><pre>Unsupervised / self-supervised family (B4) and Hebbian-style learning rules (B3).
 
 fit(X) takes no labels; transform(X) returns the learned representation.</pre></div>
@@ -161,78 +161,79 @@ flowchart TB
 network&#x27;s projection of another view. No negatives.</p>
 <table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, latent, hidden, proj_dim, tau, noise_std, drop_p, activation)</code></td><td class="num">180</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">191</td><td></td></tr><tr><td><code>_branch(a, b)</code></td><td class="num">194</td><td></td></tr><tr><td><code>loss(x)</code></td><td class="num">200</td><td></td></tr><tr><td><code>after_step()</code></td><td class="num">205</td><td></td></tr></table>
 <h3 id="DECNet">DECNet</h3>
-<p><span class="chip">line 226</span> <span class="chip">extends AENet</span></p>
+<p><span class="chip">line 233</span> <span class="chip">extends AENet</span></p>
 <p>Deep Embedded Clustering: autoencoder pretraining, k-means on the latent space,
 then refinement of encoder and centers with a sharpened-target KL objective.</p>
-<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, latent, hidden, n_clusters, activation)</code></td><td class="num">230</td><td></td></tr><tr><td><code>soft_assign(z)</code></td><td class="num">235</td><td></td></tr></table>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, latent, hidden, n_clusters, activation)</code></td><td class="num">237</td><td></td></tr><tr><td><code>soft_assign(z)</code></td><td class="num">242</td><td></td></tr></table>
 <h3 id="DeepClustering">DeepClustering</h3>
-<p><span class="chip">registry: deep_clustering · unsupervised</span> <span class="chip">line 241</span> <span class="chip">extends Unsupervised</span></p>
+<p><span class="chip">registry: deep_clustering · unsupervised</span> <span class="chip">line 248</span> <span class="chip">extends Unsupervised</span></p>
 <p>Deep Embedded Clustering: autoencoder pretraining, k-means on the latent space, then refinement (`n_clusters`).</p>
-<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(n_clusters, latent_dim, hidden, pretrain_epochs, **kw)</code></td><td class="num">243</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">247</td><td></td></tr><tr><td><code>_fit(Xt, yt, epochs, val)</code></td><td class="num">250</td><td></td></tr><tr><td><code>predict(X)</code></td><td class="num">270</td><td></td></tr><tr><td><code>evaluate(X, y)</code></td><td class="num">277</td><td></td></tr></table>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(n_clusters, latent_dim, hidden, pretrain_epochs, **kw)</code></td><td class="num">250</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">254</td><td></td></tr><tr><td><code>_fit(Xt, yt, epochs, val)</code></td><td class="num">257</td><td></td></tr><tr><td><code>predict(X)</code></td><td class="num">277</td><td></td></tr><tr><td><code>evaluate(X, y)</code></td><td class="num">284</td><td></td></tr></table>
 <h3 id="Autoencoder">Autoencoder</h3>
-<p><span class="chip">registry: autoencoder · unsupervised</span> <span class="chip">line 290</span> <span class="chip">extends Unsupervised</span></p>
+<p><span class="chip">registry: autoencoder · unsupervised</span> <span class="chip">line 297</span> <span class="chip">extends Unsupervised</span></p>
 <p>Autoencoder: compresses inputs to a latent code and reconstructs them.</p>
-<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(noise_std, **kw)</code></td><td class="num">292</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">296</td><td></td></tr><tr><td><code>reconstruct(X)</code></td><td class="num">299</td><td></td></tr></table>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(noise_std, **kw)</code></td><td class="num">299</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">303</td><td></td></tr><tr><td><code>reconstruct(X)</code></td><td class="num">306</td><td></td></tr></table>
 <h3 id="DenoisingAutoencoder">DenoisingAutoencoder</h3>
-<p><span class="chip">registry: denoising_ae · unsupervised</span> <span class="chip">line 307</span> <span class="chip">extends Autoencoder</span></p>
+<p><span class="chip">registry: denoising_ae · unsupervised</span> <span class="chip">line 314</span> <span class="chip">extends Autoencoder</span></p>
 <p>Denoising autoencoder: reconstructs clean inputs from noise-corrupted ones (`noise_std`).</p>
-<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(noise_std, **kw)</code></td><td class="num">309</td><td></td></tr></table>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(noise_std, **kw)</code></td><td class="num">316</td><td></td></tr></table>
 <h3 id="VAE">VAE</h3>
-<p><span class="chip">registry: vae · unsupervised</span> <span class="chip">line 314</span> <span class="chip">extends Autoencoder</span></p>
+<p><span class="chip">registry: vae · unsupervised</span> <span class="chip">line 321</span> <span class="chip">extends Autoencoder</span></p>
 <p>Variational autoencoder with a `beta`-weighted KL term; `sample()` draws new points.</p>
-<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(beta, **kw)</code></td><td class="num">316</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">320</td><td></td></tr><tr><td><code>sample(n)</code></td><td class="num">323</td><td></td></tr></table>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(beta, **kw)</code></td><td class="num">323</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">327</td><td></td></tr><tr><td><code>sample(n)</code></td><td class="num">330</td><td></td></tr></table>
 <h3 id="MaskedPrediction">MaskedPrediction</h3>
-<p><span class="chip">registry: masked · unsupervised</span> <span class="chip">line 332</span> <span class="chip">extends Autoencoder</span></p>
+<p><span class="chip">registry: masked · unsupervised</span> <span class="chip">line 339</span> <span class="chip">extends Autoencoder</span></p>
 <p>Masked prediction: hides random features (`mask_ratio`) and predicts them from the rest.</p>
-<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(mask_ratio, **kw)</code></td><td class="num">334</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">338</td><td></td></tr></table>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(mask_ratio, **kw)</code></td><td class="num">341</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">345</td><td></td></tr></table>
 <h3 id="Contrastive">Contrastive</h3>
-<p><span class="chip">registry: contrastive · unsupervised</span> <span class="chip">line 343</span> <span class="chip">extends Unsupervised</span></p>
+<p><span class="chip">registry: contrastive · unsupervised</span> <span class="chip">line 350</span> <span class="chip">extends Unsupervised</span></p>
 <p>SimCLR-style contrastive learning with the InfoNCE / NT-Xent objective.</p>
-<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(proj_dim, temperature, noise_std, drop_p, **kw)</code></td><td class="num">345</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">350</td><td></td></tr></table>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(proj_dim, temperature, noise_std, drop_p, **kw)</code></td><td class="num">352</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">357</td><td></td></tr></table>
 <h3 id="BYOL">BYOL</h3>
-<p><span class="chip">registry: byol · unsupervised</span> <span class="chip">line 356</span> <span class="chip">extends Unsupervised</span></p>
+<p><span class="chip">registry: byol · unsupervised</span> <span class="chip">line 363</span> <span class="chip">extends Unsupervised</span></p>
 <p>BYOL-style bootstrap latent learning (no negative pairs).</p>
-<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(proj_dim, tau, noise_std, drop_p, **kw)</code></td><td class="num">358</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">362</td><td></td></tr></table>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(proj_dim, tau, noise_std, drop_p, **kw)</code></td><td class="num">365</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">369</td><td></td></tr></table>
 <h3 id="HebbNet">HebbNet</h3>
-<p><span class="chip">line 368</span> <span class="chip">extends nn.Module</span></p>
+<p><span class="chip">line 375</span> <span class="chip">extends nn.Module</span></p>
 <p>Weights are changed by local rules, not by gradients. Rules: hebbian (normalized),
 oja (subspace rule), sanger (generalized Hebbian, ordered components), bcm
 (sliding threshold), competitive (winner-take-all).</p>
-<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, k, rule)</code></td><td class="num">375</td><td></td></tr><tr><td><code>init_from_data(X)</code></td><td class="num">385</td><td></td></tr><tr><td><code>_winner(x)</code></td><td class="num">389</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">392</td><td></td></tr><tr><td><code>recon(x)</code></td><td class="num">397</td><td></td></tr><tr><td><code>loss(x)</code></td><td class="num">400</td><td></td></tr><tr><td><code>update(x, lr)</code></td><td class="num">404</td><td></td></tr></table>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, k, rule)</code></td><td class="num">382</td><td></td></tr><tr><td><code>init_from_data(X)</code></td><td class="num">392</td><td></td></tr><tr><td><code>_winner(x)</code></td><td class="num">396</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">399</td><td></td></tr><tr><td><code>recon(x)</code></td><td class="num">404</td><td></td></tr><tr><td><code>loss(x)</code></td><td class="num">407</td><td></td></tr><tr><td><code>update(x, lr)</code></td><td class="num">411</td><td></td></tr></table>
 <h3 id="HebbianLearner">HebbianLearner</h3>
-<p><span class="chip">registry: hebbian · unsupervised</span> <span class="chip">line 430</span> <span class="chip">extends Unsupervised</span></p>
+<p><span class="chip">registry: hebbian · unsupervised</span> <span class="chip">line 437</span> <span class="chip">extends Unsupervised</span></p>
 <p>Unsupervised feature learner trained with a local learning rule.</p>
-<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(rule, n_components, **kw)</code></td><td class="num">432</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">437</td><td></td></tr><tr><td><code>_fit(Xt, yt, epochs, val)</code></td><td class="num">440</td><td></td></tr></table>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(rule, n_components, **kw)</code></td><td class="num">439</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">444</td><td></td></tr><tr><td><code>_fit(Xt, yt, epochs, val)</code></td><td class="num">447</td><td></td></tr></table>
 <h3 id="TemporalNet">TemporalNet</h3>
-<p><span class="chip">line 450</span> <span class="chip">extends nn.Module</span></p>
+<p><span class="chip">line 457</span> <span class="chip">extends nn.Module</span></p>
 <p>Contrastive predictive coding for sequences: the embedding of the past must identify
 (among the other sequences in the batch) the embedding of that sequence&#x27;s future.</p>
-<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, latent, hidden, horizon, temperature)</code></td><td class="num">454</td><td></td></tr><tr><td><code>encode(x)</code></td><td class="num">460</td><td></td></tr><tr><td><code>loss(x)</code></td><td class="num">465</td><td></td></tr></table>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, latent, hidden, horizon, temperature)</code></td><td class="num">461</td><td></td></tr><tr><td><code>encode(x)</code></td><td class="num">467</td><td></td></tr><tr><td><code>loss(x)</code></td><td class="num">472</td><td></td></tr></table>
 <h3 id="TemporalContrastive">TemporalContrastive</h3>
-<p><span class="chip">registry: temporal_contrastive · unsupervised</span> <span class="chip">line 474</span> <span class="chip">extends Unsupervised</span></p>
+<p><span class="chip">registry: temporal_contrastive · unsupervised</span> <span class="chip">line 481</span> <span class="chip">extends Unsupervised</span></p>
 <p>Temporal contrastive / predictive representation learning on sequences (n, T, d).</p>
-<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(horizon, temperature, **kw)</code></td><td class="num">476</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">480</td><td></td></tr></table>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(horizon, temperature, **kw)</code></td><td class="num">483</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">487</td><td></td></tr></table>
 <h3 id="JEPANet">JEPANet</h3>
-<p><span class="chip">line 484</span> <span class="chip">extends nn.Module</span></p>
+<p><span class="chip">line 491</span> <span class="chip">extends nn.Module</span></p>
 <p>Latent prediction (JEPA-style): predict the *embedding* of the full input, produced by
 a slowly moving target encoder, from an embedding of a masked view; nothing is reconstructed.</p>
-<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, latent, hidden, mask_ratio, tau, activation)</code></td><td class="num">488</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">497</td><td></td></tr><tr><td><code>loss(x)</code></td><td class="num">500</td><td></td></tr><tr><td><code>after_step()</code></td><td class="num">508</td><td></td></tr></table>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, latent, hidden, mask_ratio, tau, activation)</code></td><td class="num">495</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">504</td><td></td></tr><tr><td><code>loss(x)</code></td><td class="num">507</td><td></td></tr><tr><td><code>after_step()</code></td><td class="num">515</td><td></td></tr></table>
 <h3 id="LatentPrediction">LatentPrediction</h3>
-<p><span class="chip">registry: latent_prediction · unsupervised</span> <span class="chip">line 514</span> <span class="chip">extends Unsupervised</span></p>
+<p><span class="chip">registry: latent_prediction · unsupervised</span> <span class="chip">line 521</span> <span class="chip">extends Unsupervised</span></p>
 <p>JEPA-style latent prediction: predicts a slowly moving target encoder&#x27;s embedding of the full input from a masked view.</p>
-<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(mask_ratio, tau, **kw)</code></td><td class="num">516</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">520</td><td></td></tr></table>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(mask_ratio, tau, **kw)</code></td><td class="num">523</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">527</td><td></td></tr></table>
 <h3 id="EBMNet">EBMNet</h3>
-<p><span class="chip">line 524</span> <span class="chip">extends nn.Module</span></p>
+<p><span class="chip">line 531</span> <span class="chip">extends nn.Module</span></p>
 <p>Scalar energy E(x). Trained by contrastive divergence: data energy is pushed down and
 the energy of Langevin-sampled negatives (persistent buffer) is pushed up.</p>
-<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, hidden, steps, step_size, noise, buffer_size, reg)</code></td><td class="num">528</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">534</td><td></td></tr><tr><td><code>langevin(x, steps)</code></td><td class="num">537</td><td></td></tr><tr><td><code>loss(x)</code></td><td class="num">546</td><td></td></tr></table>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(d_in, hidden, steps, step_size, noise, buffer_size, reg)</code></td><td class="num">535</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">541</td><td></td></tr><tr><td><code>langevin(x, steps)</code></td><td class="num">544</td><td></td></tr><tr><td><code>loss(x)</code></td><td class="num">553</td><td></td></tr></table>
 <h3 id="EnergyBasedModel">EnergyBasedModel</h3>
-<p><span class="chip">registry: energy_based · unsupervised</span> <span class="chip">line 561</span> <span class="chip">extends Unsupervised</span></p>
+<p><span class="chip">registry: energy_based · unsupervised</span> <span class="chip">line 568</span> <span class="chip">extends Unsupervised</span></p>
 <p>Energy-based model of the data distribution. transform(X) returns the energy of each
 sample (low = likely); sample(n) draws samples by Langevin dynamics.</p>
-<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, langevin_steps, step_size, noise, **kw)</code></td><td class="num">564</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">568</td><td></td></tr><tr><td><code>energy(X)</code></td><td class="num">571</td><td></td></tr><tr><td><code>sample(n, steps)</code></td><td class="num">574</td><td></td></tr></table>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(hidden, langevin_steps, step_size, noise, **kw)</code></td><td class="num">571</td><td></td></tr><tr><td><code>build(d_in, d_out)</code></td><td class="num">575</td><td></td></tr><tr><td><code>energy(X)</code></td><td class="num">578</td><td></td></tr><tr><td><code>sample(n, steps)</code></td><td class="num">581</td><td></td></tr></table>
 <h2>Functions</h2>
-<table><tr><th>Function</th><th>Line</th><th>What it does</th></tr><tr><td><code>nt_xent(z1, z2, temperature)</code></td><td class="num">143</td><td>InfoNCE / NT-Xent: each view&#x27;s positive is the other view of the same sample.</td></tr><tr><td><code>augment(x, noise_std, drop_p)</code></td><td class="num">153</td><td></td></tr><tr><td><code>kmeans(z, k, iters)</code></td><td class="num">212</td><td></td></tr></table>
+<table><tr><th>Function</th><th>Line</th><th>What it does</th></tr><tr><td><code>nt_xent(z1, z2, temperature)</code></td><td class="num">143</td><td>InfoNCE / NT-Xent: each view&#x27;s positive is the other view of the same sample.</td></tr><tr><td><code>augment(x, noise_std, drop_p)</code></td><td class="num">153</td><td></td></tr><tr><td><code>kmeans(z, k, iters, n_init)</code></td><td class="num">212</td><td>k-means++ with `n_init` restarts; returns the centres with the lowest inertia.
+A single start can merge two clusters and never recover.</td></tr></table>
 </main>
 <footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
 <script type="module">

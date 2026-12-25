@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/module_graph.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/module_graph.py</h1>
+<p class="meta">183 lines · 1 classes · 2 functions · 14 methods</p>
+<div class="card doc"><pre>A named-slot module container for research models that are not a sequential stack.
+
+``ModuleGraph(encoder=..., target=..., predictor=..., head=...)`` keeps modules under names as real submodules, so
+``graph.encoder``, ``parameters()``, ``state_dict()``, ``to()``, ``train()`` and ``eval()`` all reach them. On top of
+``nn.Module`` it adds what a non-sequential research model needs: a measured interface check (every slot runs once
+on a sample, then each connected source&#x27;s output is compared with its target&#x27;s input), per-slot optimizer parameter
+groups with their own learning rates, and freezing a slot such as a target network.</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.module_graph&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    X_torch[&quot;torch&quot;]:::ext
+  end
+  M -.-&gt; X_torch
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    C_ModuleGraph[&quot;ModuleGraph&lt;br/&gt;14 methods&quot;]:::cls
+    F__check_name[&quot;_check_name()&quot;]:::fn
+    F__same_shape[&quot;_same_shape()&quot;]:::fn
+  end
+  C_ModuleGraph --&gt;|extends| E_nn_Module
+  E_nn_Module[&quot;nn.Module&quot;]:::ext
+  C_ModuleGraph -.-&gt;|&quot;uses&quot;| F__check_name
+  C_ModuleGraph -.-&gt;|&quot;uses&quot;| F__same_shape
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td>torch</td><td>-</td></tr></table>
+
+<h2>Classes</h2>
+<h3 id="ModuleGraph">ModuleGraph</h3>
+<p><span class="chip">line 31</span> <span class="chip">extends nn.Module</span></p>
+<p>Named slots of modules, with measured interface checks and per-slot parameter groups.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(modules, **slots)</code></td><td class="num">49</td><td></td></tr><tr><td><code>_add_slot(name, module)</code></td><td class="num">60</td><td></td></tr><tr><td><code>_slot(name)</code></td><td class="num">70</td><td></td></tr><tr><td><code>__len__()</code></td><td class="num">76</td><td></td></tr><tr><td><code>__iter__()</code></td><td class="num">79</td><td></td></tr><tr><td><code>__getitem__(name)</code></td><td class="num">82</td><td></td></tr><tr><td><code>connect(source, target)</code></td><td class="num">86</td><td>Declare that `source`&#x27;s output feeds `target`&#x27;s input, so `validate` compares the two shapes. Returns self.</td></tr><tr><td><code>validate(samples, batch_dim)</code></td><td class="num">94</td><td>Run every slot once on its sample and check the declared connections. `samples` is {slot: tensor} or one
+tensor used for every slot. Records each slot&#x27;s input and output shape and parameter count in `shapes_`,
+then compares a source&#x27;s output with its target&#x27;s input ignoring the batch dimension. Returns self.</td></tr><tr><td><code>_measure(name, sample)</code></td><td class="num">116</td><td>Run one slot on `sample`, record its shapes and parameter count, and restore its training mode.</td></tr><tr><td><code>groups(lrs)</code></td><td class="num">135</td><td>Optimizer parameter groups in slot order: one per slot with trainable parameters, carrying its &quot;lr&quot; when
+`lrs` ({slot: lr}) gives one. Frozen slots are left out.</td></tr><tr><td><code>freeze(*names)</code></td><td class="num">152</td><td>Set requires_grad=False on these slots (a target network, a fixed encoder). Returns self.</td></tr><tr><td><code>unfreeze(*names)</code></td><td class="num">158</td><td>Set requires_grad=True again on these slots. Returns self.</td></tr><tr><td><code>trainable_parameters()</code></td><td class="num">164</td><td>The parameters whose requires_grad is set, as a flat list.</td></tr><tr><td><code>summary()</code></td><td class="num">169</td><td>A short text table: slot, module type, parameter count, trainable count, and the measured input -&gt; output
+shapes when `validate` ran. Returns the text.</td></tr></table>
+<h2>Functions</h2>
+<table><tr><th>Function</th><th>Line</th><th>What it does</th></tr><tr><td><code>_check_name(name)</code></td><td class="num">15</td><td>A slot name must be a string identifier that does not start with &#x27;_&#x27; (nn.Module owns those names).</td></tr><tr><td><code>_same_shape(a, b, batch_dim)</code></td><td class="num">21</td><td>True when shapes `a` and `b` are equal ignoring one dimension: the batch, whose size may differ.</td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

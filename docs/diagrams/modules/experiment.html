@@ -38,7 +38,7 @@ footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px
 <header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
 <main>
 <h1>saturncube/experiment.py</h1>
-<p class="meta">220 lines · 2 classes · 10 functions · 9 methods</p>
+<p class="meta">333 lines · 4 classes · 13 functions · 17 methods</p>
 <div class="card doc"><pre>Randomization and experimental design. Seed-reproducible random architecture graphs with
 type constraints and a cost budget (plus ablation), Latin hypercube / factorial designs, and the
 statistics needed to compare results (bootstrap CI, permutation test, Holm correction).</pre></div>
@@ -72,6 +72,8 @@ flowchart TB
     direction TB
     C_ArchitectureSpec[&quot;ArchitectureSpec&lt;br/&gt;5 methods&quot;]:::cls
     C_RandomArchitectureGenerator[&quot;RandomArchitectureGenerator&lt;br/&gt;random_architecture · experiment&lt;br/&gt;4 methods&quot;]:::cls
+    C_ExperimentResult[&quot;ExperimentResult&lt;br/&gt;5 methods&quot;]:::cls
+    C_Experiment[&quot;Experiment&lt;br/&gt;3 methods&quot;]:::cls
     F_edge_ok[&quot;edge_ok()&quot;]:::fn
     F_validate[&quot;validate()&quot;]:::fn
     F_ablate_module[&quot;ablate_module()&quot;]:::fn
@@ -82,14 +84,21 @@ flowchart TB
     F_bootstrap_ci[&quot;bootstrap_ci()&quot;]:::fn
     F_permutation_test[&quot;permutation_test()&quot;]:::fn
     F_holm_correction[&quot;holm_correction()&quot;]:::fn
+    F_config_hash[&quot;config_hash()&quot;]:::fn
+    F_split_hash[&quot;split_hash()&quot;]:::fn
+    F_manifest[&quot;manifest()&quot;]:::fn
   end
   C_RandomArchitectureGenerator -.-&gt;|&quot;uses&quot;| C_ArchitectureSpec
   C_RandomArchitectureGenerator -.-&gt;|&quot;uses&quot;| F_edge_ok
   C_RandomArchitectureGenerator -.-&gt;|&quot;uses&quot;| F_validate
+  C_Experiment -.-&gt;|&quot;uses&quot;| C_ExperimentResult
+  C_Experiment -.-&gt;|&quot;uses&quot;| F_full_factorial
+  C_Experiment -.-&gt;|&quot;uses&quot;| F_manifest
   F_validate -.-&gt;|&quot;uses&quot;| F_edge_ok
   F_ablate_module -.-&gt;|&quot;uses&quot;| C_ArchitectureSpec
   F_ablate_module -.-&gt;|&quot;uses&quot;| F_edge_ok
   F_ablate_edge -.-&gt;|&quot;uses&quot;| C_ArchitectureSpec
+  F_manifest -.-&gt;|&quot;uses&quot;| F_config_hash
 </pre></div>
 
 <h2>Imports</h2>
@@ -106,9 +115,17 @@ flowchart TB
 probability p), &#x27;small_world&#x27; (ring-like local edges with random rewiring) or &#x27;sparse&#x27; (few edges).
 The same seed always gives the same architecture (and hash).</p>
 <table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(kinds, connectivity, p, min_modules, max_modules, budget, input_type, rewire)</code></td><td class="num">95</td><td></td></tr><tr><td><code>_module(rng, kind)</code></td><td class="num">102</td><td></td></tr><tr><td><code>generate(seed)</code></td><td class="num">106</td><td></td></tr><tr><td><code>_try(rng, seed)</code></td><td class="num">114</td><td></td></tr></table>
+<h3 id="ExperimentResult">ExperimentResult</h3>
+<p><span class="chip">line 260</span></p>
+<p>The rows of one declared experiment (one per factor combination and seed), its table and its manifest.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(name, rows, factors, metrics, manifest)</code></td><td class="num">263</td><td></td></tr><tr><td><code>summary()</code></td><td class="num">269</td><td>{(factor values...): {metric: (mean, std, n)}} - the metric across seeds for each design.</td></tr><tr><td><code>table()</code></td><td class="num">280</td><td>A text table: one line per design, mean ± std over seeds for every metric.</td></tr><tr><td><code>to_dict()</code></td><td class="num">289</td><td></td></tr><tr><td><code>__repr__()</code></td><td class="num">293</td><td></td></tr></table>
+<h3 id="Experiment">Experiment</h3>
+<p><span class="chip">line 297</span></p>
+<p>A declared experiment: a run function, the factors to compare and the seeds to repeat.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(name, run, factors, seeds, metrics, config, on_error)</code></td><td class="num">309</td><td></td></tr><tr><td><code>designs()</code></td><td class="num">315</td><td>Every combination of the factor levels ({factor: level}), from experiment.full_factorial.</td></tr><tr><td><code>run()</code></td><td class="num">319</td><td>Run every design with every seed and collect the metrics into an ExperimentResult.</td></tr></table>
 <h2>Functions</h2>
 <table><tr><th>Function</th><th>Line</th><th>What it does</th></tr><tr><td><code>edge_ok(spec_modules, src, dst, kinds)</code></td><td class="num">64</td><td></td></tr><tr><td><code>validate(spec, budget, kinds, input_type)</code></td><td class="num">69</td><td>Raise ValueError unless the spec is acyclic, type-compatible, connected and within budget.</td></tr><tr><td><code>ablate_module(spec, module_id, kinds)</code></td><td class="num">151</td><td>Remove a module, reconnecting its predecessors to its successors where types allow.</td></tr><tr><td><code>ablate_edge(spec, edge)</code></td><td class="num">161</td><td>Remove one connection (the destination must keep another input).</td></tr><tr><td><code>execute(spec, runners, x)</code></td><td class="num">168</td><td>Run an architecture. runners[kind](inputs, params) -&gt; output; sources receive x, other modules
-receive the output of their single predecessor or a list of outputs. Returns {sink_id: output}.</td></tr><tr><td><code>latin_hypercube(n, ranges, seed)</code></td><td class="num">181</td><td>n samples in len(ranges) dimensions; every dimension has exactly one sample in each of n equal strata.</td></tr><tr><td><code>full_factorial(factors)</code></td><td class="num">190</td><td>Every combination of factor levels: {name: [levels]} -&gt; list of {name: level}.</td></tr><tr><td><code>bootstrap_ci(values, stat, n_boot, alpha, seed)</code></td><td class="num">196</td><td></td></tr><tr><td><code>permutation_test(a, b, n_perm, seed)</code></td><td class="num">202</td><td>Two-sided permutation test for a difference in means; returns the p-value.</td></tr><tr><td><code>holm_correction(pvalues, alpha)</code></td><td class="num">212</td><td>Holm-Bonferroni: which hypotheses can be rejected while controlling the family-wise error rate.</td></tr></table>
+receive the output of their single predecessor or a list of outputs. Returns {sink_id: output}.</td></tr><tr><td><code>latin_hypercube(n, ranges, seed)</code></td><td class="num">181</td><td>n samples in len(ranges) dimensions; every dimension has exactly one sample in each of n equal strata.</td></tr><tr><td><code>full_factorial(factors)</code></td><td class="num">190</td><td>Every combination of factor levels: {name: [levels]} -&gt; list of {name: level}.</td></tr><tr><td><code>bootstrap_ci(values, stat, n_boot, alpha, seed)</code></td><td class="num">196</td><td></td></tr><tr><td><code>permutation_test(a, b, n_perm, seed)</code></td><td class="num">202</td><td>Two-sided permutation test for a difference in means; returns the p-value.</td></tr><tr><td><code>holm_correction(pvalues, alpha)</code></td><td class="num">212</td><td>Holm-Bonferroni: which hypotheses can be rejected while controlling the family-wise error rate.</td></tr><tr><td><code>config_hash(config)</code></td><td class="num">224</td><td>A short stable hash of a JSON-able configuration: keys are sorted, so the same settings hash the same.</td></tr><tr><td><code>split_hash(*arrays)</code></td><td class="num">229</td><td>A short hash of dataset arrays or index lists, to record which split a result came from.</td></tr><tr><td><code>manifest(config, seeds, dataset, metrics, extra)</code></td><td class="num">237</td><td>A reproducibility record for one experiment run: versions, platform, config and split hashes, seeds.</td></tr></table>
 </main>
 <footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
 <script type="module">

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/detection.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/detection.py</h1>
+<p class="meta">311 lines · 2 classes · 16 functions · 3 methods</p>
+<div class="card doc"><pre>Detection data and metrics: the annotation formats, letterboxing, splits and mean average precision.
+
+    records, names = discover_detection_dataset(&quot;dataset/&quot;)     # YOLO txt, Pascal VOC xml or COCO json
+    train, val, test = split_records(records, seed=0)
+    img, ratio, pad = letterbox(load_image(records[0].image), 256)
+    keep = nms(boxes, scores, iou_thr=0.5)
+    metrics = evaluate_detections(gt, pred)                      # {&quot;map&quot;: ..., &quot;precision&quot;: ..., &quot;recall&quot;: ...}
+
+Only numpy is required; images are read through the OpenCV integration (``pip install &quot;saturncube[opencv]&quot;``).
+The map is class-agnostic and uses all-point interpolation, so it is comparable between runs of this function,
+not to COCO&#x27;s mAP.</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.detection&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    I_saturncube_integrations_opencv[&quot;integrations.opencv&quot;]:::imported
+    X_dataclasses[&quot;dataclasses&quot;]:::ext
+    X_json[&quot;json&quot;]:::ext
+    X_numpy[&quot;numpy&quot;]:::ext
+    X_os[&quot;os&quot;]:::ext
+    X_xml[&quot;xml&quot;]:::ext
+  end
+  M ==&gt; I_saturncube_integrations_opencv
+  M -.-&gt; X_dataclasses
+  M -.-&gt; X_json
+  M -.-&gt; X_numpy
+  M -.-&gt; X_os
+  M -.-&gt; X_xml
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    C_DetectionRecord[&quot;DetectionRecord&quot;]:::cls
+    C_DetectionDataset[&quot;DetectionDataset&lt;br/&gt;3 methods&quot;]:::cls
+    F__boxes[&quot;_boxes()&quot;]:::fn
+    F_find_images[&quot;find_images()&quot;]:::fn
+    F_read_yolo_labels[&quot;read_yolo_labels()&quot;]:::fn
+    F_read_voc_xml[&quot;read_voc_xml()&quot;]:::fn
+    F_read_coco_json[&quot;read_coco_json()&quot;]:::fn
+    F__label_path[&quot;_label_path()&quot;]:::fn
+    F_discover_detection_dataset[&quot;discover_detection_dataset()&quot;]:::fn
+    F_split_records[&quot;split_records()&quot;]:::fn
+    F_letterbox[&quot;letterbox()&quot;]:::fn
+    F_letterbox_boxes[&quot;letterbox_boxes()&quot;]:::fn
+    F_unletterbox_boxes[&quot;unletterbox_boxes()&quot;]:::fn
+    F_collate_detection[&quot;collate_detection()&quot;]:::fn
+    F_collate_images[&quot;collate_images()&quot;]:::fn
+    F_box_iou[&quot;box_iou()&quot;]:::fn
+    F_nms[&quot;nms()&quot;]:::fn
+    F_evaluate_detections[&quot;evaluate_detections()&quot;]:::fn
+  end
+  C_DetectionDataset -.-&gt;|&quot;uses&quot;| F_letterbox
+  C_DetectionDataset -.-&gt;|&quot;uses&quot;| F_letterbox_boxes
+  F_read_yolo_labels -.-&gt;|&quot;uses&quot;| F__boxes
+  F_read_voc_xml -.-&gt;|&quot;uses&quot;| F__boxes
+  F_read_coco_json -.-&gt;|&quot;uses&quot;| F__boxes
+  F_discover_detection_dataset -.-&gt;|&quot;uses&quot;| C_DetectionRecord
+  F_discover_detection_dataset -.-&gt;|&quot;uses&quot;| F__boxes
+  F_discover_detection_dataset -.-&gt;|&quot;uses&quot;| F__label_path
+  F_discover_detection_dataset -.-&gt;|&quot;uses&quot;| F_find_images
+  F_discover_detection_dataset -.-&gt;|&quot;uses&quot;| F_read_coco_json
+  F_discover_detection_dataset -.-&gt;|&quot;uses&quot;| F_read_voc_xml
+  F_discover_detection_dataset -.-&gt;|&quot;uses&quot;| F_read_yolo_labels
+  F_nms -.-&gt;|&quot;uses&quot;| F_box_iou
+  F_evaluate_detections -.-&gt;|&quot;uses&quot;| F_box_iou
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td>dataclasses</td><td>-</td></tr><tr><td>json</td><td>-</td></tr><tr><td>numpy</td><td>-</td></tr><tr><td>os</td><td>-</td></tr><tr><td><a href="../modules/integrations__opencv.html">saturncube.integrations.opencv</a></td><td><code>EXTENSIONS</code>, <code>load_image</code>, <code>resize</code></td></tr><tr><td>xml</td><td>-</td></tr></table>
+
+<h2>Classes</h2>
+<h3 id="DetectionRecord">DetectionRecord</h3>
+<p><span class="chip">line 26</span></p>
+<p>One image and its annotations: boxes (N, 4) xyxy in pixels, classes (N,), and the image size.</p>
+<h3 id="DetectionDataset">DetectionDataset</h3>
+<p><span class="chip">line 214</span></p>
+<p>Images and boxes from DetectionRecords, letterboxed to `size`.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(records, size, train)</code></td><td class="num">223</td><td></td></tr><tr><td><code>__len__()</code></td><td class="num">226</td><td></td></tr><tr><td><code>__getitem__(i)</code></td><td class="num">229</td><td></td></tr></table>
+<h2>Functions</h2>
+<table><tr><th>Function</th><th>Line</th><th>What it does</th></tr><tr><td><code>_boxes(boxes)</code></td><td class="num">35</td><td></td></tr><tr><td><code>find_images(root, extensions)</code></td><td class="num">39</td><td>Every image under root, sorted (the OpenCV extensions by default).</td></tr><tr><td><code>read_yolo_labels(path, width, height)</code></td><td class="num">48</td><td>A YOLO label file -&gt; (boxes (N, 4) xyxy in pixels, classes (N,)). A line with fewer than 5 numbers is skipped.</td></tr><tr><td><code>read_voc_xml(path)</code></td><td class="num">61</td><td>A Pascal VOC annotation file -&gt; (boxes (N, 4) xyxy, class names as a list).</td></tr><tr><td><code>read_coco_json(path)</code></td><td class="num">75</td><td>A COCO annotation file -&gt; {image file name: (boxes (N, 4) xyxy, class names)}.</td></tr><tr><td><code>_label_path(image, root)</code></td><td class="num">91</td><td>The YOLO label file for an image: root/images/x.jpg -&gt; root/labels/x.txt, or x.txt beside it.</td></tr><tr><td><code>discover_detection_dataset(root, limit, seed)</code></td><td class="num">106</td><td>Walk a dataset tree and return (records, class names).</td></tr><tr><td><code>split_records(records, val_frac, test_frac, seed, stratify)</code></td><td class="num">162</td><td>Image-level split, deterministic: (train, val, test).</td></tr><tr><td><code>letterbox(image, size, color)</code></td><td class="num">182</td><td>Resize keeping the aspect ratio and pad to (size, size): (image, ratio, (pad_x, pad_y)).</td></tr><tr><td><code>letterbox_boxes(boxes, ratio, pad)</code></td><td class="num">198</td><td>Boxes (N, 4) xyxy from the original image into the letterboxed one.</td></tr><tr><td><code>unletterbox_boxes(boxes, ratio, pad)</code></td><td class="num">206</td><td>Boxes (N, 4) xyxy from the letterboxed image back into the original one.</td></tr><tr><td><code>collate_detection(batch)</code></td><td class="num">242</td><td>For a DataLoader over DetectionDataset: stack the images, keep one box tensor per image.</td></tr><tr><td><code>collate_images(batch)</code></td><td class="num">248</td><td>For a DataLoader over DetectionDataset: stack the images only (self-supervised training).</td></tr><tr><td><code>box_iou(a, b)</code></td><td class="num">254</td><td>Pairwise IoU between two sets of xyxy boxes, (M, 4) and (N, 4) -&gt; (M, N).</td></tr><tr><td><code>nms(boxes, scores, iou_thr)</code></td><td class="num">264</td><td>Indices of the boxes to keep (greedy: highest score first, then drop anything overlapping it).</td></tr><tr><td><code>evaluate_detections(gt, pred, iou_thr)</code></td><td class="num">278</td><td>Class-agnostic mean average precision by greedy matching at an IoU threshold.</td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

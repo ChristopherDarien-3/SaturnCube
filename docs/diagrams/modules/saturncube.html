@@ -38,7 +38,7 @@ footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px
 <header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
 <main>
 <h1>saturncube/__init__.py</h1>
-<p class="meta">93 lines · 0 classes · 1 functions · 0 methods</p>
+<p class="meta">98 lines · 0 classes · 1 functions · 0 methods</p>
 <div class="card doc"><pre>saturncube: one fit/predict/evaluate interface across many model families.</pre></div>
 <h2>Flow</h2>
 <p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
@@ -58,7 +58,7 @@ flowchart TB
 
 
 <h2>Functions</h2>
-<table><tr><th>Function</th><th>Line</th><th>What it does</th></tr><tr><td><code>__getattr__(name)</code></td><td class="num">78</td><td>Lazy shortcuts for the optional integrations: sc.hf, sc.mlflow, sc.vision_io and sc.MLflowCallback.
+<table><tr><th>Function</th><th>Line</th><th>What it does</th></tr><tr><td><code>__getattr__(name)</code></td><td class="num">83</td><td>Lazy shortcuts for the optional integrations: sc.hf, sc.mlflow, sc.vision_io and sc.MLflowCallback.
 Nothing third-party is imported until one of these is used, so `import saturncube` never needs them.</td></tr></table>
 </main>
 <footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
