@@ -66,7 +66,7 @@ def test_the_readme_stays_a_landing_page_with_absolute_links_only():
     assert len(text) < 12000, "the README grew past a landing page: move detail into docs/"
     relative = [t for t in _links(os.path.join(ROOT, "README.md")) if not re.match(r"^(https?:|mailto:|#)", t)]
     assert relative == [], "the README is the PyPI description: use absolute links " + str(relative)
-    assert "Status: v0.9" in text and "License" not in re.findall(r"^#+ .*", text, re.M)
+    assert "Status: v%s" % ".".join(__import__("saturncube").__version__.split(".")[:2]) in text and "License" not in re.findall(r"^#+ .*", text, re.M)
 
 
 # ---------------------------------------------------------------------------------- the harness ---
