@@ -32,7 +32,20 @@ jobs:
       - name: The package imports
         run: python -c "import saturncube as sc; print(sc.__version__, len(sc.available()))"
       - name: Static and simulation checks with Sentinel
-        run: python -m saturncube_sentinel check --tier none
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m saturncube_sentinel check --tier none 2>&1 | tee sentinel-output.txt
+      - name: List the Sentinel failures as annotations
+        # The report is printed to the log, which needs a login to read; annotations are public.
+        if: failure()
+        shell: bash
+        run: |
+          if [ -f sentinel-output.txt ]; then
+            grep -E "^\*\*Verdict: FAILED|^- \*\*FAIL\*\*|^\| .+ \| (fail|warn) \||^## Diagnosis|Traceback|Error" sentinel-output.txt \
+              | head -40 | while IFS= read -r line; do echo "::error title=sentinel::${line}"; done
+          fi
+          exit 0
       - name: Fast tests
         shell: bash
         run: |
@@ -42,7 +55,7 @@ jobs:
         if: failure()
         shell: bash
         run: |
-          grep -E "^(FAILED|ERROR)" pytest-output.txt | head -40 | while IFS= read -r line; do
-            echo "::error title=pytest::${line}"
-          done
+          if [ -f pytest-output.txt ]; then
+            grep -E "^(FAILED|ERROR)" pytest-output.txt | head -40 | while IFS= read -r line; do echo "::error title=pytest::${line}"; done
+          fi
           exit 0

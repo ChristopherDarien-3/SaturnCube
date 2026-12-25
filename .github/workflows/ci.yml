@@ -32,9 +32,9 @@ jobs:
         if: failure()
         shell: bash
         run: |
-          grep -E "^(FAILED|ERROR)" pytest-output.txt | head -40 | while IFS= read -r line; do
-            echo "::error title=pytest::${line}"
-          done
+          if [ -f pytest-output.txt ]; then
+            grep -E "^(FAILED|ERROR)" pytest-output.txt | head -40 | while IFS= read -r line; do echo "::error title=pytest::${line}"; done
+          fi
           exit 0
 
   slow:
@@ -56,9 +56,9 @@ jobs:
         if: failure()
         shell: bash
         run: |
-          grep -E "^(FAILED|ERROR)" pytest-output.txt | head -40 | while IFS= read -r line; do
-            echo "::error title=pytest::${line}"
-          done
+          if [ -f pytest-output.txt ]; then
+            grep -E "^(FAILED|ERROR)" pytest-output.txt | head -40 | while IFS= read -r line; do echo "::error title=pytest::${line}"; done
+          fi
           exit 0
 
   build:
