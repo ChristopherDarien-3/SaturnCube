@@ -200,3 +200,29 @@ def test_benchmark_regression_uses_its_own_validation_set_for_the_default():
 
     sc.benchmark({"spy": lambda s: Spy(epochs=3, seed=s)}, X, y, seeds=1, baselines=False, show=False)
     assert seen[0] is not None and seen[0] > 20   # the harness validation rows, nothing extra carved from train
+
+
+def test_chunked_normalization_matches_numpy_and_leaves_the_input_alone():
+    X = np.random.default_rng(0).normal(3.0, 2.0, (20_000, 5)).astype(np.float32)
+    original = X.copy()
+    model = sc.MLP(epochs=1, batch_size=512, seed=0).fit(X, (X[:, 0] > 3).astype(int))
+    model.predict(X)
+    assert np.array_equal(X, original)
+    np.testing.assert_allclose(model._sd, original.astype(np.float64).std(0), rtol=1e-4)
+
+
+def test_per_batch_normalization_gives_the_same_model_as_normalizing_up_front(monkeypatch):
+    X = np.random.default_rng(0).normal(3.0, 2.0, (600, 6)).astype(np.float32)
+    X.setflags(write=False)
+    for y, patience in (((X[:, 0] > 3).astype(int), None), (X[:, 0] + X[:, 1], 3)):
+        def run():
+            model = sc.MLP(epochs=6, batch_size=64, seed=0, patience=patience, val_split=0.2 if patience else 0.1)
+            model.fit(X, y, val_data=None)
+            return model.predict(X), model.history_, model.evaluate(X, y)
+
+        lazy = run()
+        with monkeypatch.context() as patch:
+            patch.setattr(sc.MLP, "_normalizes_per_batch", lambda self: False)
+            eager = run()
+        assert np.array_equal(lazy[0], eager[0])
+        assert lazy[1] == eager[1] and lazy[2] == eager[2]

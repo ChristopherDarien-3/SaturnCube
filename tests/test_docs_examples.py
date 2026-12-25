@@ -8,7 +8,7 @@ import pytest
 import _docrun
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RUNNABLE = ["README.md", "docs/index.md", "docs/TRAINING_DIAGNOSTICS.md", "docs/LANGUAGE_MODELS.md"] + sorted(glob.glob(os.path.join("docs", "tutorials", "*.md")))
+RUNNABLE = ["README.md", "docs/index.md", "docs/TRAINING_DIAGNOSTICS.md", "docs/LANGUAGE_MODELS.md", "docs/guide/research.md"] + sorted(glob.glob(os.path.join("docs", "tutorials", "*.md")))
 SLOW = {"docs/tutorials/02-comparing-architectures.md", "docs/tutorials/05-verify-your-models.md"}
 LINKED = [p for p in glob.glob(os.path.join(ROOT, "**", "*.md"), recursive=True) if "/site/" not in p and "/.sentinel/" not in p and "/node_modules/" not in p]
 FENCE = re.compile(r"^```.*?^```", re.S | re.M)
@@ -66,7 +66,7 @@ def test_the_readme_stays_a_landing_page_with_absolute_links_only():
     assert len(text) < 12000, "the README grew past a landing page: move detail into docs/"
     relative = [t for t in _links(os.path.join(ROOT, "README.md")) if not re.match(r"^(https?:|mailto:|#)", t)]
     assert relative == [], "the README is the PyPI description: use absolute links " + str(relative)
-    assert "Status: v0.8" in text and "License" not in re.findall(r"^#+ .*", text, re.M)
+    assert "Status: v0.9" in text and "License" not in re.findall(r"^#+ .*", text, re.M)
 
 
 # ---------------------------------------------------------------------------------- the harness ---

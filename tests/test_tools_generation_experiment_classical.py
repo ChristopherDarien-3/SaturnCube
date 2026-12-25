@@ -95,6 +95,40 @@ def test_statistics_detect_real_differences_and_not_noise():
     assert sc.holm_correction([0.001, 0.04, 0.03, 0.2]) == [True, False, False, False]    # 0.04/0.03 fail after correction
 
 
+def test_manifest_records_a_run_and_hashes_config_and_split():
+    dataset = {"name": "iris", "split_hash": sc.split_hash([1, 2, 3])}
+    a = sc.manifest(config={"lr": 1e-3, "seeds": [0, 1]}, seeds=[0, 1], metrics=["accuracy"], dataset=dataset)
+    b = sc.manifest(config={"seeds": [0, 1], "lr": 1e-3})          # the same settings, other key order
+    assert a["config_hash"] == b["config_hash"] != sc.config_hash({"lr": 1e-2})
+    assert a["saturncube"] == sc.__version__ and a["python"] and a["torch"] and a["numpy"]
+    assert a["seeds"] == [0, 1] and a["metrics"] == ["accuracy"] and a["dataset"]["split_hash"] == sc.split_hash([1, 2, 3])
+    assert sc.split_hash(np.arange(3)) == sc.split_hash(np.arange(3)) != sc.split_hash(np.arange(4))
+    assert sc.manifest(extra={"note": "x"})["note"] == "x"
+
+
+def test_experiment_runs_every_design_and_seed_and_summarizes():
+    calls = []
+
+    def run(lr, seed):
+        calls.append((lr, seed))
+        return {"score": lr * 10 + seed}
+
+    result = sc.Experiment("t", run=run, factors={"lr": [1, 2]}, seeds=[0, 1], metrics=["score"]).run()
+    assert sorted(calls) == [(1, 0), (1, 1), (2, 0), (2, 1)]
+    assert isinstance(result, sc.ExperimentResult) and len(result.rows) == 4
+    assert result.summary()[(1,)]["score"] == pytest.approx((10.5, 0.5, 2))
+    table = result.table()
+    assert "lr=1" in table and "score" in table and "±" in table
+    assert result.manifest["config_hash"] == sc.config_hash({"name": "t", "factors": {"lr": [1, 2]}, "seeds": [0, 1]})
+    assert result.to_dict()["rows"] == result.rows
+    recorded = sc.Experiment("t", run=lambda **kw: 1 / 0, on_error="record").run()
+    assert "ZeroDivisionError" in recorded.rows[0]["error"]
+    with pytest.raises(ZeroDivisionError):
+        sc.Experiment("t", run=lambda **kw: 1 / 0).run()
+    with pytest.raises(ValueError, match="on_error"):
+        sc.Experiment("t", run=run, on_error="ignore")
+
+
 # ------------------------------------------------------------------------ classical ---
 def test_random_forest_and_naive_bayes_classify():
     X, y = blobs(n=600, k=3, d=6, sep=2.5)
