@@ -32,14 +32,14 @@ OUT = os.path.join(ROOT, "docs", "diagrams")
 # so an unclassified file is an error instead of silently missing from the data flow diagram.
 LAYERS = [
     ("Core interface", ["saturncube", "saturncube.base", "saturncube.layers", "saturncube._docs",
-                        "saturncube.architecture"]),
+                        "saturncube.architecture", "saturncube.module_graph", "saturncube.trainer"]),
     ("Model families", ["saturncube.vector", "saturncube.sequence", "saturncube.attention", "saturncube.memory",
                         "saturncube.metric", "saturncube.meta", "saturncube.graph", "saturncube.classical",
                         "saturncube.spiking", "saturncube.vision"]),
     ("Training and evaluation", ["saturncube.optim", "saturncube.rules", "saturncube.strategies",
                                  "saturncube.unsupervised", "saturncube.deeprl", "saturncube.rl",
                                  "saturncube.ensemble", "saturncube.calibration", "saturncube.evaluation",
-                                 "saturncube.lm", "saturncube.data", "saturncube.text"]),
+                                 "saturncube.lm", "saturncube.data", "saturncube.text", "saturncube.detection"]),
     ("Research tools", ["saturncube.pycode", "saturncube.search", "saturncube.symbolic", "saturncube.retrieval",
                         "saturncube.cognition", "saturncube.verify", "saturncube.codegen", "saturncube.experiment"]),
     ("Optional integrations", ["saturncube.integrations", "saturncube.integrations.huggingface",
