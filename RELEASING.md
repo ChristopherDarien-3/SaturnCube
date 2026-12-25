@@ -42,4 +42,7 @@ anywhere. There are two workflows:
   same version can be on both.
 - `invalid-publisher` in the publish step means the settings registered on the index do not match this workflow run
   exactly (owner, repository, workflow file name, or environment name), or the publisher was added on the wrong site.
+- To share the source as a zip, use `git archive --format=zip HEAD -o saturncube-X.Y.Z.zip` (or the GitHub archive link)
+  instead of zipping the folder: a plain zip of the working copy carries `.git`, `__pycache__` and local results
+  with it, and none of those belong in a source release.
 - PyTorch is a dependency; users who want a CPU-only or a specific CUDA build should install `torch` first.

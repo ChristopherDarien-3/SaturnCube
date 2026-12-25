@@ -9,7 +9,7 @@ SaturnCube is a PyTorch-native framework for experimenting with neural-network a
 `fit` / `predict` / `evaluate` interface. Switching architecture is a one-word change, comparing architectures is one call,
 and the underlying PyTorch module is always reachable.
 
-> **Status: v0.8, alpha, on PyPI.** `pip install saturncube` installs the latest release; this source tree is 0.8.8.
+> **Status: v0.9, alpha, on PyPI.** `pip install saturncube` installs the latest release; this source tree is 0.9.3.
 > The API may change between 0.x releases.
 
 ## Install
@@ -63,6 +63,36 @@ resnet 0.9800000190734863
 kan 0.9700000286102295
 ```
 
+## Compare accuracy, speed and size
+
+Continuing from the quick start:
+
+```python no-run
+sc.benchmark(["mlp", "resnet", "kan"], X, y, seeds=5)
+```
+
+Besides the scores, the table shows `fit s` (training time), `ms/row` (median time to predict one row) and `params`
+(torch parameters). Timings depend on your machine, so compare them only within one run.
+
+## Larger datasets
+
+`fit()` takes `X` in memory. `sc.MLP` and other models that use the default training loop normalize one batch at a
+time, so they need little memory beyond the data itself. For data that does not fit in memory, `sc.Trainer` trains on
+batches from a list, a DataLoader or a function that returns a new iterator.
+
+One run of `benchmarks/scalability.py` (version 0.9.2, Windows, CPU, 1,000,000 rows x 128 features):
+
+| | training rows/s | extra memory |
+|---|---:|---:|
+| Plain PyTorch | 93,096 | 136 MB |
+| `sc.MLP` | 68,027 | 154 MB |
+
+This is a single run, and speed varies a lot between runs. Run it on your own machine:
+
+```bash no-run
+python benchmarks/scalability.py --rows 10000 100000 1000000
+```
+
 ## Why SaturnCube?
 
 Libraries like Keras, scikit-learn and PyCaret already make common models short to write. SaturnCube aims at a different
@@ -75,7 +105,7 @@ PyTorch, TensorFlow or scikit-learn.
 - **Try architectures on your data.** 97 models behind one interface: vector, image, sequence, attention, memory, graph,
   spiking and more. See the [model catalog](https://github.com/ChristopherDarien-3/SaturnCube/blob/main/docs/MODEL_CATALOG.md).
 - **Compare them fairly.** `sc.benchmark` runs several seeds, adds baselines, reports paired differences and marks the ones
-  that are within noise.
+  that are within noise. For tabular data it also reports single-row prediction time and parameter count.
 - **Compose your own architecture.** `sc.Architecture` stacks blocks and checks the stack before training; `sc.register_block`
   adds your own.
 - **Verify models.** Sentinel runs simulations on models and reports what it observed, including what it did not check.
@@ -115,7 +145,7 @@ Each tutorial's code is run by the project's tests, and the printed results come
 - Alpha: the API may change, and the evidence so far comes from small synthetic and bundled datasets. See
   [results, design notes and known limitations](https://github.com/ChristopherDarien-3/SaturnCube/blob/main/docs/guide/limits.md).
 - Tested on Linux with Python 3.12 and, in continuous integration, on Ubuntu with Python 3.11 to 3.14 on CPU. A Windows import failure
-  was found and fixed, but no run on Windows exists yet; macOS and GPUs are not tested either
+  was found and fixed. On Windows only the scalability benchmark has been reported, not the test suite; macOS and GPUs are not tested
   ([compatibility](https://github.com/ChristopherDarien-3/SaturnCube/blob/main/docs/COMPATIBILITY.md)).
 - Stacking blocks with `sc.Architecture` is not automatically better than a single block; in the project's own benchmark no
   stack beat its best single block.

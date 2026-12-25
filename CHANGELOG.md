@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.9.3
+- **`sc.benchmark`** reports single-row prediction time (`ms/row`) and parameter count (`params`) for tabular data.
+- **README:** a section on comparing accuracy, speed and size, and one on larger datasets.
+
+## 0.9.2
+- **`fit()` memory:** models that use the default training loop (such as `sc.MLP`) now normalize one batch at a time, in `fit`, `predict` and `evaluate`, instead of keeping a normalized copy of `X`. The finite-value check works in blocks. At 1,000,000 x 128 rows the extra peak memory fell from about 665 MB to 177 MB; plain PyTorch used 155 MB (Linux, CPU, torch 2.5.1).
+- **Benchmark on Windows:** memory is now read as committed memory; the working set under-reported it.
+
+## 0.9.1
+- **`fit()` memory:** normalization no longer makes temporary copies the size of the data. At 1,000,000 x 128 rows the extra peak memory of `sc.MLP` fell from about 1130 MB to 665 MB (Linux, CPU, torch 2.5.1).
+- **`Trainer` and one-shot generators:** a generator was used up after the first epoch and the remaining epochs were silently skipped. It is now refused when `epochs > 1`; pass a list, a DataLoader or a function that returns a new iterator.
+- **Scalability benchmark:** `benchmarks/scalability.py` compares `sc.MLP` with plain PyTorch.
+
+## 0.9.0
+- **Version 0.9.0** (given by the user).
+- **DeepClustering:** k-means now keeps the best of 10 starts; one start could merge two clusters.
+
+## 0.8.9
+- **Version 0.8.9** (given by the user).
+- **Trainer overhead measured:** `scripts/profile_overhead.py` times the same tiny classifier through a plain PyTorch loop and through `sc.Trainer`: about 1.06x for the loop, 1.43x with clipping and an EMA target, 1.59x with validation on top (the validation pass runs the data again). No rewrite follows from that; the gradient-norm pass is now skipped when nothing clips and no norm is tracked (`track_gradients=None` records it only when `clip_grad_norm` is set).
+- **CI diagnostics:** a failing Sentinel or pytest step now writes its output as public GitHub annotations, so a failure can be read without a login, and the annotation step no longer fails when the step before it was skipped (it used to grep a file that was never written).
+- **Line endings:** the generated code maps are compared with universal newlines and pinned to LF in `.gitattributes`, so a Windows checkout with `core.autocrlf=true` no longer reports every page as stale.
+
 ## 0.8.8
 - **HTML code maps:** `docs/diagrams/` - a generated page for every source file (a flowchart of its imports, classes, functions, inheritance and internal calls, plus tables of every method with its docstring), a data flow page (level 0 by hand, level 1 from the imports of all 39 files), activity diagrams for the main workflows, a use case page, and an inheritance class diagram per module. `scripts/make_diagrams.py` generates it from the AST (nothing is imported or executed) and `tests/test_diagrams.py` fails when it drifts.
 - **HFModel fixes:** `fit` now passes `max_length` to the training and validation tokenization (it was accepted but ignored, so every text was truncated at 256); label names are mapped with an explicit lookup instead of `np.searchsorted`, which assumed sorted classes while `classes_` follows `id2label`'s arbitrary order; and `fit` refuses causal-LM / masked-LM tasks with a clear error, since their token-level labels and masking are not implemented (use `generate()` for causal LMs, or the module's own Trainer).

@@ -54,6 +54,7 @@ nav:
       - Benchmarking, calibration and validation: guide/benchmarking.md
       - Text: guide/text.md
       - Model families: guide/families.md
+      - Research workflows: guide/research.md
   - Integrations:
       - Hugging Face Transformers: integrations/huggingface.md
       - PEFT / LoRA: integrations/peft.md

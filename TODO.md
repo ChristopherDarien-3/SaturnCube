@@ -1,6 +1,6 @@
 # TODO (what is unfinished in 0.8.2)
 
-Version in this tree: 0.8.8 (the integration milestone 0.8.5 is already on PyPI; this tree adds the Python 3.11 floor, CI fixes and the 0.8.2 work below). The full test pass was run on 2026-12-18: **865 passed, 5 skipped in 20:44** (Windows, Python 3.14, torch 2.15 CPU; fast and slow together) before the integrations, and a second run had one API-reference failure that is fixed. V82 items come from the 0.8.2 work and the two external reviews; TUT items are the tutorials. The full list is in SATURNCUBE_PROJECT_STATE.json.
+Version in this tree: 0.9.3 (the integration milestone 0.8.5 is already on PyPI; this tree adds the Python 3.11 floor, CI fixes and the 0.8.2 work below). The full test pass was run on 2026-12-18: **865 passed, 5 skipped in 20:44** (Windows, Python 3.14, torch 2.15 CPU; fast and slow together) before the integrations, and a second run had one API-reference failure that is fixed. V82 items come from the 0.8.2 work and the two external reviews; TUT items are the tutorials. The full list is in SATURNCUBE_PROJECT_STATE.json.
 
 - [x] **TUT0** (P9) Tutorials: paused by the user on 2026-12-15, resumed on 2026-12-18 for everything except the video (TUT4).
 - [x] **TUT1** (P9) Colab/Jupyter notebooks generated from the tutorials: done. `scripts/make_notebooks.py` reads the same code blocks as the docs runner (`file=` blocks become `%%writefile` cells, Sentinel commands become `!` cells), the first cell installs from git+https, and `tests/test_notebooks.py` fails if a notebook drifts from its page. Colab badges are still not added: the notebooks are not on GitHub yet.
@@ -23,7 +23,7 @@ Version in this tree: 0.8.8 (the integration milestone 0.8.5 is already on PyPI;
 - [x] **V82-14** (P3) Decide the Core / Research / Extensions split: decided - every registry entry has a support tier (`sc.tier_of`, `sc.available(tier=...)`, a column in the model catalog): core = the model families and the training/evaluation APIs, research = experimental learning rules, bio models, RL agents and bandits, extensions = the standalone toolboxes (search, symbolic, codegen, cognition, verification, experiment design).
 - [x] **V82-15** (P3) Linear attention at T >= 32K: done - measured at 32,768 steps on CPU (4.14 s forward+backward, ~79 MB peak over the base process at width 64, 4 heads), tested in test_attention_stream.py, and documented in the LinearAttention docstring and docs/LANGUAGE_MODELS.md. Activations still grow linearly and there is no fused kernel.
 
-## v0.9.0 (proposed): SaturnCube Research Initiative 001 - the Engineering Friction Study
+## Next research milestone (unversioned): SaturnCube Research Initiative 001 - the Engineering Friction Study
 
 Question: what actually frustrates AI architecture researchers, and can SaturnCube solve it? Thesis: reducing engineering friction in neural architecture experimentation. Every major feature should point at a documented problem. Central principle: does SaturnCube make researchers more productive, or does it merely make their code shorter? A library can turn 50 lines into 10 while adding abstractions, debugging difficulty or overhead, so shorter code is never the claim: measured productivity is.
 
@@ -35,7 +35,7 @@ Question: what actually frustrates AI architecture researchers, and can SaturnCu
 
 Proposed identity (to confirm or reject from the results): **Neural Architecture Experimentation** - a PyTorch-native environment for engineering, validating and experimentally comparing custom architectures. Not another training framework, tracker, model zoo or image toolkit.
 
-## v0.8.5 integration roadmap (the current release; the 0.9.0 research initiative above comes next)
+## v0.8.5 integration roadmap (the current release; the research initiative above comes next)
 
 The principle: SaturnCube integrates with existing ecosystems without becoming dependent on them. Nothing third-party is imported by `import saturncube`; each integration imports its package lazily and raises an ImportError that names the extra. numpy and torch stay the only hard dependencies.
 
@@ -45,4 +45,4 @@ The principle: SaturnCube integrates with existing ecosystems without becoming d
 - [x] **OpenCV (priority 2):** `sc.vision_io.load_image/load_images/resize/to_float` and `ImageFolder` (`report`, `to_cnn_input`). All six OpenCV acceptance checks are verified here. Video ingestion and augmentations are not covered (Albumentations is a future integration).
 - [x] **PEFT / LoRA:** done - `HFModel.apply_lora` wraps the transformers model with a peft LoRA adapter (fit trains only the adapter and the head), `merge_lora` folds it back, `peft_config` / `n_trainable_params` describe it, and `save` / `load` round-trip the adapter (written to `adapter/` beside the base weights). New `peft` extra. Verified offline with a tiny local BERT (tests/integrations/test_peft.py); a generation test through a causal-LM adapter, GPU and the Hub are not verified. The fine-tuning tutorial still waits (TUT2).
 - [ ] **HF fine-tuning follow-ups:** `fit` now refuses causal-LM and masked-LM (their token-level labels and masking are not implemented); the next step is a proper dataset preparation (labels from input ids, a masking collator) so they can come back, plus masked-LM fill-in (`_fill_mask`).
-- [x] **Version and release:** the user picked 0.8.8 (2026-12-19); `__version__`, the changelog heading, `CITATION.cff`, the README and the docs now say 0.8.8. Publishing to PyPI is still the user's step (tag, GitHub release, publish workflow).
+- [x] **Version and release:** the user picked 0.8.9 (2026-12-23); 0.8.8 is on PyPI and `__version__`, the changelog heading, `CITATION.cff`, the README and the docs now say 0.8.9. Publishing it is still the user's step (tag, GitHub release, publish workflow).
