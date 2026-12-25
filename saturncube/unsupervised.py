@@ -209,18 +209,25 @@ class BYOLNet(nn.Module):
 
 
 # ------------------------------------------------------------ deep clustering ---
-def kmeans(z, k, iters=25):
-    idx = [torch.randint(len(z), (1,)).item()]
-    for _ in range(k - 1):  # k-means++ seeding
-        d2 = torch.cdist(z, z[idx]).min(1).values ** 2
-        idx.append(torch.multinomial(d2 + 1e-12, 1).item())
-    c = z[idx].clone()
-    for _ in range(iters):
-        a = torch.cdist(z, c).argmin(1)
-        for j in range(k):
-            if (a == j).any():
-                c[j] = z[a == j].mean(0)
-    return c
+def kmeans(z, k, iters=25, n_init=10):
+    """k-means++ with `n_init` restarts; returns the centres with the lowest inertia.
+    A single start can merge two clusters and never recover."""
+    best, best_inertia = None, float("inf")
+    for _ in range(n_init):
+        idx = [torch.randint(len(z), (1,)).item()]
+        for _ in range(k - 1):  # k-means++ seeding
+            d2 = torch.cdist(z, z[idx]).min(1).values ** 2
+            idx.append(torch.multinomial(d2 + 1e-12, 1).item())
+        c = z[idx].clone()
+        for _ in range(iters):
+            a = torch.cdist(z, c).argmin(1)
+            for j in range(k):
+                if (a == j).any():
+                    c[j] = z[a == j].mean(0)
+        inertia = (torch.cdist(z, c).min(1).values ** 2).sum().item()
+        if best is None or inertia < best_inertia:
+            best, best_inertia = c, inertia
+    return best
 
 
 class DECNet(AENet):

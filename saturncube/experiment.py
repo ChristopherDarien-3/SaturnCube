@@ -218,3 +218,116 @@ def holm_correction(pvalues, alpha=0.05):
         else:
             break
     return reject
+
+
+# ------------------------------------------------------------------------------- the record ---
+def config_hash(config):
+    """A short stable hash of a JSON-able configuration: keys are sorted, so the same settings hash the same."""
+    return hashlib.sha1(json.dumps(config, sort_keys=True, default=str).encode()).hexdigest()[:12]
+
+
+def split_hash(*arrays):
+    """A short hash of dataset arrays or index lists, to record which split a result came from."""
+    h = hashlib.sha1()
+    for a in arrays:
+        h.update(np.ascontiguousarray(np.asarray(a)).tobytes())
+    return h.hexdigest()[:12]
+
+
+def manifest(config=None, seeds=None, dataset=None, metrics=None, extra=None):
+    """A reproducibility record for one experiment run: versions, platform, config and split hashes, seeds.
+
+    Write it next to the results (``json.dump``) so a run can be explained later: which code, which data, which
+    settings. ``dataset`` and ``extra`` are free-form records (for example {"name": ..., "split_hash": ...}).
+    """
+    import platform
+
+    import torch
+
+    from . import __version__
+    record = {"saturncube": __version__, "python": platform.python_version(), "platform": platform.platform(),
+              "torch": torch.__version__, "numpy": np.__version__,
+              "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
+              "config": config, "config_hash": None if config is None else config_hash(config),
+              "seeds": None if seeds is None else list(seeds),
+              "dataset": dataset,
+              "metrics": None if metrics is None else list(metrics)}
+    if extra:
+        record.update(extra)
+    return record
+
+
+class ExperimentResult:
+    """The rows of one declared experiment (one per factor combination and seed), its table and its manifest."""
+
+    def __init__(self, name, rows, factors, metrics, manifest):
+        self.name, self.rows, self.factors = name, rows, list(factors)
+        self.metrics = list(metrics) if metrics else sorted(
+            {k for row in rows for k, v in row.items() if k not in self.factors and k != "seed" and isinstance(v, (int, float))})
+        self.manifest = manifest
+
+    def summary(self):
+        """{(factor values...): {metric: (mean, std, n)}} - the metric across seeds for each design."""
+        out = {}
+        for row in self.rows:
+            key = tuple(row[f] for f in self.factors)
+            slot = out.setdefault(key, {m: [] for m in self.metrics})
+            for m in self.metrics:
+                if isinstance(row.get(m), (int, float)):
+                    slot[m].append(row[m])
+        return {k: {m: (float(np.mean(v)), float(np.std(v)), len(v)) for m, v in vals.items()} for k, vals in out.items()}
+
+    def table(self):
+        """A text table: one line per design, mean ± std over seeds for every metric."""
+        lines = ["Experiment %r: %d runs" % (self.name, len(self.rows))]
+        for key, values in sorted(self.summary().items()):
+            label = ", ".join("%s=%s" % (f, v) for f, v in zip(self.factors, key)) or "all"
+            cells = ", ".join("%s %.4g ± %.2g (n=%d)" % (m, mean, std, n) for m, (mean, std, n) in values.items() if n)
+            lines.append("%-32s %s" % (label, cells))
+        return "\n".join(lines)
+
+    def to_dict(self):
+        return {"name": self.name, "factors": self.factors, "metrics": self.metrics, "rows": self.rows,
+                "manifest": self.manifest}
+
+    def __repr__(self):
+        return "ExperimentResult(%r, %d runs, metrics=%s)" % (self.name, len(self.rows), self.metrics)
+
+
+class Experiment:
+    """A declared experiment: a run function, the factors to compare and the seeds to repeat.
+
+        exp = sc.Experiment("jepa-vs-yolo", run=my_run, factors={"encoder": ["cnn", "mamba"]},
+                            seeds=[0, 1], metrics=["map", "latency"])
+        result = exp.run()               # every factor combination × every seed
+        print(result.table()); json.dump(result.to_dict(), open("results.json", "w"))
+
+    ``run`` receives each factor as a keyword plus ``seed``, and returns a dict of metrics. ``on_error``
+    decides what a failing run does: "raise" (default) or "record", which keeps the error in its row.
+    """
+
+    def __init__(self, name, run, factors=None, seeds=(0,), metrics=None, config=None, on_error="raise"):
+        if on_error not in ("raise", "record"):
+            raise ValueError("on_error must be 'raise' or 'record', got %r" % (on_error,))
+        self.name, self.run_fn, self.factors = name, run, {k: list(v) for k, v in (factors or {}).items()}
+        self.seeds, self.metrics, self.config, self.on_error = list(seeds), metrics, config, on_error
+
+    def designs(self):
+        """Every combination of the factor levels ({factor: level}), from experiment.full_factorial."""
+        return full_factorial(self.factors)
+
+    def run(self):
+        """Run every design with every seed and collect the metrics into an ExperimentResult."""
+        rows = []
+        for design in self.designs():
+            for seed in self.seeds:
+                try:
+                    row = dict(self.run_fn(**design, seed=seed) or {})
+                except Exception as e:
+                    if self.on_error == "raise":
+                        raise
+                    row = {"error": "%s: %s" % (type(e).__name__, e)}
+                rows.append({**design, "seed": seed, **row})
+        record = manifest(config=dict({"name": self.name, "factors": self.factors, "seeds": self.seeds, **(self.config or {})}),
+                          seeds=self.seeds, metrics=self.metrics)
+        return ExperimentResult(self.name, rows, self.factors, self.metrics, record)

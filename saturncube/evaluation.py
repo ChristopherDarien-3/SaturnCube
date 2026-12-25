@@ -328,6 +328,18 @@ def _fit(model, Xtr, ytr, Xva, yva, epochs):
 
 
 # ------------------------------------------------------------------------------------ result ---
+def _latency_ms(model, X, calls=20):
+    """Median wall time of predicting a single row, in milliseconds, after one untimed call."""
+    model.predict(X[:1])
+    times = []
+    for i in range(calls):
+        row = X[i % len(X):i % len(X) + 1]
+        start = time_.perf_counter()
+        model.predict(row)  # returns NumPy, so GPU work has finished when it comes back
+        times.append(time_.perf_counter() - start)
+    return 1000.0 * float(np.median(times))
+
+
 def _std(a):
     a = np.asarray(a, dtype=float)
     a = a[np.isfinite(a)]
@@ -355,7 +367,8 @@ class BenchmarkResult:
     splits, a fold for walk-forward (the seeds inside a fold are averaged first). The table's mean ± std is over units.
 
     Attributes: task, metric, seeds, scores {label: {metric: array per run, NaN where a run failed or the model has no
-    predict_proba}}, fit_seconds {label: array}, errors {label: [(seed, message)]}, baselines (labels), splits
+    predict_proba}}, fit_seconds {label: array}, latency_ms {label: array} (median time to
+    predict one row), n_params {label: array} (torch parameters; NaN where a model reports none), errors {label: [(seed, message)]}, baselines (labels), splits
     {seed (or fold index for walk-forward): {"train", "val", "test"} row indices}, grouped (bool), notes (list of str),
     run_units, walk (walk-forward settings or None), predictions {label: [{"y", "proba", "classes"} per run]}.
     Methods: to_rows(), to_dataframe(), fold_table() (walk-forward), reliability(label).
@@ -372,6 +385,7 @@ class BenchmarkResult:
         self.run_units = np.arange(n_runs) if run_units is None else np.asarray(run_units)
         self.walk = walk
         self.predictions = predictions or {}
+        self.latency_ms, self.n_params = {}, {}  # {label: array per run}; filled for tabular benchmarks
 
     @property
     def n_runs(self):
@@ -418,6 +432,9 @@ class BenchmarkResult:
             for m in self.scores[label]:
                 uv = self._unit_values(label, m)
                 row[m + "_mean"], row[m + "_std"] = _mean(uv), _std(uv)
+            for key, per_run in (("latency_ms", self.latency_ms), ("n_params", self.n_params)):
+                if label in per_run:
+                    row[key] = _mean(per_run[label])
             row["delta_mean"] = row["delta_std"] = float("nan")
             if ref is not None and label != ref and label not in self.baselines:
                 d = self._delta(label, ref)
@@ -473,7 +490,7 @@ class BenchmarkResult:
         extra = ["log_loss"] if (self.task == "classification" and m1 != "log_loss" and m2 != "log_loss"
                                  and any(np.isfinite(r["log_loss_mean"]) for r in rows)) else []
         show_delta = ref is not None
-        head = ["model", m1, m2] + extra + (["vs best baseline"] if show_delta else []) + ["fit s", "ok"]
+        head = ["model", m1, m2] + extra + (["vs best baseline"] if show_delta else []) + ["fit s"] + (["ms/row", "params"] if self.latency_ms else []) + ["ok"]
         body, any_noise = [], False
         for r in rows:
             name = r["model"] + (" (baseline)" if r["baseline"] else "")
@@ -490,7 +507,11 @@ class BenchmarkResult:
                 else:
                     cells.append("-")
             cells += ["%.2f" % r["fit_seconds"] if np.isfinite(r["fit_seconds"]) else "-",
-                      "%d/%d" % (r["n_ok"], r["n_runs"])]
+                      ]
+            if self.latency_ms:
+                cells += ["%.3g" % r["latency_ms"] if np.isfinite(r["latency_ms"]) else "-",
+                          "{:,.0f}".format(r["n_params"]) if np.isfinite(r["n_params"]) else "-"]
+            cells.append("%d/%d" % (r["n_ok"], r["n_runs"]))
             body.append(cells)
         widths = [max(len(c[i]) for c in [head] + body) for i in range(len(head))]
         line = lambda cells: "  ".join(c.ljust(w) if i == 0 else c.rjust(w)
@@ -527,6 +548,8 @@ class BenchmarkResult:
             foot.append("~ = difference within noise (|mean| <= std of the paired difference)")
         if self.task == "classification" and self.predictions:
             foot.append("result.reliability(model) gives the calibration table; log_loss, brier and ece need predict_proba")
+        if self.latency_ms:
+            foot.append("ms/row = median time to predict one row on this machine; params = torch parameters")
         foot += self.notes
         for label, errs in self.errors.items():
             if errs:
@@ -777,6 +800,8 @@ def benchmark(models, X, y=None, groups=None, seeds=5, baselines=True, *, task="
     scores = {l: {k: np.full(n_runs, np.nan) for k in keys} for l in names}
     seconds = {l: np.full(n_runs, np.nan) for l in names}
     errors = {l: [] for l in names}
+    latency = {l: np.full(n_runs, np.nan) for l in names}
+    params = {l: np.full(n_runs, np.nan) for l in names}
     predictions = {l: [] for l in names}
     for ri, (unit, _, seed, (tr, va, te)) in enumerate(jobs):
         ytr, yva, yte = y[tr], y[va], y[te]
@@ -820,6 +845,13 @@ def benchmark(models, X, y=None, groups=None, seeds=5, baselines=True, *, task="
                         predictions[label].append({"y": yte, "proba": proba.astype(np.float32), "classes": classes})
                 for k, v in got.items():
                     scores[label][k][ri] = v
+                params[label][ri] = getattr(model, "n_params", 0) or np.nan
+                try:  # timing is extra information: it must not turn a scored run into a failed one
+                    with warnings.catch_warnings():
+                        warnings.simplefilter("ignore")
+                        latency[label][ri] = _latency_ms(model, X[te])
+                except Exception:
+                    pass
             except Exception as exc:  # one broken model must not hide the others
                 msg = "%s: %s" % (type(exc).__name__, str(exc).splitlines()[0][:120] if str(exc) else "")
                 errors[label].append((seed, ("fold %d: " % unit if wf else "") + msg))
@@ -831,6 +863,7 @@ def benchmark(models, X, y=None, groups=None, seeds=5, baselines=True, *, task="
                              errors, splits, groups is not None,
                              0 if groups is None else len(np.unique(groups)), X.shape, notes, share,
                              run_units=[j[0] for j in jobs], walk=walk, predictions=predictions)
+    result.latency_ms, result.n_params = latency, params
     if show:
         print(result)
     return result

@@ -56,10 +56,13 @@ from .verify import (UnitTests, TestReport, check_property, differential_test, i
 from .codegen import GrammarGenerator, PY_GRAMMAR, TemplateFiller, TEMPLATES, BPETokenizer
 from .experiment import (ArchitectureSpec, RandomArchitectureGenerator, MODULE_KINDS, validate, ablate_module,
                          ablate_edge, execute, latin_hypercube, full_factorial, bootstrap_ci, permutation_test,
-                         holm_correction)
+                         holm_correction, config_hash, split_hash, manifest, Experiment, ExperimentResult)
 from .classical import DecisionTree, RandomForest, KMeans, NaiveBayes
 
 from .vision import CNN, CNNNet
+from .detection import (DetectionRecord, DetectionDataset, discover_detection_dataset, find_images, read_yolo_labels,
+                        read_voc_xml, read_coco_json, split_records, letterbox, letterbox_boxes, unletterbox_boxes,
+                        box_iou, nms, evaluate_detections, collate_detection, collate_images)
 from .spiking import SpikingNetwork, SelfOrganizingMap, LIFLayer
 
 from .data import (load_dataset, Dataset, Prepared, Pipeline, TabularPreprocessor, Report, auto_model, AutoResult,
@@ -71,8 +74,10 @@ from .calibration import (log_loss, brier_score, expected_calibration_error, rel
 from .ensemble import SeedEnsemble
 from .lm import evaluate_lm, pack_tokens
 from .architecture import Architecture, StackCore, available_blocks, describe_block, register_block
+from .module_graph import ModuleGraph
+from .trainer import EMA, Trainer
 
-__version__ = "0.8.8"
+__version__ = "0.9.3"
 
 
 def __getattr__(name):

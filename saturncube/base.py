@@ -241,10 +241,20 @@ def to_float_array(X):
         raise ValueError("X contains values that are not numbers (for example text categories or None). Encode them "
                          "first, e.g. saturncube.load_dataset(...).prepare(), which handles categories, missing "
                          "values and scaling.") from None
-    if not np.isfinite(X).all():
+    rows = np.atleast_1d(X)  # checked in blocks: one mask for all of X would cost a quarter of X's size
+    if not all(np.isfinite(rows[i:i + 8192]).all() for i in range(0, len(rows), 8192)):
         raise ValueError("X contains NaN or infinite values. Fill or remove them first, e.g. "
                          "saturncube.load_dataset(...).prepare() imputes missing values.")
     return X
+
+
+def _std_in_chunks(X, mean, rows=8192):
+    """Per-feature standard deviation without the X-sized temporary array that X.std() allocates."""
+    Z = X.reshape(-1, X.shape[-1])
+    total = np.zeros(Z.shape[1], dtype=np.float64)
+    for i in range(0, len(Z), rows):
+        total += np.square(Z[i:i + rows] - mean, dtype=np.float64).sum(0)
+    return np.sqrt(total / len(Z)).astype(np.float32)
 
 
 class BaseModel:
@@ -290,6 +300,7 @@ class BaseModel:
         self.track_gradients = bool(track_gradients)   # record gradient norms for training_report(); costs a little time per step
         self._grad_hist = {"mean": [], "max": [], "clipped": [], "steps": []}   # one entry per epoch, filled while training
         self._epoch_grads, self._diverged, self._callbacks = [], None, []
+        self._transform = None
         self.class_weight_ = self._cw = None  # per-class weights actually used (set at the first fit)
         self.optimizer, self.optimizer_kwargs = optimizer, dict(optimizer_kwargs or {})
         self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
@@ -346,7 +357,8 @@ class BaseModel:
         self.input_dim, self.output_dim = d_in, d_out
         if self.normalize:
             axes = tuple(range(X.ndim - 1))  # per-feature statistics (also for 3-D sequences)
-            self._mu, self._sd = X.mean(axes), X.std(axes)
+            self._mu = X.mean(axes)
+            self._sd = _std_in_chunks(X, self._mu)
             self._sd[self._sd < 1e-8] = 1.0
         self._module = self.build(d_in, d_out).to(self.device)
         if hasattr(self._module, "init_from_data"):
@@ -382,8 +394,29 @@ class BaseModel:
 
     def _norm(self, X):
         if self.normalize and self._mu is not None:
-            X = (X - self._mu) / self._sd
+            X = X - self._mu  # one new array, then divide in place: the caller's X is never modified
+            X /= self._sd
         return torch.from_numpy(np.ascontiguousarray(X, dtype=np.float32)).to(self.device)
+
+    def _normalizes_per_batch(self):
+        """True when X can stay raw and be normalized one batch at a time. Models with their own fit, training loop or
+        normalization receive the whole normalized array, as before."""
+        cls = type(self)
+        return (self.normalize and self._mu is not None and cls.fit is BaseModel.fit and cls._fit is BaseModel._fit
+                and cls._norm is BaseModel._norm)
+
+    def _batch_normalizer(self):
+        mu = torch.as_tensor(self._mu, dtype=torch.float32, device=self.device)
+        sd = torch.as_tensor(self._sd, dtype=torch.float32, device=self.device)
+        return lambda x: (x - mu) / sd
+
+    def _forward_rows(self, X):
+        """Outputs for raw rows. The default normalization is applied 4096 rows at a time, so no normalized copy of
+        all of X is made."""
+        X = self._as_x(X)
+        if type(self)._norm is not BaseModel._norm:
+            return self._outputs(self._norm(X))
+        return torch.cat([self._outputs(self._norm(X[i:i + 4096])) for i in range(0, max(len(X), 1), 4096)])
 
     def _encode(self, y):
         y = np.asarray(y)
@@ -409,11 +442,17 @@ class BaseModel:
             raise ValueError("fit() needs at least one training row, but X is empty (shape %s)" % (tuple(X.shape),))
         if self._module is None:
             self._init(X, y)
-        Xt, yt = self._norm(X), self._encode(y)
+        transform = None
+        if self._normalizes_per_batch():  # shares X's memory unless it is read-only or not contiguous
+            Xt, transform = torch.from_numpy(np.require(X, np.float32, ["C", "W"])).to(self.device), self._batch_normalizer()
+        else:
+            Xt = self._norm(X)
+        yt = self._encode(y)
         val = None
         if val_data is not None:
             val = (self._norm(self._as_x(val_data[0])), self._encode(val_data[1]))
         self._callbacks = list(callbacks or [])
+        self._transform = transform
         for cb in self._callbacks:
             cb.on_train_begin(self)
         try:
@@ -421,7 +460,7 @@ class BaseModel:
         finally:
             for cb in self._callbacks:
                 cb.on_train_end(self)
-            self._callbacks = []
+            self._callbacks, self._transform = [], None
         return self
 
     def _epoch_end(self, epoch, logs):
@@ -564,6 +603,7 @@ class BaseModel:
 
     def _fit(self, Xt, yt, epochs, val):
         m = self._module
+        transform = self._transform  # set by fit() when Xt is still raw
         patience = self._patience()
         explicit = self.patience != "auto"  # the default 'auto' never warns; an explicit request does
         if val is None and patience is not None and self._auto_val:
@@ -571,6 +611,8 @@ class BaseModel:
                 held = self._holdout(Xt, yt, loud=explicit, min_val=0 if explicit else AUTO_MIN_VAL_ROWS)
                 if held is not None:
                     Xt, yt, val = held
+                    if transform is not None:
+                        val = (transform(val[0]), val[1])
             elif explicit:
                 warnings.warn("patience has no effect without validation data: pass val_data= or set val_split > 0",
                               stacklevel=3)
@@ -587,7 +629,8 @@ class BaseModel:
                 idx = perm[i:i + self.batch_size]
                 if len(idx) < 2 and n > 1:  # BatchNorm needs >1 sample
                     continue
-                loss = self._train_batch(m, opt, Xt[idx], yt[idx])
+                xb = Xt[idx] if transform is None else transform(Xt[idx])
+                loss = self._train_batch(m, opt, xb, yt[idx])
                 if not math.isfinite(loss):
                     self._diverged = {"epoch": ep, "step": i // self.batch_size, "loss": "NaN" if math.isnan(loss) else "infinite", "last_finite_loss": last_finite}
                     self._finish_epoch_grads()
@@ -639,11 +682,11 @@ class BaseModel:
         self._check_fitted()
         if self.task != "classification":
             raise ValueError("predict_proba is only defined for classification")
-        return F.softmax(self._outputs(self._norm(self._as_x(X))), dim=-1).cpu().numpy()
+        return F.softmax(self._forward_rows(X), dim=-1).cpu().numpy()
 
     def predict(self, X):
         self._check_fitted()
-        out = self._outputs(self._norm(self._as_x(X)))
+        out = self._forward_rows(X)
         if self.task == "classification":
             return self.classes_[out.argmax(-1).cpu().numpy()]
         out = out.cpu().numpy()
@@ -651,8 +694,7 @@ class BaseModel:
 
     def evaluate(self, X, y):
         self._check_fitted()
-        Xt, yt = self._norm(self._as_x(X)), self._encode(y)
-        out = self._outputs(Xt)
+        out, yt = self._forward_rows(X), self._encode(y)
         loss = self._loss(out, yt).item()
         if self.task == "classification":
             return {"loss": loss, "accuracy": (out.argmax(-1) == yt).float().mean().item()}
