@@ -75,3 +75,26 @@ def test_sequence_save_load(tmp_path):
     m = sc.GRU(epochs=2, seed=0).fit(Xtr, ytr)
     m.save(tmp_path / "g.pt")
     assert np.allclose(m.predict_proba(Xte), sc.GRU.load(tmp_path / "g.pt").predict_proba(Xte), atol=1e-5)
+
+
+@pytest.mark.parametrize("system, machine, rows, expected_on", [("darwin", "arm64", 1, False), ("darwin", "arm64", 4, True),
+                                                                ("linux", "x86_64", 1, True)])
+def test_onednn_is_off_only_for_single_row_lstm_inference_on_apple_silicon(monkeypatch, system, machine, rows, expected_on):
+    import platform
+    import sys
+    import torch
+    from saturncube.base import run_rnn
+
+    seen = []
+
+    class Spy(torch.nn.LSTM):
+        def forward(self, x, state=None):
+            seen.append(bool(torch.backends.mkldnn.enabled))
+            return x, state
+
+    before = bool(torch.backends.mkldnn.enabled)
+    monkeypatch.setattr(sys, "platform", system)
+    monkeypatch.setattr(platform, "machine", lambda: machine)
+    with torch.no_grad():
+        run_rnn(Spy(3, 4, batch_first=True), torch.zeros(rows, 5, 3))
+    assert seen == [expected_on and before] and bool(torch.backends.mkldnn.enabled) == before
