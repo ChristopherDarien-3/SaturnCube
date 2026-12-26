@@ -6,6 +6,8 @@ systems stay on the long-term roadmap, not as competing priorities today.
 
 ## Now
 
+- **Depth before breadth:** no new model types until the composition path is verified against references and measured.
+  [VERIFICATION.md](VERIFICATION.md) records what is covered.
 - **The VisionLab pilot** (`examples/visionlab_pilot.py`): finish it on the real dataset and compare it with the
   raw-PyTorch notebook on engineering time, infrastructure removed, bugs, ease of adding a new architecture and
   reproducibility. An abstraction that does not pay for itself is dropped.

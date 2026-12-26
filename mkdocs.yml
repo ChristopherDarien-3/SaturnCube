@@ -71,6 +71,7 @@ nav:
       - API reference: API.md
   - Project:
       - Benchmarks: BENCHMARKS.md
+      - Verification: VERIFICATION.md
       - Compatibility: COMPATIBILITY.md
       - Results and known limitations: guide/limits.md
       - Roadmap: ROADMAP.md

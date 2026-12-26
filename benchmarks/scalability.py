@@ -60,7 +60,8 @@ def worker(a):
     torch.manual_seed(0)
     start = time.perf_counter()
     if a.impl == "saturncube":
-        model = sc.MLP(epochs=a.epochs, batch_size=a.batch_size, seed=0, device="cpu")
+        model = sc.MLP(epochs=a.epochs, batch_size=a.batch_size, seed=0, device="cpu",
+                       track_gradients=not a.no_track_gradients)
         model.fit(X, y, callbacks=[Watch()])
         train = time.perf_counter() - start
         start = time.perf_counter()
@@ -102,6 +103,7 @@ def main():
     p.add_argument("--batch-size", type=int, default=256)
     p.add_argument("--epochs", type=int, default=3)
     p.add_argument("--impl", choices=["pytorch", "saturncube"], help=argparse.SUPPRESS)
+    p.add_argument("--no-track-gradients", action="store_true", help="run sc.MLP without gradient-norm tracking")
     p.add_argument("--json", help="also write the results to this file")
     a = p.parse_args()
     if a.impl:
@@ -112,6 +114,8 @@ def main():
         for impl in ("pytorch", "saturncube"):
             command = [sys.executable, os.path.abspath(__file__), "--impl", impl, "--rows", str(rows), "--features",
                        str(a.features), "--batch-size", str(a.batch_size), "--epochs", str(a.epochs)]
+            if a.no_track_gradients:
+                command.append("--no-track-gradients")
             run = subprocess.run(command, capture_output=True, text=True)
             if run.returncode:
                 sys.exit("%s with %d rows failed:\n%s" % (impl, rows, run.stderr[-3000:]))

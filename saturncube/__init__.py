@@ -77,7 +77,7 @@ from .architecture import Architecture, StackCore, available_blocks, describe_bl
 from .module_graph import ModuleGraph
 from .trainer import EMA, Trainer
 
-__version__ = "0.9.4"
+__version__ = "0.9.5"
 
 
 def __getattr__(name):

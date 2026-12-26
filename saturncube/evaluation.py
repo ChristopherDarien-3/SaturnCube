@@ -340,6 +340,21 @@ def _latency_ms(model, X, calls=20):
     return 1000.0 * float(np.median(times))
 
 
+# two-sided 95% Student t values for 1..30 degrees of freedom; beyond that the normal value is close
+_T95 = (12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201, 2.179, 2.160, 2.145, 2.131,
+        2.120, 2.110, 2.101, 2.093, 2.086, 2.080, 2.074, 2.069, 2.064, 2.060, 2.056, 2.052, 2.048, 2.045, 2.042)
+
+
+def _ci95(a):
+    """Half-width of the 95% t-interval for the mean of the finite values in `a`; NaN with fewer than two."""
+    a = np.asarray(a, dtype=float)
+    a = a[np.isfinite(a)]
+    if len(a) < 2:
+        return float("nan")
+    t = _T95[len(a) - 2] if len(a) - 1 <= len(_T95) else 1.96
+    return float(t * a.std(ddof=1) / np.sqrt(len(a)))
+
+
 def _std(a):
     a = np.asarray(a, dtype=float)
     a = a[np.isfinite(a)]
@@ -432,6 +447,7 @@ class BenchmarkResult:
             for m in self.scores[label]:
                 uv = self._unit_values(label, m)
                 row[m + "_mean"], row[m + "_std"] = _mean(uv), _std(uv)
+                row[m + "_ci95"] = _ci95(uv)
             for key, per_run in (("latency_ms", self.latency_ms), ("n_params", self.n_params)):
                 if label in per_run:
                     row[key] = _mean(per_run[label])
@@ -490,11 +506,12 @@ class BenchmarkResult:
         extra = ["log_loss"] if (self.task == "classification" and m1 != "log_loss" and m2 != "log_loss"
                                  and any(np.isfinite(r["log_loss_mean"]) for r in rows)) else []
         show_delta = ref is not None
-        head = ["model", m1, m2] + extra + (["vs best baseline"] if show_delta else []) + ["fit s"] + (["ms/row", "params"] if self.latency_ms else []) + ["ok"]
+        head = ["model", m1, "95% CI", m2] + extra + (["vs best baseline"] if show_delta else []) + ["fit s"] + (["ms/row", "params"] if self.latency_ms else []) + ["ok"]
         body, any_noise = [], False
         for r in rows:
             name = r["model"] + (" (baseline)" if r["baseline"] else "")
             cells = [name] + [_fmt(r[m + "_mean"], r[m + "_std"], m) for m in [m1, m2] + extra]
+            cells.insert(2, "± %.3g" % r[m1 + "_ci95"] if np.isfinite(r[m1 + "_ci95"]) else "-")
             if show_delta:
                 if np.isfinite(r["delta_mean"]):
                     txt = ("%+.3f" if m1 not in _LOWER_IS_BETTER else "%+.4g") % r["delta_mean"]
@@ -550,6 +567,7 @@ class BenchmarkResult:
             foot.append("result.reliability(model) gives the calibration table; log_loss, brier and ece need predict_proba")
         if self.latency_ms:
             foot.append("ms/row = median time to predict one row on this machine; params = torch parameters")
+        foot.append("95%% CI = t-interval of the %s mean over seeds or folds; it covers that variation only, not new data" % m1)
         foot += self.notes
         for label, errs in self.errors.items():
             if errs:

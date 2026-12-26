@@ -1,7 +1,7 @@
 # Install
 
 SaturnCube needs Python 3.11 or newer, `numpy` and `torch`. It is on PyPI: `pip install saturncube` installs the latest
-release. The source tree is 0.9.4, newer than that release until it is published, so you can also install straight
+release. The source tree is 0.9.5, newer than that release until it is published, so you can also install straight
 from GitHub (the commands below were run against the repository's `main` branch).
 
 ## 1. Create an environment (recommended)

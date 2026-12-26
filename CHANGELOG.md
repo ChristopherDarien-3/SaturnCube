@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.5
+- **`sc.benchmark`** shows a 95% confidence interval for the main metric (`95% CI`, and `<metric>_ci95` in `to_rows()`).
+- **Reference tests:** RMSNorm, multi-head attention, linear attention and a composed `lstm` + `gru` architecture are compared with reference PyTorch. `docs/VERIFICATION.md` lists what is and is not verified.
+- **`benchmarks/scalability.py --no-track-gradients`** measures `sc.MLP` without gradient-norm tracking.
+
 ## 0.9.4
 - **`PythonSandbox` on macOS:** every run failed to start (`Exception occurred in preexec_fn`). macOS does not allow the memory limit, so it is now skipped there, with a warning, and `strict=True` raises.
 - **macOS tests:** a memory test read bytes as kilobytes, and a random forest score threshold was lowered from 0.85 to 0.83.
