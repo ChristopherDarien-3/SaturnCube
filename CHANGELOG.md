@@ -1,6 +1,8 @@
 # Changelog
 
 ## 0.9.4
+- **`PythonSandbox` on macOS:** every run failed to start (`Exception occurred in preexec_fn`). macOS does not allow the memory limit, so it is now skipped there, with a warning, and `strict=True` raises.
+- **macOS tests:** a memory test read bytes as kilobytes, and a random forest score threshold was lowered from 0.85 to 0.83.
 - **LSTM on Apple Silicon:** `lstm` and `bilstm` could not predict a single row under PyTorch 2.16 (`RuntimeError: could not create a primitive`, pytorch/pytorch#210121). oneDNN is now switched off for that one case on macOS arm64.
 
 ## 0.9.3

@@ -95,3 +95,16 @@ def test_non_ascii_source_survives_a_narrow_default_text_encoding():
                PYTHONUTF8="0", PYTHONCOERCECLOCALE="0", LC_ALL="C", LANG="C")
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=env, timeout=120)
     assert r.returncode == 0 and "narrow ok" in r.stdout, r.stderr[-800:]
+
+
+@pytest.mark.skipif(os.name != "posix", reason="needs POSIX resource limits")
+def test_sandbox_skips_the_memory_limit_on_macos_and_says_so(monkeypatch):
+    import sys
+    monkeypatch.setattr(sys, "platform", "darwin")
+    with pytest.warns(RuntimeWarning, match="memory limit"):
+        sandbox = sc.PythonSandbox()
+    assert not sandbox.limits_enforced["memory"] and sandbox.limits_enforced["cpu_seconds"]
+    with pytest.raises(RuntimeError, match="memory limit"):
+        sc.PythonSandbox(strict=True)
+    monkeypatch.setattr("resource.RLIMIT_AS", -1)  # setting it would now fail, as it does on macOS
+    assert sandbox.run("print(6 * 7)").stdout == "42\n"

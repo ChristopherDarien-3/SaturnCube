@@ -164,14 +164,15 @@ def test_a_sequence_net_streams_to_the_same_logits_as_a_full_pass():
 # ---------------------------------------------------------------------------------- memory ---
 def test_causal_linear_attention_no_longer_materialises_a_per_position_outer_product():
     """Before 0.8.2 this used about 1,090 MB at T=2048 (batch 2, width 256, 4 heads); now about 110 MB. Measured in a fresh process."""
-    code = ("import resource, torch\n"
+    code = ("import resource, sys, torch\n"
             "from saturncube.attention import LinearAttention\n"
             "torch.manual_seed(0)\n"
+            "unit = 2**20 if sys.platform == 'darwin' else 1024  # ru_maxrss is bytes on macOS, KB on Linux\n"
             "m = LinearAttention(256, 4, causal=True)\n"
             "x = torch.randn(2, 2048, 256, requires_grad=True)\n"
-            "base = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024\n"
+            "base = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / unit\n"
             "m(x).sum().backward()\n"
-            "print(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024 - base)\n")
+            "print(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / unit - base)\n")
     if sys.platform == "win32":
         pytest.skip("no resource module")
     env = dict(os.environ, PYTHONPATH=os.pathsep.join([ROOT, os.environ.get("PYTHONPATH", "")]))
