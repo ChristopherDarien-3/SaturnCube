@@ -57,6 +57,8 @@ def test_the_package_imports_and_the_sandbox_degrades_honestly_without_posix_fea
 def test_on_a_posix_system_the_sandbox_enforces_every_limit_and_does_not_warn():
     if sc.pycode.resource is None:
         pytest.skip("no resource module on this platform")
+    if sys.platform == "darwin":
+        pytest.skip("macOS cannot set the memory limit; tested separately below")
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         sandbox = sc.PythonSandbox()
