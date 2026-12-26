@@ -38,7 +38,7 @@ footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px
 <header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
 <main>
 <h1>saturncube/pycode.py</h1>
-<p class="meta">227 lines · 3 classes · 6 functions · 4 methods</p>
+<p class="meta">235 lines · 3 classes · 6 functions · 4 methods</p>
 <div class="card doc"><pre>Python program tools used by synthesis and verification.
 
 * check_python / run_py: a restricted, step-limited evaluator for small generated Python functions,
@@ -117,11 +117,11 @@ flowchart TB
 <p><span class="chip">line 139</span></p>
 <p>Run Python source in a fresh interpreter (isolated mode, minimal environment, temporary directory)
 with CPU, memory, output-size and wall-clock limits; the whole process tree is killed on timeout.</p>
-<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(timeout, cpu_seconds, memory_mb, strict)</code></td><td class="num">147</td><td></td></tr><tr><td><code>_limits()</code></td><td class="num">158</td><td></td></tr><tr><td><code>run(source, stdin)</code></td><td class="num">169</td><td></td></tr><tr><td><code>call_cases(source, function, cases)</code></td><td class="num">196</td><td>Call `function` on each argument tuple, one result line per case (so a hang or crash only
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(timeout, cpu_seconds, memory_mb, strict)</code></td><td class="num">147</td><td></td></tr><tr><td><code>_limits()</code></td><td class="num">165</td><td></td></tr><tr><td><code>run(source, stdin)</code></td><td class="num">177</td><td></td></tr><tr><td><code>call_cases(source, function, cases)</code></td><td class="num">204</td><td>Call `function` on each argument tuple, one result line per case (so a hang or crash only
 loses the cases after it). Returns a list of (&#x27;ok&#x27;, value) / (&#x27;error&#x27;, message) / (&#x27;missing&#x27;, None).</td></tr></table>
 <h2>Functions</h2>
 <table><tr><th>Function</th><th>Line</th><th>What it does</th></tr><tr><td><code>_safe_range(*a)</code></td><td class="num">46</td><td></td></tr><tr><td><code>_safe_sum(it)</code></td><td class="num">53</td><td></td></tr><tr><td><code>check_python(source)</code></td><td class="num">64</td><td>Parse Python source and reject anything outside a small, side-effect-free subset (no imports,
-attributes, comprehensions, classes, lambdas, exponentiation, dunder names ...). Returns the AST.</td></tr><tr><td><code>run_py(source, function, *args, max_steps)</code></td><td class="num">84</td><td>Run `function(*args)` from `source` in the restricted evaluator with a step budget.</td></tr><tr><td><code>_kill_process_tree(proc)</code></td><td class="num">124</td><td>Kill a process and its children: the process group on POSIX, `taskkill /T` on Windows, else just the process.</td></tr><tr><td><code>python_facts(source)</code></td><td class="num">214</td><td>Datalog facts from Python source: func(f), param(f, x), call(f, g), assigns(f, x), reads(f, x).</td></tr></table>
+attributes, comprehensions, classes, lambdas, exponentiation, dunder names ...). Returns the AST.</td></tr><tr><td><code>run_py(source, function, *args, max_steps)</code></td><td class="num">84</td><td>Run `function(*args)` from `source` in the restricted evaluator with a step budget.</td></tr><tr><td><code>_kill_process_tree(proc)</code></td><td class="num">124</td><td>Kill a process and its children: the process group on POSIX, `taskkill /T` on Windows, else just the process.</td></tr><tr><td><code>python_facts(source)</code></td><td class="num">222</td><td>Datalog facts from Python source: func(f), param(f, x), call(f, g), assigns(f, x), reads(f, x).</td></tr></table>
 </main>
 <footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
 <script type="module">

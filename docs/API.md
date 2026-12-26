@@ -709,7 +709,7 @@ Run Python source in a fresh interpreter (isolated mode, minimal environment, te
 with CPU, memory, output-size and wall-clock limits; the whole process tree is killed on timeout.
 
 The CPU, memory and file-size limits are applied with the POSIX `resource` module. Where it does not exist (Windows)
-only the wall-clock timeout is enforced: a RuntimeWarning says so when the sandbox is created, `limits_enforced`
+only the wall-clock timeout is enforced; on macOS the memory limit cannot be set. A RuntimeWarning says so when the sandbox is created, `limits_enforced`
 reports which limits are active, and `strict=True` raises instead of running with fewer limits.
 
 ### `QLearning(alpha=0.1, gamma=0.99, epsilon=0.3, epsilon_decay=0.995, epsilon_min=0.02, seed=None)`
