@@ -81,7 +81,7 @@ affects printed output, re-run fill_outputs; after a change that affects pages, 
 **Versions and releases.** `__version__` lives in `saturncube/__init__.py` and must agree with the newest
 numbered `CHANGELOG.md` heading, `CITATION.cff` and the README status line (`Status: v0.8`). Sentinel's static
 checks verify that. Do not bump it without a number from the user. PyPI is immutable per version.
-The tree is 0.9.3; PyPI's latest release is 0.8.8.
+The tree is 0.9.4; PyPI's latest release is 0.8.8.
 
 **Sentinel** is a separate stdlib-only package in the repo. It never imports the library in its own process:
 tests run in a subprocess and simulations in worker processes. Its verdicts are VERIFIED (all three stages

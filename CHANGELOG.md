@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.4
+- **LSTM on Apple Silicon:** `lstm` and `bilstm` could not predict a single row under PyTorch 2.16 (`RuntimeError: could not create a primitive`, pytorch/pytorch#210121). oneDNN is now switched off for that one case on macOS arm64.
+
 ## 0.9.3
 - **`sc.benchmark`** reports single-row prediction time (`ms/row`) and parameter count (`params`) for tabular data.
 - **README:** a section on comparing accuracy, speed and size, and one on larger datasets.

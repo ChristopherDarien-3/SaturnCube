@@ -5,7 +5,7 @@ abstract: >-
   A PyTorch-native framework for experimenting with neural-network architectures through one consistent
   fit/predict/evaluate interface, with fair benchmarking, composable architectures and external verification.
 type: software
-version: 0.9.3
+version: 0.9.4
 repository-code: "https://github.com/ChristopherDarien-3/SaturnCube"
 url: "https://github.com/ChristopherDarien-3/SaturnCube"
 authors:
