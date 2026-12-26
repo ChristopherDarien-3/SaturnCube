@@ -16,7 +16,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from . import layers as L
-from .base import BaseModel, register
+from .base import BaseModel, register, run_rnn
 from .optim import make_optimizer
 
 
@@ -569,7 +569,7 @@ class PointerNet(nn.Module):
 
     def forward(self, x, tgt=None):
         B, T, _ = x.shape
-        e, (h, c) = self.enc(x)
+        e, (h, c) = run_rnn(self.enc, x)
         h, c = h[0], c[0]
         inp, visited, logits, picks = self.start.expand(B, -1), torch.zeros(B, T, dtype=torch.bool, device=x.device), [], []
         for t in range(T):

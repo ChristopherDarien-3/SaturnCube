@@ -14,7 +14,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from .base import BaseModel, register, to_float_array
+from .base import BaseModel, register, run_rnn, to_float_array
 
 
 class SequenceModel(BaseModel):
@@ -228,7 +228,7 @@ class RNNCore(Core):
         self.hidden, self.bi, self.out_dim = hidden, bidirectional, hidden * (2 if bidirectional else 1)
 
     def forward(self, h, state=None, return_state=False):
-        y, state = self.rnn(h, state)
+        y, state = run_rnn(self.rnn, h, state)
         return (y, state) if return_state else y
 
     def pool(self, y, mode):

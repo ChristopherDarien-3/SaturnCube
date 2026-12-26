@@ -6,6 +6,8 @@ import warnings
 
 import math
 
+import platform
+import sys
 import numpy as np
 import torch
 import torch.nn as nn
@@ -255,6 +257,17 @@ def _std_in_chunks(X, mean, rows=8192):
     for i in range(0, len(Z), rows):
         total += np.square(Z[i:i + rows] - mean, dtype=np.float64).sum(0)
     return np.sqrt(total / len(Z)).astype(np.float32)
+
+
+def run_rnn(rnn, x, state=None):
+    """rnn(x, state), with a workaround for https://github.com/pytorch/pytorch/issues/210121: on Apple Silicon a CPU
+    nn.LSTM with batch size 1 and gradients off raises "could not create a primitive" unless oneDNN is disabled."""
+    one_row = x.dim() == 2 or x.shape[0 if rnn.batch_first else 1] == 1
+    if (isinstance(rnn, nn.LSTM) and one_row and x.device.type == "cpu" and not torch.is_grad_enabled()
+            and sys.platform == "darwin" and platform.machine() == "arm64"):
+        with torch.backends.mkldnn.flags(enabled=False):
+            return rnn(x, state)
+    return rnn(x, state)
 
 
 class BaseModel:
