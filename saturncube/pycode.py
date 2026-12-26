@@ -141,13 +141,20 @@ class PythonSandbox:
     with CPU, memory, output-size and wall-clock limits; the whole process tree is killed on timeout.
 
     The CPU, memory and file-size limits are applied with the POSIX `resource` module. Where it does not exist (Windows)
-    only the wall-clock timeout is enforced: a RuntimeWarning says so when the sandbox is created, `limits_enforced`
+    only the wall-clock timeout is enforced; on macOS the memory limit cannot be set. A RuntimeWarning says so when the sandbox is created, `limits_enforced`
     reports which limits are active, and `strict=True` raises instead of running with fewer limits."""
 
     def __init__(self, timeout=3.0, cpu_seconds=3, memory_mb=512, strict=False):
         self.timeout, self.cpu, self.mem = timeout, cpu_seconds, memory_mb
         posix = resource is not None
-        self.limits_enforced = {"wall_clock": True, "cpu_seconds": posix, "memory": posix, "output_size": posix}
+        memory = posix and sys.platform != "darwin"  # macOS refuses RLIMIT_AS, which made every run fail to start
+        self.limits_enforced = {"wall_clock": True, "cpu_seconds": posix, "memory": memory, "output_size": posix}
+        if posix and not memory:
+            message = ("PythonSandbox cannot enforce the memory limit on macOS; the other limits are enforced. "
+                       "Run untrusted code in a container or virtual machine.")
+            if strict:
+                raise RuntimeError(message)
+            warnings.warn(message, RuntimeWarning, stacklevel=2)
         if not posix:
             message = ("PythonSandbox cannot enforce the CPU, memory and file-size limits on this platform (no `resource` module); "
                        "only the wall-clock timeout is enforced. Run untrusted code in a container or virtual machine.")
@@ -161,7 +168,8 @@ class PythonSandbox:
 
         def apply():
             resource.setrlimit(resource.RLIMIT_CPU, (self.cpu, self.cpu))
-            resource.setrlimit(resource.RLIMIT_AS, (self.mem << 20, self.mem << 20))
+            if self.limits_enforced["memory"]:
+                resource.setrlimit(resource.RLIMIT_AS, (self.mem << 20, self.mem << 20))
             resource.setrlimit(resource.RLIMIT_FSIZE, (1 << 20, 1 << 20))
             resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
         return apply
