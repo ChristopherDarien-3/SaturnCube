@@ -43,7 +43,7 @@ class SequenceModel(BaseModel):
             return torch.as_tensor(X).long().to(self.device)
         return super()._norm(X)
 
-    def fit(self, X, y=None, epochs=None, val_data=None):
+    def fit(self, X, y=None, epochs=None, val_data=None, callbacks=None):
         X = self._as_x(X)
         if y is None:  # next-token prediction
             if not self.vocab_size:
@@ -52,7 +52,7 @@ class SequenceModel(BaseModel):
             self.readout, self.task = "all", "classification"
             if self._declared_classes is None:
                 self._declared_classes = np.arange(self.vocab_size)
-        return super().fit(X, y, epochs=epochs, val_data=val_data)
+        return super().fit(X, y, epochs=epochs, val_data=val_data, callbacks=callbacks)
 
     def evaluate(self, X, y=None):
         X = self._as_x(X)
@@ -544,10 +544,10 @@ class CNN1D(_CoreModel):
     def make_core(self):
         return ConvCore(self.hidden, self.kernel_size, [1] * self.n_layers, causal=False, n_convs=1, dropout=self.dropout)
 
-    def fit(self, X, y=None, epochs=None, val_data=None):
+    def fit(self, X, y=None, epochs=None, val_data=None, callbacks=None):
         if y is None:
             raise ValueError("cnn1d sees the whole window, so next-token prediction would leak the answer; use tcn")
-        return super().fit(X, y, epochs=epochs, val_data=val_data)
+        return super().fit(X, y, epochs=epochs, val_data=val_data, callbacks=callbacks)
 
     def generate(self, prompt, n_new=10, **options):
         raise ValueError("cnn1d cannot generate continuations (it is not causal); use tcn")

@@ -48,6 +48,7 @@ nav:
       - 6. Training diagnostics: tutorials/06-training-diagnostics.md
       - 7. A model of your own: tutorials/07-custom-model.md
       - 8. A complete experiment on a real dataset: tutorials/08-real-dataset-experiment.md
+      - "9. VisionLab: PPE detection with few labels": tutorials/09-visionlab-ppe.md
   - Guides:
       - Usage: guide/usage.md
       - Your own data: guide/data.md

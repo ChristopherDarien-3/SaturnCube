@@ -13,6 +13,15 @@ reproduces a paper.
 | `LinearAttention`, full and causal | the direct quadratic formula | streaming state |
 | `Architecture(["lstm", "gru"])` | the same network written by hand | other blocks, adapters, training |
 
+## Composed architectures (`tests/test_composition_parity.py`)
+
+| Check | Covers |
+|---|---|
+| Outputs and gradients equal the stack written out block by block | every name in `sc.available_blocks()`, stacked with one custom block |
+| `fit()` takes the same Adam steps as a hand-written loop | `rnn`, `lstm` and `gru` with a custom block; one batch, no validation split, CPU |
+
+The first check tests how blocks are wired together, not whether each block is implemented correctly.
+
 ## Not verified against a reference
 
 Everything else. Other tests check that models run, save, load and learn small synthetic tasks, which is weaker evidence.

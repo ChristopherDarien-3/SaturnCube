@@ -308,4 +308,5 @@ def evaluate_detections(gt, pred, iou_thr=0.5):
     mrec, mpre = np.concatenate([[0.0], recall, [1.0]]), np.concatenate([[0.0], precision, [0.0]])
     mpre = np.maximum.accumulate(mpre[::-1])[::-1]           # precision envelope: all-point interpolation
     return {"map": float(np.sum((mrec[1:] - mrec[:-1]) * mpre[1:])),
-            "precision": float(precision[-1]), "recall": float(recall[-1])}
+            "precision": float(precision[-1]) if len(precision) else 0.0,
+            "recall": float(recall[-1]) if len(recall) else 0.0}

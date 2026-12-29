@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.6
+- **Composition parity tests:** outputs and gradients for every block, and `fit()` training steps for `rnn`, `lstm` and `gru`, match hand-written PyTorch.
+- **`fit(callbacks=...)`** now works for sequence models and `sc.Architecture`; it raised `TypeError`.
+- **`evaluate_detections`** no longer crashes when there are no predicted boxes.
+- **VisionLab PPE experiment:** `examples/visionlab_ppe.py` and tutorial 9 (YOLOv8n against DINOv2-Small). Not yet run. `--save-images` saves labelled and predicted boxes for each run.
+
 ## 0.9.5
 - **`sc.benchmark`** shows a 95% confidence interval for the main metric (`95% CI`, and `<metric>_ci95` in `to_rows()`).
 - **Reference tests:** RMSNorm, multi-head attention, linear attention and a composed `lstm` + `gru` architecture are compared with reference PyTorch. `docs/VERIFICATION.md` lists what is and is not verified.

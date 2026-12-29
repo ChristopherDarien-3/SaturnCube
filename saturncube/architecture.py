@@ -309,10 +309,10 @@ class Architecture(_CoreModel):
                              "causal=True on attention blocks" % (what, ", ".join(bad) or "the stack",
                                                                     "is" if len(bad) == 1 else "are"))
 
-    def fit(self, X, y=None, epochs=None, val_data=None):
+    def fit(self, X, y=None, epochs=None, val_data=None, callbacks=None):
         if y is None:
             self._require_causal("next-token prediction")
-        return super().fit(X, y, epochs=epochs, val_data=val_data)
+        return super().fit(X, y, epochs=epochs, val_data=val_data, callbacks=callbacks)
 
     def generate(self, prompt, n_new=10, **options):
         self._require_causal("generate")
