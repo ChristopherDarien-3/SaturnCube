@@ -1,5 +1,9 @@
 # SaturnCube
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ChristopherDarien-3/SaturnCube/main/docs/assets/logo.png" alt="SaturnCube logo: a cube inside a ringed planet" width="440">
+</p>
+
 **Build. Experiment. Compare.**
 
 [![CI](https://github.com/ChristopherDarien-3/SaturnCube/actions/workflows/ci.yml/badge.svg)](https://github.com/ChristopherDarien-3/SaturnCube/actions/workflows/ci.yml)

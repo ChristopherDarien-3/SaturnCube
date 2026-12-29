@@ -1,5 +1,7 @@
 # SaturnCube
 
+![SaturnCube logo: a cube inside a ringed planet](assets/logo.png)
+
 **Build. Experiment. Compare.**
 
 SaturnCube is a PyTorch-native framework for experimenting with neural-network architectures through one consistent
