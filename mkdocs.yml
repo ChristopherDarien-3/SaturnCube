@@ -65,6 +65,7 @@ nav:
       - PEFT / LoRA: integrations/peft.md
       - MLflow: integrations/mlflow.md
       - OpenCV: integrations/opencv.md
+      - "Detectors: YOLO and DINO": integrations/detectors.md
   - Reference:
       - Model catalog: MODEL_CATALOG.md
       - Architecture builder: ARCHITECTURE.md

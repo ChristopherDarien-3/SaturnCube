@@ -39,7 +39,7 @@ footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px
 <main>
 <h1>Class diagrams</h1>
 <p>Inheritance only, one diagram per module. A class with a stereotype extends something outside its module (the stereotype names it). Methods are on each file's own page.</p>
-<p><a href="#architecture">architecture</a> · <a href="#attention">attention</a> · <a href="#base">base</a> · <a href="#calibration">calibration</a> · <a href="#classical">classical</a> · <a href="#codegen">codegen</a> · <a href="#cognition">cognition</a> · <a href="#data">data</a> · <a href="#deeprl">deeprl</a> · <a href="#detection">detection</a> · <a href="#ensemble">ensemble</a> · <a href="#evaluation">evaluation</a> · <a href="#experiment">experiment</a> · <a href="#graph">graph</a> · <a href="#integrations_huggingface">integrations.huggingface</a> · <a href="#integrations_mlflow">integrations.mlflow</a> · <a href="#integrations_opencv">integrations.opencv</a> · <a href="#layers">layers</a> · <a href="#memory">memory</a> · <a href="#meta">meta</a> · <a href="#metric">metric</a> · <a href="#module_graph">module_graph</a> · <a href="#optim">optim</a> · <a href="#pycode">pycode</a> · <a href="#retrieval">retrieval</a> · <a href="#rl">rl</a> · <a href="#rules">rules</a> · <a href="#search">search</a> · <a href="#sequence">sequence</a> · <a href="#spiking">spiking</a> · <a href="#strategies">strategies</a> · <a href="#symbolic">symbolic</a> · <a href="#text">text</a> · <a href="#trainer">trainer</a> · <a href="#unsupervised">unsupervised</a> · <a href="#vector">vector</a> · <a href="#verify">verify</a> · <a href="#vision">vision</a></p>
+<p><a href="#architecture">architecture</a> · <a href="#attention">attention</a> · <a href="#base">base</a> · <a href="#calibration">calibration</a> · <a href="#classical">classical</a> · <a href="#codegen">codegen</a> · <a href="#cognition">cognition</a> · <a href="#data">data</a> · <a href="#deeprl">deeprl</a> · <a href="#detection">detection</a> · <a href="#ensemble">ensemble</a> · <a href="#evaluation">evaluation</a> · <a href="#experiment">experiment</a> · <a href="#graph">graph</a> · <a href="#integrations_detectors">integrations.detectors</a> · <a href="#integrations_huggingface">integrations.huggingface</a> · <a href="#integrations_mlflow">integrations.mlflow</a> · <a href="#integrations_opencv">integrations.opencv</a> · <a href="#layers">layers</a> · <a href="#memory">memory</a> · <a href="#meta">meta</a> · <a href="#metric">metric</a> · <a href="#module_graph">module_graph</a> · <a href="#optim">optim</a> · <a href="#pycode">pycode</a> · <a href="#retrieval">retrieval</a> · <a href="#rl">rl</a> · <a href="#rules">rules</a> · <a href="#search">search</a> · <a href="#sequence">sequence</a> · <a href="#spiking">spiking</a> · <a href="#strategies">strategies</a> · <a href="#symbolic">symbolic</a> · <a href="#text">text</a> · <a href="#trainer">trainer</a> · <a href="#unsupervised">unsupervised</a> · <a href="#vector">vector</a> · <a href="#verify">verify</a> · <a href="#vision">vision</a></p>
 <h2 id="architecture">architecture</h2>
 <div class="diagram"><pre class="mermaid">
 classDiagram
@@ -335,6 +335,20 @@ classDiagram
 </pre></div>
 
 <p class="meta">Bases outside this file: <span class="chip">BaseModel</span> <span class="chip">nn.Module</span></p>
+<h2 id="integrations_detectors">integrations.detectors</h2>
+<div class="diagram"><pre class="mermaid">
+classDiagram
+  direction TB
+  class _Preset
+  class YOLO
+  class _Head
+  class DINO
+  _Preset &lt;|-- YOLO
+  _Head : &lt;&lt;nn.Module&gt;&gt;
+  _Preset &lt;|-- DINO
+</pre></div>
+
+<p class="meta">Bases outside this file: <span class="chip">nn.Module</span></p>
 <h2 id="integrations_huggingface">integrations.huggingface</h2>
 <div class="diagram"><pre class="mermaid">
 classDiagram

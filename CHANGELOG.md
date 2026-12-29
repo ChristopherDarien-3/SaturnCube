@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.7
+- **`sc.detectors`:** preset object detectors for any class list. `DINO` (DINOv2 backbone with a small head) and `YOLO` (YOLOv8n through Ultralytics, installed separately, AGPL-3.0).
+
 ## 0.9.6
 - **Logo:** added to the README and the documentation site.
 - **Docs navigation:** tutorials are split into "Learn SaturnCube" and "Research experiments", with a learning paths page.

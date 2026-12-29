@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/integrations/detectors.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/integrations/detectors.py</h1>
+<p class="meta">270 lines · 4 classes · 4 functions · 14 methods</p>
+<div class="card doc"><pre>Preset object detectors: YOLOv8n through Ultralytics, and a DINOv2 backbone with a small centre-point head.
+
+    import saturncube as sc
+    train = sc.detectors.read_yolo_folder(&quot;data/images/train&quot;, &quot;data/labels/train&quot;)
+    model = sc.detectors.DINO([&quot;person&quot;, &quot;helmet&quot;])        # or sc.detectors.YOLO([...])
+    model.fit(train, epochs=50)
+    boxes = model.predict(&quot;photo.jpg&quot;)                     # rows: x1, y1, x2, y2 (0..1), score, class index
+    print(model.evaluate(train)[&quot;map50&quot;])
+
+Records are (image path, boxes as an (N, 4) array of normalized x1, y1, x2, y2, class indices (N,)). Images need
+``saturncube[opencv]``. ``YOLO`` also needs ``pip install ultralytics``, which is licensed AGPL-3.0: check that this
+suits your project. ``DINO`` downloads DINOv2 code and weights through ``torch.hub`` the first time.</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.integrations.detectors&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    I_saturncube_detection[&quot;detection&quot;]:::imported
+    I_saturncube_integrations[&quot;integrations&quot;]:::imported
+    I_saturncube_integrations_opencv[&quot;integrations.opencv&quot;]:::imported
+    I_saturncube_trainer[&quot;trainer&quot;]:::imported
+    X_json[&quot;json&quot;]:::ext
+    X_math[&quot;math&quot;]:::ext
+    X_numpy[&quot;numpy&quot;]:::ext
+    X_os[&quot;os&quot;]:::ext
+    X_torch[&quot;torch&quot;]:::ext
+  end
+  M ==&gt; I_saturncube_detection
+  M ==&gt; I_saturncube_integrations
+  M ==&gt; I_saturncube_integrations_opencv
+  M ==&gt; I_saturncube_trainer
+  M -.-&gt; X_json
+  M -.-&gt; X_math
+  M -.-&gt; X_numpy
+  M -.-&gt; X_os
+  M -.-&gt; X_torch
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    C__Preset[&quot;_Preset&lt;br/&gt;3 methods&quot;]:::cls
+    C_YOLO[&quot;YOLO&lt;br/&gt;3 methods&quot;]:::cls
+    C__Head[&quot;_Head&lt;br/&gt;2 methods&quot;]:::cls
+    C_DINO[&quot;DINO&lt;br/&gt;6 methods&quot;]:::cls
+    F_read_yolo_folder[&quot;read_yolo_folder()&quot;]:::fn
+    F__targets[&quot;_targets()&quot;]:::fn
+    F__loss[&quot;_loss()&quot;]:::fn
+    F__decode[&quot;_decode()&quot;]:::fn
+  end
+  C__Preset --&gt;|extends| C_YOLO
+  C__Head --&gt;|extends| E_nn_Module
+  C__Preset --&gt;|extends| C_DINO
+  E_nn_Module[&quot;nn.Module&quot;]:::ext
+  C_DINO -.-&gt;|&quot;uses&quot;| C__Head
+  C_DINO -.-&gt;|&quot;uses&quot;| F__decode
+  C_DINO -.-&gt;|&quot;uses&quot;| F__loss
+  C_DINO -.-&gt;|&quot;uses&quot;| F__targets
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td>json</td><td>-</td></tr><tr><td>math</td><td>-</td></tr><tr><td>numpy</td><td>-</td></tr><tr><td>os</td><td>-</td></tr><tr><td><a href="../modules/detection.html">saturncube.detection</a></td><td><code>evaluate_detections</code>, <code>find_images</code>, <code>letterbox</code>, <code>letterbox_boxes</code>, <code>nms</code>, <code>read_yolo_labels</code></td></tr><tr><td><a href="../modules/integrations.html">saturncube.integrations</a></td><td><code>optional_import</code></td></tr><tr><td><a href="../modules/integrations__opencv.html">saturncube.integrations.opencv</a></td><td>-</td></tr><tr><td><a href="../modules/trainer.html">saturncube.trainer</a></td><td><code>Trainer</code></td></tr><tr><td>torch</td><td>-</td></tr></table>
+
+<h2>Classes</h2>
+<h3 id="_Preset">_Preset</h3>
+<p><span class="chip">line 46</span></p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(classes, imgsz, stride, device)</code></td><td class="num">47</td><td></td></tr><tr><td><code>_check(records)</code></td><td class="num">55</td><td></td></tr><tr><td><code>evaluate(records, conf)</code></td><td class="num">62</td><td>mAP@0.5 averaged over the classes present, precision and recall of boxes scoring &gt;= conf, and AP per class.
+This is SaturnCube&#x27;s scorer, not COCO mAP.</td></tr></table>
+<h3 id="YOLO">YOLO</h3>
+<p><span class="chip">line 86</span> <span class="chip">extends _Preset</span></p>
+<p>YOLOv8n from Ultralytics. weights=&quot;yolov8n.pt&quot; starts from COCO, &quot;yolov8n.yaml&quot; from random weights, or give
+the path of a trained .pt file.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(classes, weights, imgsz, device)</code></td><td class="num">90</td><td></td></tr><tr><td><code>fit(records, epochs, batch, seed, out_dir, **options)</code></td><td class="num">101</td><td>Train on `records`. `options` go to Ultralytics&#x27; train(). No validation set is used; the last weights stay.</td></tr><tr><td><code>predict(image)</code></td><td class="num">117</td><td>image: a path or an RGB uint8 array. Returns (M, 6) rows x1, y1, x2, y2 (0..1), score, class index.</td></tr></table>
+<h3 id="_Head">_Head</h3>
+<p><span class="chip">line 129</span> <span class="chip">extends nn.Module</span></p>
+<p>Patch features upsampled twice, then per class a centre heatmap and (dx, dy, log w, log h) for each cell.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(backbone, frozen, n_classes, width)</code></td><td class="num">132</td><td></td></tr><tr><td><code>forward(x)</code></td><td class="num">142</td><td></td></tr></table>
+<h3 id="DINO">DINO</h3>
+<p><span class="chip">line 195</span> <span class="chip">extends _Preset</span></p>
+<p>A DINOv2 backbone with a small detection head. frozen=True trains only the head; frozen=False also fine-tunes
+the backbone at a lower rate. `backbone` replaces the torch.hub model with your own module: it needs `embed_dim`
+and `forward_features(x)[&quot;x_norm_patchtokens&quot;]` with 14-pixel patches.</p>
+<table><tr><th>Method</th><th>Line</th><th>What it does</th></tr><tr><td><code>__init__(classes, frozen, model, imgsz, device, backbone)</code></td><td class="num">200</td><td></td></tr><tr><td><code>_prepare(image)</code></td><td class="num">207</td><td></td></tr><tr><td><code>fit(records, epochs, batch, seed, lr, backbone_lr)</code></td><td class="num">211</td><td>Train on `records`, mirroring images at random. Call torch.manual_seed before building the model to make
+the head&#x27;s starting weights repeatable.</td></tr><tr><td><code>predict(image)</code></td><td class="num">243</td><td>image: a path or an RGB uint8 array. Returns (M, 6) rows x1, y1, x2, y2 (0..1), score, class index.</td></tr><tr><td><code>save(path)</code></td><td class="num">256</td><td>Write the settings and the trained weights (without the backbone when it is frozen).</td></tr><tr><td><code>load(path, device, backbone)</code></td><td class="num">263</td><td></td></tr></table>
+<h2>Functions</h2>
+<table><tr><th>Function</th><th>Line</th><th>What it does</th></tr><tr><td><code>read_yolo_folder(images, labels)</code></td><td class="num">33</td><td>Records from a folder of images and a folder of YOLO .txt files with the same names.</td></tr><tr><td><code>_targets(boxes, classes, n_classes, side)</code></td><td class="num">153</td><td></td></tr><tr><td><code>_loss(output, heat, value, mask)</code></td><td class="num">168</td><td></td></tr><tr><td><code>_decode(logits, boxes, floor, top)</code></td><td class="num">176</td><td></td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

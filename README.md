@@ -13,7 +13,7 @@ SaturnCube is a PyTorch-native framework for experimenting with neural-network a
 `fit` / `predict` / `evaluate` interface. Switching architecture is a one-word change, comparing architectures is one call,
 and the underlying PyTorch module is always reachable.
 
-> **Status: v0.9, alpha, on PyPI.** `pip install saturncube` installs the latest release; this source tree is 0.9.6.
+> **Status: v0.9, alpha, on PyPI.** `pip install saturncube` installs the latest release; this source tree is 0.9.7.
 > The API may change between 0.x releases.
 
 ## Install

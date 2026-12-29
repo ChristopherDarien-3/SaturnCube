@@ -43,7 +43,8 @@ LAYERS = [
     ("Research tools", ["saturncube.pycode", "saturncube.search", "saturncube.symbolic", "saturncube.retrieval",
                         "saturncube.cognition", "saturncube.verify", "saturncube.codegen", "saturncube.experiment"]),
     ("Optional integrations", ["saturncube.integrations", "saturncube.integrations.huggingface",
-                               "saturncube.integrations.mlflow", "saturncube.integrations.opencv"]),
+                               "saturncube.integrations.mlflow", "saturncube.integrations.opencv",
+                               "saturncube.integrations.detectors"]),
 ]
 
 
