@@ -56,7 +56,7 @@ SaturnCube's own experiments showed no gain (for example, stacking blocks), the 
 
 ## Documentation map
 
-- **Start:** [Install](INSTALL.md) · [Tutorials](tutorials/01-first-network.md) · [Troubleshooting](TROUBLESHOOTING.md)
+- **Start:** [Install](INSTALL.md) · [Learning paths](learning-paths.md) · [Troubleshooting](TROUBLESHOOTING.md)
 - **Guides:** [Usage](guide/usage.md) · [Data](guide/data.md) · [Benchmarking, calibration and validation](guide/benchmarking.md) ·
   [Text](guide/text.md) · [Model families](guide/families.md)
 - **Reference:** [Model catalog](MODEL_CATALOG.md) · [API reference](API.md) · [Architecture builder](ARCHITECTURE.md) ·

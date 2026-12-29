@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.9.6
+- **Docs navigation:** tutorials are split into "Learn SaturnCube" and "Research experiments", with a learning paths page.
 - **Composition parity tests:** outputs and gradients for every block, and `fit()` training steps for `rnn`, `lstm` and `gru`, match hand-written PyTorch.
 - **`fit(callbacks=...)`** now works for sequence models and `sc.Architecture`; it raised `TypeError`.
 - **`evaluate_detections`** no longer crashes when there are no predicted boxes.
