@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saturncube/integrations/rust.py - SaturnCube code maps</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#57606a; --line:#d0d7de; --card:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --card:#161b22; --accent:#58a6ff; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; }
+header a, main a { color: var(--accent); text-decoration:none; }
+header a:hover, main a:hover { text-decoration: underline; }
+header .brand { font-weight:650; }
+main { max-width:1100px; margin:0 auto; padding:24px 24px 90px; }
+h1 { font-size:26px; margin:6px 0 2px; }
+h2 { font-size:20px; margin:34px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+h3 { font-size:16px; margin:22px 0 4px; }
+p.meta { color: var(--muted); margin:2px 0 10px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; background:var(--card); }
+.card.doc pre { white-space: pre-wrap; margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+table { border-collapse: collapse; width:100%; margin:8px 0; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color: var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+td.num { text-align:right; white-space:nowrap; color:var(--muted); }
+.diagram { border:1px solid var(--line); border-radius:8px; padding:10px; margin:14px 0; overflow-x:auto; background:var(--bg); }
+.diagram pre.mermaid { margin:0; background:transparent; white-space:pre; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 8px; margin:1px 2px; font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid .card { margin:0; }
+.grid .card h3 { margin-top:0; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:12px 24px; font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">SaturnCube code maps</a> <a href="../index.html">All files</a> <a href="../dfd.html">Data flow</a> <a href="../activity.html">Activity</a> <a href="../usecase.html">Use cases</a> <a href="../classes.html">Classes</a></header>
+<main>
+<h1>saturncube/integrations/rust.py</h1>
+<p class="meta">147 lines · 0 classes · 5 functions · 0 methods</p>
+<div class="card doc"><pre>Use your own Rust functions from Python. SaturnCube writes the PyO3 wrapper, builds with maturin and imports it.
+
+    // fast_ops.rs
+    pub fn distance(a: f64, b: f64) -&gt; f64 { (a * a + b * b).sqrt() }
+
+    import saturncube as sc
+    ops = sc.rust.load(&quot;fast_ops.rs&quot;)
+    ops.distance(3.0, 4.0)        # 5.0
+
+Every top-level ``pub fn`` is exported; PyO3 converts the argument and return types, so only types PyO3 understands work.
+Your Rust is compiled as written (Python is not translated). Needs a Rust toolchain (https://rustup.rs) and
+``pip install &quot;saturncube[rust]&quot;``. Building compiles and runs code, including dependencies&#x27; build scripts: only load
+Rust you trust.</pre></div>
+<h2>Flow</h2>
+<p class="meta">Solid arrows are inheritance, dotted arrows are calls between the definitions of this file, thick arrows are imports.</p><div class="diagram"><pre class="mermaid">
+flowchart TB
+  classDef mod fill:#1f6feb,color:#fff,stroke:#1f6feb;
+  classDef cls fill:#e8f0fb,stroke:#4a6fa5,color:#0b1f3a;
+  classDef fn fill:#fdf3d8,stroke:#b58a1f,color:#3a2c00;
+  classDef imported fill:#eef7ee,stroke:#4a8a4a,color:#0b2a0b;
+  classDef ext fill:#f4f4f5,stroke:#9ca3af,color:#4b5563,stroke-dasharray:4 3;
+  M[&quot;saturncube.integrations.rust&quot;]:::mod
+  subgraph IMP[&quot;imports&quot;]
+    direction LR
+    I_saturncube_integrations[&quot;integrations&quot;]:::imported
+    I_saturncube_integrations__commands[&quot;integrations._commands&quot;]:::imported
+    X_glob[&quot;glob&quot;]:::ext
+    X_hashlib[&quot;hashlib&quot;]:::ext
+    X_importlib[&quot;importlib&quot;]:::ext
+    X_json[&quot;json&quot;]:::ext
+    X_os[&quot;os&quot;]:::ext
+    X_re[&quot;re&quot;]:::ext
+    X_shutil[&quot;shutil&quot;]:::ext
+    X_sys[&quot;sys&quot;]:::ext
+    X_sysconfig[&quot;sysconfig&quot;]:::ext
+    X_tempfile[&quot;tempfile&quot;]:::ext
+    X_zipfile[&quot;zipfile&quot;]:::ext
+  end
+  M ==&gt; I_saturncube_integrations
+  M ==&gt; I_saturncube_integrations__commands
+  M -.-&gt; X_glob
+  M -.-&gt; X_hashlib
+  M -.-&gt; X_importlib
+  M -.-&gt; X_json
+  M -.-&gt; X_os
+  M -.-&gt; X_re
+  M -.-&gt; X_shutil
+  M -.-&gt; X_sys
+  M -.-&gt; X_sysconfig
+  M -.-&gt; X_tempfile
+  M -.-&gt; X_zipfile
+  subgraph DEF[&quot;defines&quot;]
+    direction TB
+    F__blank[&quot;_blank()&quot;]:::fn
+    F__exports[&quot;_exports()&quot;]:::fn
+    F__wrap[&quot;_wrap()&quot;]:::fn
+    F_build[&quot;build()&quot;]:::fn
+    F_load[&quot;load()&quot;]:::fn
+  end
+  F__exports -.-&gt;|&quot;uses&quot;| F__blank
+  F__wrap -.-&gt;|&quot;uses&quot;| F__blank
+  F__wrap -.-&gt;|&quot;uses&quot;| F__exports
+  F_build -.-&gt;|&quot;uses&quot;| F__wrap
+  F_load -.-&gt;|&quot;uses&quot;| F_build
+</pre></div>
+
+<h2>Imports</h2>
+<table><tr><th>Module</th><th>Names</th></tr><tr><td>glob</td><td>-</td></tr><tr><td>hashlib</td><td>-</td></tr><tr><td>importlib</td><td>-</td></tr><tr><td>json</td><td>-</td></tr><tr><td>os</td><td>-</td></tr><tr><td>re</td><td>-</td></tr><tr><td><a href="../modules/integrations.html">saturncube.integrations</a></td><td><code>optional_import</code></td></tr><tr><td><a href="../modules/integrations___commands.html">saturncube.integrations._commands</a></td><td><code>run</code></td></tr><tr><td>shutil</td><td>-</td></tr><tr><td>sys</td><td>-</td></tr><tr><td>sysconfig</td><td>-</td></tr><tr><td>tempfile</td><td>-</td></tr><tr><td>zipfile</td><td>-</td></tr></table>
+
+
+<h2>Functions</h2>
+<table><tr><th>Function</th><th>Line</th><th>What it does</th></tr><tr><td><code>_blank(source)</code></td><td class="num">39</td><td>`source` with comments and literals replaced by spaces, so positions and line breaks stay the same.</td></tr><tr><td><code>_exports(source)</code></td><td class="num">58</td><td>[(position, name)] of every top-level `pub fn` (not methods, not private functions).</td></tr><tr><td><code>_wrap(source, module)</code></td><td class="num">73</td><td>The crate&#x27;s lib.rs: your source with #[pyfunction] on each exported function, plus the module.</td></tr><tr><td><code>build(path, dependencies, pyo3, cache_dir, release)</code></td><td class="num">91</td><td>Compile a .rs file and return the path of the extension module. An unchanged file is not rebuilt.
+dependencies: extra crates, e.g. {&quot;rayon&quot;: &quot;1&quot;}.</td></tr><tr><td><code>load(path, **options)</code></td><td class="num">137</td><td>build() the .rs file and import it. Takes the same options.</td></tr></table>
+</main>
+<footer>Generated from the source by <code>scripts/make_diagrams.py</code>. Diagrams render with Mermaid from a CDN; without internet the diagram source stays readable.</footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+  flowchart: { htmlLabels: true, curve: "basis", useMaxWidth: false },
+  class: { useMaxWidth: false, hideEmptyMembersBox: true },
+  themeVariables: { fontFamily: "system-ui, sans-serif", lineColor: "#8b949e", primaryColor: "#eef3fb",
+                    primaryBorderColor: "#4a6fa5", primaryTextColor: "#0b1f3a" } });
+</script>
+</body>
+</html>

@@ -44,7 +44,10 @@ LAYERS = [
                         "saturncube.cognition", "saturncube.verify", "saturncube.codegen", "saturncube.experiment"]),
     ("Optional integrations", ["saturncube.integrations", "saturncube.integrations.huggingface",
                                "saturncube.integrations.mlflow", "saturncube.integrations.opencv",
-                               "saturncube.integrations.detectors"]),
+                               "saturncube.integrations.detectors",
+                               "saturncube.integrations.rust", "saturncube.integrations.serving",
+                               "saturncube.integrations.docker", "saturncube.integrations.kubernetes",
+                               "saturncube.integrations._commands"]),
 ]
 
 

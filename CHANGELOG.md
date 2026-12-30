@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.8
+- **`sc.rust`:** build and import your own `.rs` file through PyO3 and maturin.
+- **`sc.serving`, `sc.docker`, `sc.kubernetes`:** serve a saved tabular model over HTTP and write its container and cluster files.
+- **Extras:** `saturncube[rust]` and `saturncube[serve]`.
+
 ## 0.9.7
 - **`sc.detectors`:** preset object detectors for any class list. `DINO` (DINOv2 backbone with a small head) and `YOLO` (YOLOv8n through Ultralytics, installed separately, AGPL-3.0).
 

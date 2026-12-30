@@ -66,6 +66,7 @@ nav:
       - MLflow: integrations/mlflow.md
       - OpenCV: integrations/opencv.md
       - "Detectors: YOLO and DINO": integrations/detectors.md
+      - Rust and deployment: integrations/rust-and-deployment.md
   - Reference:
       - Model catalog: MODEL_CATALOG.md
       - Architecture builder: ARCHITECTURE.md

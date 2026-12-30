@@ -77,12 +77,12 @@ from .architecture import Architecture, StackCore, available_blocks, describe_bl
 from .module_graph import ModuleGraph
 from .trainer import EMA, Trainer
 
-__version__ = "0.9.7"
+__version__ = "0.9.8"
 
 
 def __getattr__(name):
-    """Lazy shortcuts for the optional integrations: sc.hf, sc.mlflow, sc.vision_io, sc.detectors and
-    sc.MLflowCallback.
+    """Lazy shortcuts for the optional integrations: sc.hf, sc.mlflow, sc.vision_io, sc.detectors, sc.rust,
+    sc.serving, sc.docker, sc.kubernetes and sc.MLflowCallback.
     Nothing third-party is imported until one of these is used, so `import saturncube` never needs them."""
     if name == "hf":
         from .integrations import huggingface
@@ -96,6 +96,9 @@ def __getattr__(name):
     if name == "detectors":
         from .integrations import detectors
         return detectors
+    if name in ("rust", "serving", "docker", "kubernetes"):
+        import importlib
+        return importlib.import_module(".integrations." + name, __name__)
     if name == "MLflowCallback":
         from .integrations.mlflow import MLflowCallback
         return MLflowCallback
