@@ -254,3 +254,19 @@ Each wraps another model: pass its registry name or class as the first argument.
 <!-- registry-table:end -->
 
 Build by name with `sc.create("kan", hidden=(16,))`; filter with `sc.available("sequence")`.
+
+## Detector presets (not in the registry)
+
+The table above lists only what `sc.create` can build. Object detection has two separate presets with their own
+`fit`, `predict` and `evaluate`. They are not counted in the totals above. See [Detectors](integrations/detectors.md).
+
+| Preset | Description | Extra requirements |
+|---|---|---|
+| `sc.detectors.DINO` | DINOv2 backbone, frozen or fine-tuned, with a small centre-point head | `saturncube[opencv]`; downloads DINOv2 |
+| `sc.detectors.YOLO` | YOLOv8n through Ultralytics | `saturncube[opencv]` and `ultralytics` (AGPL-3.0) |
+
+## How much is verified
+
+Being listed here does not mean a model has been checked against a reference or tried on large data. A few core modules
+and the composition path are; see [Verification](VERIFICATION.md). The integration helpers, such as `sc.rust` and
+`sc.docker`, are not models: see [Rust and deployment](integrations/rust-and-deployment.md).
